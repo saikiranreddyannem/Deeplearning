@@ -1,0 +1,683 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Overview | MalariaAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h2>MalariaAI</h2>
+                <p>Cell Recognition</p>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="navigation">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link active" aria-current="page">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('dataset_exploration') }}"
+               class="nav-link">
+                <span>▤</span> Dataset Exploration
+            </a>
+
+            <a href="{{ url_for('preprocessing') }}"
+               class="nav-link">
+                <span>⚙</span> Preprocessing
+            </a>
+
+            <a href="{{ url_for('model_architecture') }}"
+               class="nav-link">
+                <span>◇</span> Model Architecture
+            </a>
+
+            <a href="{{ url_for('model_training') }}" class="nav-link">
+                <span>▶</span> Model Training
+            </a>
+
+            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
+                <span>▥</span> Model Evaluation
+            </a>
+
+            <a href="{{ url_for('model_comparison') }}" class="nav-link">
+                <span>▧</span> Model Comparison
+            </a>
+
+            <a href="{{ url_for('prediction') }}" class="nav-link">
+                <span>⌕</span> Prediction
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>PROJECT</p>
+            <span>Malaria Cell Image Recognition</span>
+            <small>Deep Learning Project</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Malaria Cell Image Recognition Using Deep Learning</p>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Ready
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <!-- PROJECT INTRODUCTION -->
+
+            <div class="section-heading">
+
+                <h2>Project Overview</h2>
+
+                <p>
+                    Introduction, objectives, technologies and workflow
+                    of the malaria cell image recognition system.
+                </p>
+
+            </div>
+
+
+            <!-- PROJECT TITLE AND DESCRIPTION -->
+
+            <div class="best-model-card">
+
+                <div class="best-model-info">
+
+                    <span class="eyebrow">DEEP LEARNING PROJECT</span>
+
+                    <h2>Malaria Cell Image Recognition Using Deep Learning</h2>
+
+                    <p>
+                        Malaria is a mosquito-borne infectious disease caused
+                        by Plasmodium parasites. Microscopic examination of
+                        blood samples is commonly used to identify malaria
+                        infection by observing red blood cells.
+                    </p>
+
+                    <p>
+                        This project develops an automated image
+                        classification system that uses deep learning
+                        techniques to identify whether a red blood cell
+                        image is parasitized (infected) or uninfected.
+                        The system processes microscopic cell images and
+                        uses trained ANN, CNN and ResNet18 models to
+                        predict the corresponding class.
+                    </p>
+
+                    <p>
+                        A Flask-based web application provides an
+                        interactive interface for exploring the dataset,
+                        examining preprocessing operations, understanding
+                        model architectures, viewing model performance
+                        and uploading images for prediction.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROJECT OBJECTIVES -->
+
+            <div class="section-heading performance-heading">
+
+                <h2>Project Objectives</h2>
+
+                <p>
+                    The main goals of developing the malaria cell
+                    image recognition system.
+                </p>
+
+            </div>
+
+
+            <div class="quick-links-grid">
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon blue">01</span>
+
+                    <h3>Automated Cell Classification</h3>
+
+                    <p>
+                        Develop a system to automatically classify
+                        microscopic red blood cell images as
+                        parasitized or uninfected.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon green">02</span>
+
+                    <h3>Image Preprocessing</h3>
+
+                    <p>
+                        Prepare the dataset through image resizing,
+                        normalization, data cleaning and appropriate
+                        dataset splitting.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon purple">03</span>
+
+                    <h3>Deep Learning Models</h3>
+
+                    <p>
+                        Implement and train ANN, CNN and ResNet18
+                        models for malaria cell image classification.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon blue">04</span>
+
+                    <h3>Performance Evaluation</h3>
+
+                    <p>
+                        Evaluate and compare the models using
+                        accuracy, precision, recall, F1-score
+                        and ROC-AUC metrics.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon green">05</span>
+
+                    <h3>Web-Based Prediction</h3>
+
+                    <p>
+                        Develop a Flask application that allows
+                        users to upload microscopic cell images
+                        and obtain model predictions.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon purple">06</span>
+
+                    <h3>Model Comparison</h3>
+
+                    <p>
+                        Compare the classification performance
+                        of different deep learning architectures
+                        to identify the best-performing model.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- TECHNOLOGIES USED -->
+
+            <div class="section-heading performance-heading">
+
+                <h2>Technologies Used</h2>
+
+                <p>
+                    Programming language, frameworks and deep learning
+                    architectures used to implement the project.
+                </p>
+
+            </div>
+
+
+            <div class="quick-links-grid">
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon blue">Py</span>
+
+                    <h3>Python</h3>
+
+                    <p>
+                        Core programming language used for dataset
+                        processing, model development and application logic.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon green">Fl</span>
+
+                    <h3>Flask</h3>
+
+                    <p>
+                        Web framework used to develop the interactive
+                        application and connect the user interface
+                        with trained models.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon purple">Pt</span>
+
+                    <h3>PyTorch</h3>
+
+                    <p>
+                        Deep learning framework used to build,
+                        train and evaluate neural network models.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon blue">ANN</span>
+
+                    <h3>Artificial Neural Network</h3>
+
+                    <p>
+                        A fully connected neural network used
+                        for binary classification of cell images.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon green">CNN</span>
+
+                    <h3>Convolutional Neural Network</h3>
+
+                    <p>
+                        A convolution-based architecture that
+                        extracts spatial features from microscopic
+                        cell images.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon purple">R18</span>
+
+                    <h3>ResNet18</h3>
+
+                    <p>
+                        A residual neural network using transfer
+                        learning to perform cell image classification.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROJECT WORKFLOW -->
+
+            <div class="section-heading performance-heading">
+
+                <h2>Project Workflow</h2>
+
+                <p>
+                    The sequence of operations performed when
+                    classifying a microscopic red blood cell image.
+                </p>
+
+            </div>
+
+
+            <div class="quick-links-grid">
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon blue">01</span>
+
+                    <h3>Image Upload</h3>
+
+                    <p>
+                        The user uploads a microscopic red blood
+                        cell image through the Flask web application.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon green">02</span>
+
+                    <h3>Preprocessing</h3>
+
+                    <p>
+                        The uploaded image is validated, converted
+                        to RGB, resized and normalized according
+                        to the selected model requirements.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon purple">03</span>
+
+                    <h3>Deep Learning Model</h3>
+
+                    <p>
+                        The preprocessed image is passed to the
+                        selected trained ANN, CNN or ResNet18 model
+                        for classification.
+                    </p>
+
+                </div>
+
+
+                <div class="quick-link-card">
+
+                    <span class="quick-link-icon blue">04</span>
+
+                    <h3>Prediction</h3>
+
+                    <p>
+                        The application displays the predicted
+                        class as Parasitized or Uninfected,
+                        together with the model's confidence.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- DATASET AND MODEL STATISTICS -->
+
+            <div class="section-heading performance-heading">
+
+                <h2>Dataset and Model Statistics</h2>
+
+                <p>
+                    Summary of the dataset and deep learning models
+                    implemented in this project.
+                </p>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon blue">▤</div>
+
+                    <span class="stat-label">Total Images</span>
+
+                    <h2>{{ "{:,}".format(dataset.total_images|int) }}</h2>
+
+                    <span class="stat-description">
+                        Images in the dataset
+                    </span>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon red">●</div>
+
+                    <span class="stat-label">Parasitized</span>
+
+                    <h2>{{ "{:,}".format(dataset.parasitized|int) }}</h2>
+
+                    <span class="stat-description">
+                        Infected cell images
+                    </span>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon green">●</div>
+
+                    <span class="stat-label">Uninfected</span>
+
+                    <h2>{{ "{:,}".format(dataset.uninfected|int) }}</h2>
+
+                    <span class="stat-description">
+                        Non-infected cell images
+                    </span>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon purple">◇</div>
+
+                    <span class="stat-label">Implemented Models</span>
+
+                    <h2>3</h2>
+
+                    <span class="stat-description">
+                        ANN, CNN and ResNet18
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- BEST MODEL -->
+
+            <div class="best-model-card">
+
+                <div class="best-model-info">
+
+                    <span class="eyebrow">BEST PERFORMING MODEL</span>
+
+                    <h2>{{ best_model_name|upper }}</h2>
+
+                    <p>
+                        Best accuracy among the evaluated models
+                        on the test dataset.
+                    </p>
+
+                </div>
+
+                <div class="best-model-score">
+
+                    <span>Test Accuracy</span>
+
+                    <h1>{{ "%.2f"|format(best_model_accuracy) }}%</h1>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODEL PERFORMANCE -->
+
+            <div class="section-heading performance-heading">
+
+                <h2>Model Performance</h2>
+
+                <p>
+                    Test-set evaluation metrics for each implemented model.
+                </p>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1-Score</th>
+                            <th>ROC-AUC</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for model in models %}
+
+                        <tr>
+                            <td class="model-name">
+                                {{ model.name }}
+                            </td>
+
+                            <td>{{ "%.2f"|format(model.accuracy) }}%</td>
+
+                            <td>{{ "%.2f"|format(model.precision) }}%</td>
+
+                            <td>{{ "%.2f"|format(model.recall) }}%</td>
+
+                            <td>{{ "%.2f"|format(model.f1_score) }}%</td>
+
+                            <td>{{ "%.2f"|format(model.roc_auc) }}%</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- QUICK NAVIGATION -->
+
+            <div class="section-heading charts-heading">
+
+                <h2>Project Sections</h2>
+
+                <p>
+                    Navigate to the different components of the project.
+                </p>
+
+            </div>
+
+
+            <div class="quick-links-grid">
+
+                <a href="{{ url_for('dataset_exploration') }}"
+                   class="quick-link-card">
+
+                    <span class="quick-link-icon blue">▤</span>
+
+                    <h3>Dataset Exploration</h3>
+
+                    <p>Explore dataset statistics and sample images.</p>
+
+                    <span class="quick-link-action">Explore Dataset →</span>
+
+                </a>
+
+
+                <a href="{{ url_for('preprocessing') }}"
+                   class="quick-link-card">
+
+                    <span class="quick-link-icon green">⚙</span>
+
+                    <h3>Preprocessing</h3>
+
+                    <p>View image cleaning and dataset splitting.</p>
+
+                    <span class="quick-link-action">View Preprocessing →</span>
+
+                </a>
+
+
+                <a href="{{ url_for('model_architecture') }}"
+                   class="quick-link-card">
+
+                    <span class="quick-link-icon purple">◇</span>
+
+                    <h3>Model Architecture</h3>
+
+                    <p>Explore ANN, CNN and ResNet18 architectures.</p>
+
+                    <span class="quick-link-action">View Architectures →</span>
+
+                </a>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <footer class="footer">
+
+                <p>Malaria Cell Image Recognition System</p>
+
+                <span>Educational Deep Learning Project</span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

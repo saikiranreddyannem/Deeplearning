@@ -1,0 +1,51 @@
+{
+    "model": "RESNET18",
+    "test_dataset_size": 4134,
+    "best_checkpoint_epoch": null,
+    "best_validation_accuracy": null,
+    "test_metrics": {
+        "accuracy": 0.9625060474117078,
+        "macro_precision": 0.9628103277060576,
+        "macro_recall": 0.9625060474117078,
+        "macro_f1_score": 0.9624998836845027,
+        "roc_auc_parasitized": 0.9921641694103834,
+        "average_precision_parasitized": 0.9925344130921451,
+        "confusion_matrix": [
+            [
+                1963,
+                104
+            ],
+            [
+                51,
+                2016
+            ]
+        ],
+        "classification_report": {
+            "Parasitized": {
+                "precision": 0.9746772591857001,
+                "recall": 0.949685534591195,
+                "f1-score": 0.9620191129625092,
+                "support": 2067.0
+            },
+            "Uninfected": {
+                "precision": 0.9509433962264151,
+                "recall": 0.9753265602322206,
+                "f1-score": 0.9629806544064963,
+                "support": 2067.0
+            },
+            "accuracy": 0.9625060474117078,
+            "macro avg": {
+                "precision": 0.9628103277060576,
+                "recall": 0.9625060474117078,
+                "f1-score": 0.9624998836845027,
+                "support": 4134.0
+            },
+            "weighted avg": {
+                "precision": 0.9628103277060576,
+                "recall": 0.9625060474117078,
+                "f1-score": 0.9624998836845027,
+                "support": 4134.0
+            }
+        }
+    }
+}

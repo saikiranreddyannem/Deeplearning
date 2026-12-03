@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Training | MalariaAI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .model-training-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 2px 0 10px 38px;
+            padding-left: 12px;
+            border-left: 1px solid rgba(148, 163, 184, 0.28);
+        }
+
+        .model-subnav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 34px;
+            padding: 7px 10px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-size: 0.88rem;
+            text-align: left;
+            cursor: pointer;
+            opacity: 0.78;
+            transition: background 0.18s ease, opacity 0.18s ease;
+        }
+
+        .model-subnav-link:hover {
+            background: rgba(148, 163, 184, 0.12);
+            opacity: 1;
+        }
+
+        .model-subnav-link.active {
+            background: rgba(59, 130, 246, 0.13);
+            color: var(--primary-color, #60a5fa);
+            font-weight: 600;
+            opacity: 1;
+        }
+
+        .model-subnav-dot {
+            width: 7px;
+            height: 7px;
+            flex: 0 0 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .ann-dot { color: #60a5fa; }
+        .cnn-dot { color: #34d399; }
+        .resnet-dot { color: #a78bfa; }
+
+        @media (max-width: 760px) {
+            .model-training-submenu {
+                margin-left: 28px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h2>MalariaAI</h2>
+                <p>Cell Recognition</p>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+        <nav class="navigation">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="{{ url_for('dataset_exploration') }}" class="nav-link">
+                <span>▤</span> Dataset Exploration
+            </a>
+            <a href="{{ url_for('preprocessing') }}" class="nav-link">
+                <span>⚙</span> Preprocessing
+            </a>
+            <a href="{{ url_for('model_architecture') }}" class="nav-link">
+                <span>◇</span> Model Architecture
+            </a>
+            <a href="{{ url_for('model_training') }}"
+               class="nav-link active" aria-current="page">
+                <span>▶</span> Model Training
+            </a>
+
+            <div class="model-training-submenu" aria-label="Select a model training history">
+                <button type="button"
+                        class="model-subnav-link active"
+                        data-model="ann"
+                        onclick="selectModel('ann')">
+                    <span class="model-subnav-dot ann-dot"></span>
+                    ANN
+                </button>
+                <button type="button"
+                        class="model-subnav-link"
+                        data-model="cnn"
+                        onclick="selectModel('cnn')">
+                    <span class="model-subnav-dot cnn-dot"></span>
+                    Custom CNN
+                </button>
+                <button type="button"
+                        class="model-subnav-link"
+                        data-model="resnet18"
+                        onclick="selectModel('resnet18')">
+                    <span class="model-subnav-dot resnet-dot"></span>
+                    ResNet18
+                </button>
+            </div>
+
+            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
+    <span>▥</span> Model Evaluation
+</a>
+            <a href="{{ url_for('model_comparison') }}" class="nav-link">
+    <span>▧</span> Model Comparison
+</a>
+            <a href="{{ url_for('prediction') }}" class="nav-link">
+    <span>⌕</span> Prediction
+</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>PROJECT</p>
+            <span>Malaria Cell Image Recognition</span>
+            <small>Deep Learning Project</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Model Training</h1>
+                <p>Training history, configuration and model learning performance.</p>
+            </div>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                Training History
+            </div>
+        </header>
+
+        <section class="content training-content">
+
+            <div class="section-heading">
+                <h2>Training Overview</h2>
+                <p>
+                    Review the saved training results for ANN, Custom CNN
+                    and ResNet18. Opening this page does not start training.
+                </p>
+            </div>
+
+            <div class="training-notice">
+                <strong>Important:</strong>
+                Retraining may overwrite the existing model checkpoints and
+                training history files. Start a new training run only when
+                you intentionally want to replace those results.
+            </div>
+
+            <div class="training-model-grid">
+
+                <div class="training-model-card">
+                    <div class="training-model-icon ann-icon">A</div>
+                    <h3>Artificial Neural Network</h3>
+                    <p>Fully connected baseline model</p>
+                    <div class="training-card-metric">
+                        <span>Best validation accuracy</span>
+                        <strong id="ann-accuracy">70.46%</strong>
+                    </div>
+                    <button class="training-button"
+                            onclick="selectModel('ann')">
+                        View ANN History
+                    </button>
+                </div>
+
+                <div class="training-model-card">
+                    <div class="training-model-icon cnn-icon">C</div>
+                    <h3>Custom CNN</h3>
+                    <p>Convolutional neural network</p>
+                    <div class="training-card-metric">
+                        <span>Best validation accuracy</span>
+                        <strong id="cnn-accuracy">95.31%</strong>
+                    </div>
+                    <button class="training-button"
+                            onclick="selectModel('cnn')">
+                        View CNN History
+                    </button>
+                </div>
+
+                <div class="training-model-card">
+                    <div class="training-model-icon resnet-icon">R</div>
+                    <h3>ResNet18</h3>
+                    <p>Pretrained transfer learning model</p>
+                    <div class="training-card-metric">
+                        <span>Best validation accuracy</span>
+                        <strong id="resnet18-accuracy">95.89%</strong>
+                    </div>
+                    <button class="training-button"
+                            onclick="selectModel('resnet18')">
+                        View ResNet18 History
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="section-heading training-section-heading">
+                <h2 id="selected-model-title">ANN Training Details</h2>
+                <p id="selected-model-description">
+                    Saved training configuration and epoch-wise performance.
+                </p>
+            </div>
+
+            <div class="training-status-grid">
+                <div class="training-status-card">
+                    <span>Epochs</span>
+                    <strong id="total-epochs">10</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Image Size</span>
+                    <strong id="image-size">64 × 64</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Batch Size</span>
+                    <strong id="batch-size">32</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Learning Rate</span>
+                    <strong id="learning-rate">0.001</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Optimizer</span>
+                    <strong id="optimizer">Adam</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Device</span>
+                    <strong id="device">CPU</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Loss Function</span>
+                    <strong id="loss-function">CrossEntropyLoss</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Best Validation Accuracy</span>
+                    <strong id="best-validation-accuracy">70.46%</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Best Epoch</span>
+                    <strong id="best-epoch">10</strong>
+                </div>
+                <div class="training-status-card">
+                    <span>Training Phase</span>
+                    <strong id="training-phase">Standard training</strong>
+                </div>
+            </div>
+
+            <div class="training-chart-grid">
+                <div class="chart-card training-chart-card">
+                    <h3>Training and Validation Accuracy</h3>
+                    <canvas id="accuracyChart"></canvas>
+                </div>
+                <div class="chart-card training-chart-card">
+                    <h3>Training and Validation Loss</h3>
+                    <canvas id="lossChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card training-table-card">
+                <h3>Epoch-wise Training Results</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Epoch</th>
+                                <th>Phase</th>
+                                <th>Training Loss</th>
+                                <th>Validation Loss</th>
+                                <th>Training Accuracy</th>
+                                <th>Validation Accuracy</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="epoch-table-body">
+                            <tr>
+                                <td colspan="7">Loading training history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-heading training-section-heading">
+                <h2>Optional Retraining</h2>
+                <p>
+                    Start a new training process only when you want to
+                    retrain a model using its existing Python training script.
+                </p>
+            </div>
+
+            <div class="training-monitor">
+                <div class="training-log-heading">
+                    <div>
+                        <h3>Training Process</h3>
+                        <p id="process-status">No training process started.</p>
+                    </div>
+                    <span id="process-badge" class="training-process-badge">
+                        IDLE
+                    </span>
+                </div>
+
+                <div class="training-progress-container">
+                    <div class="training-progress-bar"
+                         id="training-progress-bar"></div>
+                </div>
+                <p class="training-progress-text" id="training-progress-text">
+                    0%
+                </p>
+
+                <div class="training-actions">
+                    <button class="training-action-button"
+                            id="start-training-button"
+                            onclick="startTraining()">
+                        Start Retraining
+                    </button>
+                    <button class="training-stop-button"
+                            id="stop-training-button"
+                            onclick="stopTraining()"
+                            disabled>
+                        Stop Training
+                    </button>
+                </div>
+
+                <h4 class="training-log-heading">Training Log</h4>
+                <pre class="training-log" id="training-log">No training log available.</pre>
+                <p class="training-message" id="training-message"></p>
+            </div>
+
+            <footer class="footer">
+                <p>Malaria Cell Image Recognition System</p>
+                <span>Educational Deep Learning Project</span>
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script>
+let selectedModel = "ann";
+let accuracyChart = null;
+let lossChart = null;
+let statusTimer = null;
+let trainingRunning = false;
+
+const modelNames = {
+    ann: "ANN",
+    cnn: "Custom CNN",
+    resnet18: "ResNet18"
+};
+
+function selectModel(model) {
+    if (!Object.prototype.hasOwnProperty.call(modelNames, model)) {
+        return;
+    }
+
+    selectedModel = model;
+
+    // Highlight the selected model in the sidebar submenu.
+    document.querySelectorAll(".model-subnav-link").forEach(button => {
+        const isSelected = button.dataset.model === model;
+        button.classList.toggle("active", isSelected);
+
+        if (isSelected) {
+            button.setAttribute("aria-current", "true");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+
+    // Keep the selected model card in sync with the sidebar selection.
+    document.querySelectorAll(".training-model-card").forEach(card => {
+        card.classList.remove("selected");
+    });
+
+    loadTrainingHistory(model);
+
+    // On smaller screens, bring the selected model details into view.
+    const details = document.getElementById("selected-model-title");
+    if (details && window.matchMedia("(max-width: 760px)").matches) {
+        details.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+function formatNumber(value, digits = 4) {
+    if (value === null || value === undefined || value === "") {
+        return "—";
+    }
+    return Number(value).toFixed(digits);
+}
+
+function displayValue(value) {
+    return value === null || value === undefined || value === ""
+        ? "Not recorded"
+        : value;
+}
+
+async function loadTrainingHistory(model) {
+    selectedModel = model;
+
+    const title = document.getElementById("selected-model-title");
+    const description = document.getElementById("selected-model-description");
+    const tableBody = document.getElementById("epoch-table-body");
+
+    title.textContent = modelNames[model] + " Training Details";
+    description.textContent =
+        "Saved configuration and epoch-wise performance for " +
+        modelNames[model] + ".";
+
+    tableBody.innerHTML =
+        '<tr><td colspan="7">Loading training history...</td></tr>';
+
+    try {
+        const response = await fetch(
+            `/api/model-training/history/${encodeURIComponent(model)}`
+        );
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+            throw new Error(result.error || "Unable to load training history.");
+        }
+
+        const config = result.config || {};
+        const epochs = Array.isArray(result.epochs)
+            ? result.epochs
+            : (Array.isArray(result.history) ? result.history : []);
+
+        document.getElementById("total-epochs").textContent =
+            config.epochs ?? epochs.length;
+
+        document.getElementById("image-size").textContent =
+            config.image_size
+                ? `${config.image_size} × ${config.image_size}`
+                : "Not recorded";
+
+        document.getElementById("batch-size").textContent =
+            displayValue(config.batch_size);
+
+        document.getElementById("learning-rate").textContent =
+            config.learning_rate ?? "Not recorded";
+
+        document.getElementById("optimizer").textContent =
+            displayValue(config.optimizer);
+
+        document.getElementById("device").textContent =
+            displayValue(config.device);
+
+        document.getElementById("loss-function").textContent =
+            displayValue(config.loss_function);
+
+        if (epochs.length === 0) {
+            document.getElementById("best-validation-accuracy").textContent = "—";
+            document.getElementById("best-epoch").textContent = "—";
+            document.getElementById("training-phase").textContent = "No history";
+            tableBody.innerHTML =
+                '<tr><td colspan="7">No saved training history is available for this model.</td></tr>';
+            destroyCharts();
+            return;
+        }
+
+        const validEpochs = epochs.filter(item =>
+            Number.isFinite(Number(item.validation_accuracy))
+        );
+
+        const bestEpoch = validEpochs.length
+            ? validEpochs.reduce((best, current) =>
+                Number(current.validation_accuracy) >
+                Number(best.validation_accuracy) ? current : best
+            )
+            : null;
+
+        document.getElementById("best-validation-accuracy").textContent =
+            bestEpoch
+                ? formatNumber(bestEpoch.validation_accuracy, 2) + "%"
+                : "Not recorded";
+
+        document.getElementById("best-epoch").textContent =
+            bestEpoch ? bestEpoch.epoch : "Not recorded";
+
+        const phases = [...new Set(
+            epochs.map(item => item.phase).filter(Boolean)
+        )];
+
+        document.getElementById("training-phase").textContent =
+            phases.length === 0
+                ? "Standard training"
+                : (phases.length === 1 ? phases[0] : "Multiple phases");
+
+        const bestAccuracyElement =
+            document.getElementById(`${model}-accuracy`);
+        if (bestAccuracyElement) {
+            bestAccuracyElement.textContent = bestEpoch
+                ? formatNumber(bestEpoch.validation_accuracy, 2) + "%"
+                : "—";
+        }
+
+        renderCharts(epochs);
+        renderEpochTable(epochs);
+    } catch (error) {
+        tableBody.innerHTML =
+            `<tr><td colspan="7">${escapeHtml(error.message)}</td></tr>`;
+        document.getElementById("best-validation-accuracy").textContent = "—";
+        document.getElementById("best-epoch").textContent = "—";
+        document.getElementById("training-phase").textContent = "Unavailable";
+        destroyCharts();
+    }
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+function destroyCharts() {
+    if (accuracyChart) {
+        accuracyChart.destroy();
+        accuracyChart = null;
+    }
+    if (lossChart) {
+        lossChart.destroy();
+        lossChart = null;
+    }
+}
+
+function renderCharts(epochs) {
+    const labels = epochs.map(item => `Epoch ${item.epoch}`);
+    const trainAccuracy = epochs.map(item => item.train_accuracy ?? null);
+    const validationAccuracy = epochs.map(item => item.validation_accuracy ?? null);
+    const trainLoss = epochs.map(item => item.train_loss ?? null);
+    const validationLoss = epochs.map(item => item.validation_loss ?? null);
+
+    destroyCharts();
+
+    accuracyChart = new Chart(
+        document.getElementById("accuracyChart"),
+        {
+            type: "line",
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: "Training Accuracy (%)",
+                        data: trainAccuracy,
+                        borderWidth: 2,
+                        tension: 0.25,
+                        spanGaps: false
+                    },
+                    {
+                        label: "Validation Accuracy (%)",
+                        data: validationAccuracy,
+                        borderWidth: 2,
+                        tension: 0.25,
+                        spanGaps: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "Accuracy (%)"
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+    lossChart = new Chart(
+        document.getElementById("lossChart"),
+        {
+            type: "line",
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: "Training Loss",
+                        data: trainLoss,
+                        borderWidth: 2,
+                        tension: 0.25,
+                        spanGaps: false
+                    },
+                    {
+                        label: "Validation Loss",
+                        data: validationLoss,
+                        borderWidth: 2,
+                        tension: 0.25,
+                        spanGaps: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Loss"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+function renderEpochTable(epochs) {
+    const body = document.getElementById("epoch-table-body");
+
+    body.innerHTML = epochs.map(item => `
+        <tr>
+            <td>${escapeHtml(item.epoch ?? "—")}</td>
+            <td>${escapeHtml(item.phase || "Standard training")}</td>
+            <td>${formatNumber(item.train_loss)}</td>
+            <td>${formatNumber(item.validation_loss)}</td>
+            <td>${formatNumber(item.train_accuracy, 2)}%</td>
+            <td>${formatNumber(item.validation_accuracy, 2)}%</td>
+            <td>${item.epoch_time_seconds == null
+                ? "Not recorded"
+                : formatNumber(item.epoch_time_seconds, 1) + " sec"}</td>
+        </tr>
+    `).join("");
+}
+
+async function startTraining() {
+    if (trainingRunning) return;
+
+    const confirmed = confirm(
+        `Are you sure you want to retrain ${modelNames[selectedModel]}?\n\n` +
+        "This may overwrite its existing model checkpoints and training history."
+    );
+
+    if (!confirmed) return;
+
+    const button = document.getElementById("start-training-button");
+    button.disabled = true;
+
+    try {
+        const response = await fetch("/api/model-training/start", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({model: selectedModel})
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not start training.");
+        }
+
+        trainingRunning = true;
+        document.getElementById("process-status").textContent =
+            `${modelNames[selectedModel]} training process started.`;
+
+        document.getElementById("process-badge").textContent = "RUNNING";
+        document.getElementById("stop-training-button").disabled = false;
+
+        if (statusTimer) clearInterval(statusTimer);
+        statusTimer = setInterval(updateTrainingStatus, 2000);
+
+        updateTrainingStatus();
+    } catch (error) {
+        document.getElementById("training-message").textContent =
+            error.message;
+        button.disabled = false;
+    }
+}
+
+async function stopTraining() {
+    if (!trainingRunning) return;
+
+    if (!confirm("Stop the currently running training process?")) return;
+
+    try {
+        const response = await fetch("/api/model-training/stop", {
+            method: "POST"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Unable to stop training.");
+        }
+
+        document.getElementById("training-message").textContent =
+            result.message || "Stop request submitted.";
+
+        updateTrainingStatus();
+    } catch (error) {
+        document.getElementById("training-message").textContent =
+            error.message;
+    }
+}
+
+async function updateTrainingStatus() {
+    try {
+        const response = await fetch("/api/model-training/status");
+        const result = await response.json();
+
+        document.getElementById("training-log").textContent =
+            result.log || "No training log available.";
+
+        document.getElementById("training-progress-bar").style.width =
+            `${result.progress || 0}%`;
+
+        document.getElementById("training-progress-text").textContent =
+            `${result.progress || 0}%`;
+
+        document.getElementById("process-status").textContent =
+            result.message || result.status;
+
+        document.getElementById("process-badge").textContent =
+            (result.status || "idle").toUpperCase();
+
+        if (result.status !== "running") {
+            trainingRunning = false;
+            clearInterval(statusTimer);
+            statusTimer = null;
+
+            document.getElementById("start-training-button").disabled = false;
+            document.getElementById("stop-training-button").disabled = true;
+
+            if (result.status === "completed") {
+                await loadTrainingHistory(selectedModel);
+            }
+        }
+    } catch (error) {
+        document.getElementById("training-message").textContent =
+            "Could not refresh training status: " + error.message;
+    }
+}
+
+selectModel("ann");
+updateTrainingStatus();
+</script>
+</body>
+</html>

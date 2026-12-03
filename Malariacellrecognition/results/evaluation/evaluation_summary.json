@@ -1,0 +1,23 @@
+{
+    "ann": {
+        "accuracy": 0.7080309627479439,
+        "macro_precision": 0.7093978231164303,
+        "macro_recall": 0.7080309627479439,
+        "macro_f1_score": 0.7075537213633025,
+        "roc_auc_parasitized": 0.7922060185526516
+    },
+    "cnn": {
+        "accuracy": 0.9581519109820996,
+        "macro_precision": 0.958332240643925,
+        "macro_recall": 0.9581519109820997,
+        "macro_f1_score": 0.9581477943209598,
+        "roc_auc_parasitized": 0.9893818333996882
+    },
+    "resnet18": {
+        "accuracy": 0.9625060474117078,
+        "macro_precision": 0.9628103277060576,
+        "macro_recall": 0.9625060474117078,
+        "macro_f1_score": 0.9624998836845027,
+        "roc_auc_parasitized": 0.9921641694103834
+    }
+}

@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Architecture | MalariaAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h2>MalariaAI</h2>
+                <p>Cell Recognition</p>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="navigation">
+
+            <a href="/" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('dataset_exploration') }}"
+               class="nav-link">
+                <span>▤</span> Dataset Exploration
+            </a>
+
+            <a href="{{ url_for('preprocessing') }}"
+               class="nav-link">
+                <span>⚙</span> Preprocessing
+            </a>
+
+            <a href="{{ url_for('model_architecture') }}"
+               class="nav-link active">
+                <span>◇</span> Model Architecture
+            </a>
+
+            <a href="{{ url_for('model_training') }}" class="nav-link">
+    <span>▶</span> Model Training
+</a>
+
+
+
+            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
+    <span>▥</span> Model Evaluation
+</a>
+
+            <a href="{{ url_for('model_comparison') }}" class="nav-link">
+    <span>▧</span> Model Comparison
+</a>
+
+          <a href="{{ url_for('prediction') }}" class="nav-link">
+    <span>⌕</span> Prediction
+</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>PROJECT</p>
+            <span>Malaria Cell Image Recognition</span>
+            <small>Deep Learning Project</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Model Architecture</h1>
+                <p>Explore the deep learning models implemented in this project.</p>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                3 Models Implemented
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <!-- INTRODUCTION -->
+
+            <div class="section-heading">
+
+                <h2>Architecture Overview</h2>
+
+                <p>
+                    Three deep learning approaches are implemented to
+                    classify malaria cell images into Parasitized and
+                    Uninfected categories.
+                </p>
+
+            </div>
+
+
+            <!-- MODEL SUMMARY -->
+
+            <div class="architecture-summary-grid">
+
+                <div class="architecture-summary-card">
+                    <div class="architecture-icon blue">A</div>
+                    <h3>ANN</h3>
+                    <p>Fully connected neural network</p>
+                    <strong>6.36 Million</strong>
+                    <span>Total parameters</span>
+                </div>
+
+                <div class="architecture-summary-card">
+                    <div class="architecture-icon green">C</div>
+                    <h3>Custom CNN</h3>
+                    <p>Convolutional neural network</p>
+                    <strong>8.48 Million</strong>
+                    <span>Total parameters</span>
+                </div>
+
+                <div class="architecture-summary-card">
+                    <div class="architecture-icon purple">R</div>
+                    <h3>ResNet18</h3>
+                    <p>Pretrained transfer learning model</p>
+                    <strong>11.18 Million</strong>
+                    <span>Total parameters</span>
+                </div>
+
+            </div>
+
+
+            <!-- ANN -->
+
+            <div class="section-heading architecture-section-heading">
+
+                <h2>1. Artificial Neural Network (ANN)</h2>
+
+                <p>
+                    A fully connected baseline model that converts
+                    the input image into a one-dimensional feature vector.
+                </p>
+
+            </div>
+
+
+            <div class="architecture-card">
+
+                <div class="architecture-card-header">
+                    <div>
+                        <span class="model-tag ann-tag">BASELINE MODEL</span>
+                        <h3>MalariaANN</h3>
+                    </div>
+
+                    <span class="input-tag">Input: 64 × 64 × 3</span>
+                </div>
+
+
+                <div class="layer-flow">
+
+                    <div class="layer-box input-layer">
+                        <strong>Input Image</strong>
+                        <span>64 × 64 × 3</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>Flatten</strong>
+                        <span>12,288 features</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box ann-layer">
+                        <strong>Fully Connected</strong>
+                        <span>Linear: 12,288 → 512</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>ReLU + Dropout</strong>
+                        <span>Dropout: 0.3</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box ann-layer">
+                        <strong>Fully Connected</strong>
+                        <span>Linear: 512 → 128</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>ReLU + Dropout</strong>
+                        <span>Dropout: 0.2</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box output-layer">
+                        <strong>Output Layer</strong>
+                        <span>Linear: 128 → 2</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box result-layer">
+                        <strong>Classification Output</strong>
+                        <span>Parasitized / Uninfected</span>
+                    </div>
+
+                </div>
+
+
+                <div class="architecture-description">
+
+                    <h3>Architecture Details</h3>
+
+                    <ul>
+                        <li>Input image dimensions: 64 × 64 × 3.</li>
+                        <li>Flattening converts the image into 12,288 features.</li>
+                        <li>Two hidden fully connected layers with 512 and 128 neurons.</li>
+                        <li>ReLU activation is used in the hidden layers.</li>
+                        <li>Dropout is used to help reduce overfitting.</li>
+                        <li>Final layer produces two class logits.</li>
+                    </ul>
+
+                </div>
+
+
+                <div class="parameter-grid">
+
+                    <div>
+                        <span>Total Parameters</span>
+                        <strong>6,357,890</strong>
+                    </div>
+
+                    <div>
+                        <span>Trainable Parameters</span>
+                        <strong>6,357,890</strong>
+                    </div>
+
+                    <div>
+                        <span>Input Size</span>
+                        <strong>64 × 64</strong>
+                    </div>
+
+                    <div>
+                        <span>Output Classes</span>
+                        <strong>2</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CNN -->
+
+            <div class="section-heading architecture-section-heading">
+
+                <h2>2. Custom Convolutional Neural Network (CNN)</h2>
+
+                <p>
+                    A custom CNN that learns spatial and visual features
+                    from malaria cell images through convolutional layers.
+                </p>
+
+            </div>
+
+
+            <div class="architecture-card">
+
+                <div class="architecture-card-header">
+                    <div>
+                        <span class="model-tag cnn-tag">CUSTOM MODEL</span>
+                        <h3>MalariaCNN</h3>
+                    </div>
+
+                    <span class="input-tag">Input: 128 × 128 × 3</span>
+                </div>
+
+
+                <div class="layer-flow">
+
+                    <div class="layer-box input-layer">
+                        <strong>Input Image</strong>
+                        <span>128 × 128 × 3</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box cnn-layer">
+                        <strong>Convolution 1</strong>
+                        <span>3 → 32 channels | 3 × 3 kernel</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>ReLU + Max Pooling</strong>
+                        <span>Feature map: 32 × 64 × 64</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box cnn-layer">
+                        <strong>Convolution 2</strong>
+                        <span>32 → 64 channels | 3 × 3 kernel</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>ReLU + Max Pooling</strong>
+                        <span>Feature map: 64 × 32 × 32</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box cnn-layer">
+                        <strong>Convolution 3</strong>
+                        <span>64 → 128 channels | 3 × 3 kernel</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>ReLU + Max Pooling</strong>
+                        <span>Feature map: 128 × 16 × 16</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>Flatten</strong>
+                        <span>32,768 features</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box cnn-layer">
+                        <strong>Fully Connected</strong>
+                        <span>Linear: 32,768 → 256</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>ReLU + Dropout</strong>
+                        <span>Dropout: 0.5</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box output-layer">
+                        <strong>Output Layer</strong>
+                        <span>Linear: 256 → 2</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box result-layer">
+                        <strong>Classification Output</strong>
+                        <span>Parasitized / Uninfected</span>
+                    </div>
+
+                </div>
+
+
+                <div class="architecture-description">
+
+                    <h3>Architecture Details</h3>
+
+                    <ul>
+                        <li>Three convolutional layers extract image features.</li>
+                        <li>Channels increase from 3 to 32, 64 and 128.</li>
+                        <li>Each convolution is followed by ReLU activation and max pooling.</li>
+                        <li>Pooling progressively reduces spatial dimensions.</li>
+                        <li>Flatten converts the final feature map into 32,768 features.</li>
+                        <li>A fully connected layer with 256 neurons performs classification preparation.</li>
+                        <li>Dropout of 0.5 is applied before the output layer.</li>
+                    </ul>
+
+                </div>
+
+
+                <div class="parameter-grid">
+
+                    <div>
+                        <span>Total Parameters</span>
+                        <strong>8,482,626</strong>
+                    </div>
+
+                    <div>
+                        <span>Trainable Parameters</span>
+                        <strong>8,482,626</strong>
+                    </div>
+
+                    <div>
+                        <span>Input Size</span>
+                        <strong>128 × 128</strong>
+                    </div>
+
+                    <div>
+                        <span>Output Classes</span>
+                        <strong>2</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RESNET18 -->
+
+            <div class="section-heading architecture-section-heading">
+
+                <h2>3. ResNet18 – Transfer Learning</h2>
+
+                <p>
+                    A pretrained ResNet18 model using ImageNet weights,
+                    adapted to classify two malaria cell image classes.
+                </p>
+
+            </div>
+
+
+            <div class="architecture-card">
+
+                <div class="architecture-card-header">
+                    <div>
+                        <span class="model-tag resnet-tag">TRANSFER LEARNING</span>
+                        <h3>MalariaResNet18</h3>
+                    </div>
+
+                    <span class="input-tag">Input: 160 × 160 × 3</span>
+                </div>
+
+
+                <div class="layer-flow">
+
+                    <div class="layer-box input-layer">
+                        <strong>Input Image</strong>
+                        <span>160 × 160 × 3</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box resnet-layer">
+                        <strong>ResNet18 Stem</strong>
+                        <span>Initial convolution + Batch Normalization + ReLU + Max Pooling</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box resnet-layer">
+                        <strong>Layer 1</strong>
+                        <span>Residual blocks | 64 channels</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box resnet-layer">
+                        <strong>Layer 2</strong>
+                        <span>Residual blocks | 128 channels</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box resnet-layer">
+                        <strong>Layer 3</strong>
+                        <span>Residual blocks | 256 channels</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box resnet-layer">
+                        <strong>Layer 4</strong>
+                        <span>Residual blocks | 512 channels</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box">
+                        <strong>Adaptive Average Pooling</strong>
+                        <span>512 features</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box output-layer">
+                        <strong>Modified Fully Connected Layer</strong>
+                        <span>Linear: 512 → 2</span>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <div class="layer-box result-layer">
+                        <strong>Classification Output</strong>
+                        <span>Parasitized / Uninfected</span>
+                    </div>
+
+                </div>
+
+
+                <div class="architecture-description">
+
+                    <h3>Architecture Details</h3>
+
+                    <ul>
+                        <li>Uses pretrained ResNet18 ImageNet weights.</li>
+                        <li>The original 1000-class fully connected layer is replaced with a two-class output layer.</li>
+                        <li>Residual connections help information and gradients flow through the network.</li>
+                        <li>Initially, the pretrained backbone is frozen and only the new fully connected layer is trained.</li>
+                        <li>During the later training phase, Layer 4 and the fully connected layer are unfrozen.</li>
+                        <li>ImageNet mean and standard deviation are used for normalization.</li>
+                    </ul>
+
+                </div>
+
+
+                <div class="parameter-grid">
+
+                    <div>
+                        <span>Total Parameters</span>
+                        <strong>11,177,538</strong>
+                    </div>
+
+                    <div>
+                        <span>Initial Trainable Parameters</span>
+                        <strong>1,026</strong>
+                    </div>
+
+                    <div>
+                        <span>Trainable After Unfreezing</span>
+                        <strong>8,394,754</strong>
+                    </div>
+
+                    <div>
+                        <span>Input Size</span>
+                        <strong>160 × 160</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODEL COMPARISON -->
+
+            <div class="section-heading architecture-section-heading">
+
+                <h2>Architecture Comparison</h2>
+
+                <p>
+                    Comparison of the main characteristics of the
+                    three implemented deep learning models.
+                </p>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>ANN</th>
+                            <th>CNN</th>
+                            <th>ResNet18</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td class="model-name">Architecture Type</td>
+                            <td>Fully Connected</td>
+                            <td>Custom CNN</td>
+                            <td>Residual CNN</td>
+                        </tr>
+
+                        <tr>
+                            <td class="model-name">Input Dimensions</td>
+                            <td>64 × 64 × 3</td>
+                            <td>128 × 128 × 3</td>
+                            <td>160 × 160 × 3</td>
+                        </tr>
+
+                        <tr>
+                            <td class="model-name">Total Parameters</td>
+                            <td>6,357,890</td>
+                            <td>8,482,626</td>
+                            <td>11,177,538</td>
+                        </tr>
+
+                        <tr>
+                            <td class="model-name">Trainable Parameters</td>
+                            <td>6,357,890</td>
+                            <td>8,482,626</td>
+                            <td>1,026 initially</td>
+                        </tr>
+
+                        <tr>
+                            <td class="model-name">Pretrained Weights</td>
+                            <td>No</td>
+                            <td>No</td>
+                            <td>ImageNet</td>
+                        </tr>
+
+                        <tr>
+                            <td class="model-name">Output Classes</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>2</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <footer class="footer">
+
+                <p>Malaria Cell Image Recognition System</p>
+
+                <span>Educational Deep Learning Project</span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+    "dataset_path": "C:\\Users\\saiki\\Desktop\\Malariacellrecognition\\cell_images",
+    "random_state": 42,
+    "split_ratio": {
+        "train": 0.7,
+        "validation": 0.15,
+        "test": 0.15
+    },
+    "image_sizes": {
+        "ann": [
+            64,
+            64
+        ],
+        "cnn": [
+            128,
+            128
+        ],
+        "resnet18": [
+            160,
+            160
+        ]
+    },
+    "data_augmentation": false,
+    "split_statistics": {
+        "train": {
+            "total_images": 19290,
+            "Parasitized": 9645,
+            "Uninfected": 9645
+        },
+        "validation": {
+            "total_images": 4134,
+            "Parasitized": 2067,
+            "Uninfected": 2067
+        },
+        "test": {
+            "total_images": 4134,
+            "Parasitized": 2067,
+            "Uninfected": 2067
+        }
+    },
+    "duplicate_images_removed": 0,
+    "conflicting_duplicate_groups": 0,
+    "corrupted_images": 0,
+    "duplicates": [],
+    "conflicting_duplicates": [],
+    "corrupted_image_paths": []
+}

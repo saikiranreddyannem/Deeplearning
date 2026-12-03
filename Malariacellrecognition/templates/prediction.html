@@ -1,0 +1,533 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction | MalariaAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-header">
+            <div class="logo-icon">M</div>
+            <div>
+                <h2>MalariaAI</h2>
+                <p>Cell Recognition System</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+           <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('dataset_exploration') }}" class="nav-link">
+                <span>▤</span> Dataset Exploration
+            </a>
+
+            <a href="{{ url_for('preprocessing') }}" class="nav-link">
+                <span>⚙</span> Preprocessing
+            </a>
+
+            <a href="{{ url_for('model_architecture') }}" class="nav-link">
+                <span>◇</span> Model Architecture
+            </a>
+
+            <a href="{{ url_for('model_training') }}" class="nav-link">
+                <span>▥</span> Model Training
+            </a>
+
+            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
+                <span>▧</span> Model Evaluation
+            </a>
+
+            <a href="{{ url_for('model_comparison') }}" class="nav-link">
+                <span>⇄</span> Model Comparison
+            </a>
+
+            <a href="{{ url_for('prediction') }}" class="nav-link active">
+                <span>⌕</span> Prediction
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Malaria Cell Recognition</p>
+            <span>Deep Learning Project</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h1>Cell Image Prediction</h1>
+                <p>Upload a blood cell image and classify it using a trained model.</p>
+            </div>
+
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                Prediction System
+            </div>
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="prediction-content">
+
+            <div class="prediction-intro">
+                <h2>Malaria Cell Classification</h2>
+                <p>
+                    Select a trained deep learning model, upload a cell image,
+                    and generate a classification result.
+                </p>
+            </div>
+
+
+            <!-- UPLOAD AND MODEL SELECTION -->
+            <div class="prediction-layout">
+
+                <div class="prediction-form-card">
+
+                    <div class="prediction-card-heading">
+                        <div>
+                            <h3>Upload Cell Image</h3>
+                            <p>Choose an image and select the model for prediction.</p>
+                        </div>
+                        <div class="prediction-heading-icon">↑</div>
+                    </div>
+
+
+                    <form method="POST"
+                          action="{{ url_for('prediction') }}"
+                          enctype="multipart/form-data"
+                          id="predictionForm">
+
+                        <!-- MODEL SELECTION -->
+                        <div class="prediction-form-group">
+
+                            <label for="model">Select Deep Learning Model</label>
+
+                            <select name="model"
+                                    id="model"
+                                    class="prediction-select"
+                                    required>
+
+                                <option value="ann"
+                                    {% if selected_model == "ann" %}selected{% endif %}>
+                                    Artificial Neural Network (ANN)
+                                </option>
+
+                                <option value="cnn"
+                                    {% if selected_model == "cnn" %}selected{% endif %}>
+                                    Custom Convolutional Neural Network (CNN)
+                                </option>
+
+                                <option value="resnet18"
+                                    {% if selected_model == "resnet18" %}selected{% endif %}>
+                                    ResNet18
+                                </option>
+
+                            </select>
+
+                            <p class="prediction-help">
+                                Each model automatically uses its own image
+                                dimensions and normalization configuration.
+                            </p>
+
+                        </div>
+
+
+                        <!-- IMAGE UPLOAD -->
+                        <div class="prediction-form-group">
+
+                            <label for="image">Upload Microscopic Cell Image</label>
+
+                            <label for="image"
+                                   class="prediction-upload-area"
+                                   id="uploadArea">
+
+                                <div class="prediction-upload-icon">↑</div>
+
+                                <h4>Choose an image to upload</h4>
+
+                                <p>Click here to browse your computer</p>
+
+                                <span>
+                                    Supported formats: JPG, JPEG, PNG · Maximum 10 MB
+                                </span>
+
+                            </label>
+
+                            <input type="file"
+                                   name="image"
+                                   id="image"
+                                   accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                   required
+                                   hidden>
+
+                            <div class="prediction-file-name" id="fileName">
+                                No image selected
+                            </div>
+
+                        </div>
+
+
+                        <!-- IMAGE PREVIEW -->
+                        <div class="prediction-preview"
+                             id="previewContainer"
+                             style="display:none;">
+
+                            <h4>Selected Image Preview</h4>
+
+                            <img id="imagePreview"
+                                 src=""
+                                 alt="Selected malaria cell image">
+
+                        </div>
+
+
+                        <!-- SUBMIT BUTTON -->
+                        <button type="submit"
+                                class="prediction-submit-button"
+                                id="predictButton">
+
+                            Generate Prediction
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- MODEL INFORMATION -->
+                <div class="prediction-info-card">
+
+                    <h3>Available Models</h3>
+
+                    <p class="prediction-info-description">
+                        Choose one of the previously trained models.
+                    </p>
+
+
+                    <div class="prediction-model-info">
+
+                        <div class="prediction-model-item">
+                            <div class="prediction-model-symbol ann-icon">A</div>
+                            <div>
+                                <h4>Artificial Neural Network</h4>
+                                <p>Input dimensions: 64 × 64</p>
+                            </div>
+                        </div>
+
+                        <div class="prediction-model-item">
+                            <div class="prediction-model-symbol cnn-icon">C</div>
+                            <div>
+                                <h4>Custom CNN</h4>
+                                <p>Input dimensions: 128 × 128</p>
+                            </div>
+                        </div>
+
+                        <div class="prediction-model-item">
+                            <div class="prediction-model-symbol resnet-icon">R</div>
+                            <div>
+                                <h4>ResNet18</h4>
+                                <p>Input dimensions: 160 × 160</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="prediction-class-info">
+
+                        <h4>Possible Classification Results</h4>
+
+                        <div class="prediction-class-item">
+                            <span class="class-indicator parasitized-indicator"></span>
+                            <div>
+                                <strong>Parasitized</strong>
+                                <p>Malaria parasite detected by the model.</p>
+                            </div>
+                        </div>
+
+                        <div class="prediction-class-item">
+                            <span class="class-indicator uninfected-indicator"></span>
+                            <div>
+                                <strong>Uninfected</strong>
+                                <p>No malaria parasite detected by the model.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ERROR MESSAGE -->
+            {% if error %}
+
+            <div class="prediction-error">
+                <strong>Prediction Error</strong>
+                <p>{{ error }}</p>
+            </div>
+
+            {% endif %}
+
+
+            <!-- PREDICTION RESULTS -->
+            {% if result %}
+
+            <section class="prediction-result-section">
+
+                <div class="prediction-result-heading">
+
+                    <div>
+                        <h2>Prediction Result</h2>
+                        <p>
+                            Classification generated using the selected trained model.
+                        </p>
+                    </div>
+
+                    <span class="prediction-completed-label">
+                        Prediction Completed
+                    </span>
+
+                </div>
+
+
+                <div class="prediction-result-grid">
+
+                    <!-- UPLOADED IMAGE -->
+                    <div class="prediction-result-image-card">
+
+                        <h3>Uploaded Cell Image</h3>
+
+                        {% if uploaded_image %}
+
+                        <img src="{{ uploaded_image }}"
+                             alt="Uploaded cell image"
+                             class="prediction-result-image">
+
+                        {% endif %}
+
+                        <p class="prediction-uploaded-filename">
+                            {{ uploaded_filename }}
+                        </p>
+
+                    </div>
+
+
+                    <!-- PREDICTION DETAILS -->
+                    <div class="prediction-result-main-card">
+
+                        <p class="prediction-result-label">
+                            PREDICTED CLASS
+                        </p>
+
+                        <div class="prediction-class-result
+                            {% if result.predicted_class == 'Parasitized' %}
+                                result-parasitized
+                            {% else %}
+                                result-uninfected
+                            {% endif %}">
+
+                            {{ result.predicted_class }}
+
+                        </div>
+
+
+                        <!-- CONFIDENCE -->
+                        <div class="prediction-confidence">
+
+                            <div class="prediction-confidence-heading">
+                                <span>Prediction Confidence</span>
+                                <strong>
+                                    {{ "%.2f"|format(result.confidence) }}%
+                                </strong>
+                            </div>
+
+                            <div class="prediction-progress-track">
+                                <div class="prediction-progress-fill"
+                                     style="width: {{ result.confidence }}%;">
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                        <div class="prediction-used-model">
+                            <span>Model Used</span>
+                            <strong>{{ result.model_name }}</strong>
+                        </div>
+
+                        <div class="prediction-used-model">
+                            <span>Model Input Size</span>
+                            <strong>
+                                {{ result.image_size }} × {{ result.image_size }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CLASS PROBABILITIES -->
+                <div class="prediction-probability-card">
+
+                    <h3>Class Probability Distribution</h3>
+
+                    <p>
+                        Softmax output probabilities generated by the selected model.
+                    </p>
+
+
+                    <div class="prediction-probability-item">
+
+                        <div class="prediction-probability-heading">
+                            <span>Parasitized</span>
+                            <strong>
+                                {{ "%.2f"|format(result.parasitized_probability) }}%
+                            </strong>
+                        </div>
+
+                        <div class="prediction-progress-track">
+                            <div class="prediction-probability-fill parasitized-fill"
+                                 style="width: {{ result.parasitized_probability }}%;">
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="prediction-probability-item">
+
+                        <div class="prediction-probability-heading">
+                            <span>Uninfected</span>
+                            <strong>
+                                {{ "%.2f"|format(result.uninfected_probability) }}%
+                            </strong>
+                        </div>
+
+                        <div class="prediction-progress-track">
+                            <div class="prediction-probability-fill uninfected-fill"
+                                 style="width: {{ result.uninfected_probability }}%;">
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DISCLAIMER -->
+                <div class="prediction-disclaimer">
+
+                    <strong>Research Demonstration Notice</strong>
+
+                    <p>
+                        This result is generated by a machine learning model
+                        for academic and research purposes. It is not a medical
+                        diagnosis and should not be used as a substitute for
+                        professional laboratory examination.
+                    </p>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+    const imageInput = document.getElementById("image");
+    const fileName = document.getElementById("fileName");
+    const previewContainer = document.getElementById("previewContainer");
+    const imagePreview = document.getElementById("imagePreview");
+    const predictionForm = document.getElementById("predictionForm");
+    const predictButton = document.getElementById("predictButton");
+
+
+    // Display selected image and preview.
+
+    imageInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (!file) {
+            fileName.textContent = "No image selected";
+            previewContainer.style.display = "none";
+            return;
+        }
+
+        const allowedTypes = ["image/jpeg", "image/png"];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPG, JPEG, or PNG image.");
+            this.value = "";
+            fileName.textContent = "No image selected";
+            previewContainer.style.display = "none";
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert("The image must be smaller than 10 MB.");
+            this.value = "";
+            fileName.textContent = "No image selected";
+            previewContainer.style.display = "none";
+            return;
+        }
+
+        fileName.textContent = file.name;
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            imagePreview.src = event.target.result;
+            previewContainer.style.display = "block";
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+
+    // Prevent repeated form submission.
+
+    predictionForm.addEventListener("submit", function () {
+
+        predictButton.disabled = true;
+        predictButton.textContent = "Generating Prediction...";
+
+    });
+
+</script>
+
+</body>
+</html>

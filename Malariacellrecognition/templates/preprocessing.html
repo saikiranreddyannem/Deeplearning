@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Preprocessing | MalariaAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h2>MalariaAI</h2>
+                <p>Cell Recognition</p>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="navigation">
+
+            <a href="/" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('dataset_exploration') }}"
+               class="nav-link">
+                <span>▤</span> Dataset Exploration
+            </a>
+
+            <a href="{{ url_for('preprocessing') }}"
+               class="nav-link active">
+                <span>⚙</span> Preprocessing
+            </a>
+
+            <a href="{{ url_for('model_architecture') }}"
+               class="nav-link">
+                <span>◇</span> Model Architecture
+            </a>
+
+           <a href="{{ url_for('model_training') }}" class="nav-link">
+    <span>▶</span> Model Training
+</a>
+
+            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
+    <span>▥</span> Model Evaluation
+</a>
+
+            <a href="{{ url_for('model_comparison') }}" class="nav-link">
+    <span>▧</span> Model Comparison
+</a>
+
+          <a href="{{ url_for('prediction') }}" class="nav-link">
+    <span>⌕</span> Prediction
+</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>PROJECT</p>
+            <span>Malaria Cell Image Recognition</span>
+            <small>Deep Learning Project</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Data Preprocessing</h1>
+                <p>Image preparation and dataset splitting details.</p>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                Preprocessing Completed
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <!-- PREPROCESSING OVERVIEW -->
+
+            <div class="section-heading">
+
+                <h2>Preprocessing Overview</h2>
+
+                <p>
+                    Summary of data cleaning, duplicate checking,
+                    dataset splitting and image transformations.
+                </p>
+
+            </div>
+
+
+            <!-- SUMMARY CARDS -->
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon blue">▤</div>
+
+                    <span class="stat-label">Unique Images</span>
+
+                    <h2>
+                        {{ "{:,}".format(
+                            preprocessing.unique_images|int
+                        ) }}
+                    </h2>
+
+                    <span class="stat-description">
+                        Images available after duplicate checking
+                    </span>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon green">✓</div>
+
+                    <span class="stat-label">Duplicate Images</span>
+
+                    <h2>{{ preprocessing.duplicate_images }}</h2>
+
+                    <span class="stat-description">
+                        Exact duplicates identified
+                    </span>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon red">!</div>
+
+                    <span class="stat-label">Corrupted Images</span>
+
+                    <h2>{{ preprocessing.corrupted_images }}</h2>
+
+                    <span class="stat-description">
+                        Invalid images identified
+                    </span>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon purple">◇</div>
+
+                    <span class="stat-label">Conflicting Duplicates</span>
+
+                    <h2>{{ preprocessing.conflicting_duplicates }}</h2>
+
+                    <span class="stat-description">
+                        Duplicate groups with different labels
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- DATASET SPLITTING -->
+
+            <div class="section-heading dataset-section-heading">
+
+                <h2>Dataset Splitting</h2>
+
+                <p>
+                    The dataset was divided into training,
+                    validation and testing subsets.
+                </p>
+
+            </div>
+
+
+            <div class="split-grid">
+
+                <!-- TRAINING -->
+
+                <div class="split-card">
+
+                    <span class="split-label">TRAINING SET</span>
+
+                    <h2>
+                        {{ "{:,}".format(
+                            preprocessing.train_images|int
+                        ) }}
+                    </h2>
+
+                    <h3>{{ preprocessing.train_percentage }}%</h3>
+
+                    <div class="split-bar">
+                        <div class="split-bar-fill train-fill"></div>
+                    </div>
+
+                    <p>
+                        Used to train the deep learning models.
+                    </p>
+
+                    <div class="split-class-details">
+                        <span>Parasitized</span>
+                        <strong>
+                            {{ "{:,}".format(
+                                preprocessing.train_parasitized|int
+                            ) }}
+                        </strong>
+                    </div>
+
+                    <div class="split-class-details">
+                        <span>Uninfected</span>
+                        <strong>
+                            {{ "{:,}".format(
+                                preprocessing.train_uninfected|int
+                            ) }}
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <!-- VALIDATION -->
+
+                <div class="split-card">
+
+                    <span class="split-label">VALIDATION SET</span>
+
+                    <h2>
+                        {{ "{:,}".format(
+                            preprocessing.validation_images|int
+                        ) }}
+                    </h2>
+
+                    <h3>{{ preprocessing.validation_percentage }}%</h3>
+
+                    <div class="split-bar">
+                        <div class="split-bar-fill validation-fill"></div>
+                    </div>
+
+                    <p>
+                        Used to monitor model performance during training.
+                    </p>
+
+                    <div class="split-class-details">
+                        <span>Parasitized</span>
+                        <strong>
+                            {{ "{:,}".format(
+                                preprocessing.validation_parasitized|int
+                            ) }}
+                        </strong>
+                    </div>
+
+                    <div class="split-class-details">
+                        <span>Uninfected</span>
+                        <strong>
+                            {{ "{:,}".format(
+                                preprocessing.validation_uninfected|int
+                            ) }}
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <!-- TESTING -->
+
+                <div class="split-card">
+
+                    <span class="split-label">TESTING SET</span>
+
+                    <h2>
+                        {{ "{:,}".format(
+                            preprocessing.test_images|int
+                        ) }}
+                    </h2>
+
+                    <h3>{{ preprocessing.test_percentage }}%</h3>
+
+                    <div class="split-bar">
+                        <div class="split-bar-fill test-fill"></div>
+                    </div>
+
+                    <p>
+                        Used for final model evaluation.
+                    </p>
+
+                    <div class="split-class-details">
+                        <span>Parasitized</span>
+                        <strong>
+                            {{ "{:,}".format(
+                                preprocessing.test_parasitized|int
+                            ) }}
+                        </strong>
+                    </div>
+
+                    <div class="split-class-details">
+                        <span>Uninfected</span>
+                        <strong>
+                            {{ "{:,}".format(
+                                preprocessing.test_uninfected|int
+                            ) }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PREPROCESSING OPERATIONS -->
+
+            <div class="section-heading dataset-section-heading">
+
+                <h2>Preprocessing Operations</h2>
+
+                <p>
+                    Operations performed before model training.
+                </p>
+
+            </div>
+
+
+            <div class="preprocessing-steps">
+
+                <div class="preprocessing-step">
+
+                    <div class="step-number">01</div>
+
+                    <div>
+                        <h3>Image Validation</h3>
+
+                        <p>
+                            Images were checked to identify corrupted
+                            or unreadable files. No corrupted images
+                            were found.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="preprocessing-step">
+
+                    <div class="step-number">02</div>
+
+                    <div>
+                        <h3>Duplicate Detection</h3>
+
+                        <p>
+                            SHA-256 hashing was used to identify exact
+                            duplicate images and conflicting-label
+                            duplicate groups. No duplicates were found.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="preprocessing-step">
+
+                    <div class="step-number">03</div>
+
+                    <div>
+                        <h3>Stratified Dataset Splitting</h3>
+
+                        <p>
+                            Images were divided into training (70%),
+                            validation (15%) and testing (15%) sets,
+                            preserving the class distribution.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="preprocessing-step">
+
+                    <div class="step-number">04</div>
+
+                    <div>
+                        <h3>Image Resizing</h3>
+
+                        <p>
+                            Images are resized to the input dimensions
+                            required by each model before being passed
+                            to the neural network.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="preprocessing-step">
+
+                    <div class="step-number">05</div>
+
+                    <div>
+                        <h3>Tensor Conversion and Normalization</h3>
+
+                        <p>
+                            RGB images are converted into PyTorch tensors
+                            and normalized using the selected model's
+                            normalization values.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- NORMALIZATION -->
+
+            <div class="section-heading dataset-section-heading">
+
+                <h2>Image Normalization</h2>
+
+                <p>
+                    Normalization values used by the implemented models.
+                </p>
+
+            </div>
+
+
+            <div class="normalization-card">
+
+                <h3>ANN and Custom CNN – Training Dataset Statistics</h3>
+
+                <div class="normalization-values">
+
+                    <div>
+                        <span>Red Mean</span>
+                        <strong>0.5296</strong>
+                    </div>
+
+                    <div>
+                        <span>Green Mean</span>
+                        <strong>0.4239</strong>
+                    </div>
+
+                    <div>
+                        <span>Blue Mean</span>
+                        <strong>0.4529</strong>
+                    </div>
+
+                    <div>
+                        <span>Red Standard Deviation</span>
+                        <strong>0.3301</strong>
+                    </div>
+
+                    <div>
+                        <span>Green Standard Deviation</span>
+                        <strong>0.2665</strong>
+                    </div>
+
+                    <div>
+                        <span>Blue Standard Deviation</span>
+                        <strong>0.2823</strong>
+                    </div>
+
+                </div>
+
+                <div class="normalization-note">
+
+                    <strong>ResNet18:</strong>
+
+                    ImageNet normalization is used instead:
+
+                    Mean = [0.485, 0.456, 0.406]
+
+                    Standard deviation = [0.229, 0.224, 0.225].
+
+                    <br>
+
+                    Normalization statistics for ANN and CNN were
+                    calculated using the training dataset only.
+
+                </div>
+
+            </div>
+
+
+            <!-- AUGMENTATION -->
+
+            <div class="section-heading dataset-section-heading">
+
+                <h2>Data Augmentation</h2>
+
+                <p>
+                    Information about image augmentation in this project.
+                </p>
+
+            </div>
+
+
+            <div class="augmentation-card">
+
+                <span class="augmentation-status">
+                    NOT APPLIED
+                </span>
+
+                <div>
+
+                    <h3>No Data Augmentation</h3>
+
+                    <p>
+                        Data augmentation techniques such as rotation,
+                        flipping and cropping were not applied.
+                        The original dataset contains 27,558 balanced
+                        images, and the project uses the original
+                        images for model training.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <footer class="footer">
+
+                <p>Malaria Cell Image Recognition System</p>
+
+                <span>Educational Deep Learning Project</span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

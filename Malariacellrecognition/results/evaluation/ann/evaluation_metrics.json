@@ -1,0 +1,51 @@
+{
+    "model": "ANN",
+    "test_dataset_size": 4134,
+    "best_checkpoint_epoch": 10,
+    "best_validation_accuracy": 70.4644412191582,
+    "test_metrics": {
+        "accuracy": 0.7080309627479439,
+        "macro_precision": 0.7093978231164303,
+        "macro_recall": 0.7080309627479439,
+        "macro_f1_score": 0.7075537213633025,
+        "roc_auc_parasitized": 0.7922060185526516,
+        "average_precision_parasitized": 0.7856899342645316,
+        "confusion_matrix": [
+            [
+                1547,
+                520
+            ],
+            [
+                687,
+                1380
+            ]
+        ],
+        "classification_report": {
+            "Parasitized": {
+                "precision": 0.6924798567591763,
+                "recall": 0.7484276729559748,
+                "f1-score": 0.7193675889328063,
+                "support": 2067.0
+            },
+            "Uninfected": {
+                "precision": 0.7263157894736842,
+                "recall": 0.6676342525399129,
+                "f1-score": 0.6957398537937989,
+                "support": 2067.0
+            },
+            "accuracy": 0.7080309627479439,
+            "macro avg": {
+                "precision": 0.7093978231164303,
+                "recall": 0.7080309627479439,
+                "f1-score": 0.7075537213633025,
+                "support": 4134.0
+            },
+            "weighted avg": {
+                "precision": 0.7093978231164302,
+                "recall": 0.7080309627479439,
+                "f1-score": 0.7075537213633025,
+                "support": 4134.0
+            }
+        }
+    }
+}

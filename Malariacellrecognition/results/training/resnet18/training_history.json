@@ -1,0 +1,102 @@
+{
+    "model": "ResNet18",
+    "device": "cpu",
+    "image_size": 160,
+    "batch_size": 8,
+    "total_epochs": 10,
+    "frozen_epochs": 2,
+    "fine_tune_learning_rate": 0.0001,
+    "fc_learning_rate": 0.001,
+    "epochs": [
+        {
+            "epoch": 1,
+            "phase": "Frozen backbone",
+            "train_loss": 0.24626359611792137,
+            "train_accuracy": 90.39917055469155,
+            "val_loss": 0.21112790147413016,
+            "val_accuracy": 91.8722786647315,
+            "epoch_time_seconds": 583.9254585999297
+        },
+        {
+            "epoch": 2,
+            "phase": "Frozen backbone",
+            "train_loss": 0.20970356157614414,
+            "train_accuracy": 92.12545360290306,
+            "val_loss": 0.20484796164662772,
+            "val_accuracy": 91.79970972423803,
+            "epoch_time_seconds": 787.1499963999959
+        },
+        {
+            "epoch": 3,
+            "phase": "Fine-tuning",
+            "train_loss": 0.25327283093870406,
+            "train_accuracy": 91.91809227579057,
+            "val_loss": 0.13128465642383477,
+            "val_accuracy": 95.40396710208032,
+            "epoch_time_seconds": 858.2892795999069
+        },
+        {
+            "epoch": 4,
+            "phase": "Fine-tuning",
+            "train_loss": 0.1384340575548587,
+            "train_accuracy": 95.30844997407983,
+            "val_loss": 0.14486315439620345,
+            "val_accuracy": 95.37977745524915,
+            "epoch_time_seconds": 879.7555062999018
+        },
+        {
+            "epoch": 5,
+            "phase": "Fine-tuning",
+            "train_loss": 0.1082616636515805,
+            "train_accuracy": 96.17936754795231,
+            "val_loss": 0.13093323834883847,
+            "val_accuracy": 95.45234639574262,
+            "epoch_time_seconds": 908.4536651999224
+        },
+        {
+            "epoch": 6,
+            "phase": "Fine-tuning",
+            "train_loss": 0.07755952782721731,
+            "train_accuracy": 97.48574390876102,
+            "val_loss": 0.13636682260138117,
+            "val_accuracy": 95.88776003870343,
+            "epoch_time_seconds": 858.428820900037
+        },
+        {
+            "epoch": 7,
+            "phase": "Fine-tuning",
+            "train_loss": 0.057258675478849254,
+            "train_accuracy": 97.96267496111975,
+            "val_loss": 0.14961564511804262,
+            "val_accuracy": 95.30720851475569,
+            "epoch_time_seconds": 811.0449247000506
+        },
+        {
+            "epoch": 8,
+            "phase": "Fine-tuning",
+            "train_loss": 0.04372986963372008,
+            "train_accuracy": 98.58475894245723,
+            "val_loss": 0.16591941908358243,
+            "val_accuracy": 95.08950169327528,
+            "epoch_time_seconds": 845.2017673999071
+        },
+        {
+            "epoch": 9,
+            "phase": "Fine-tuning",
+            "train_loss": 0.03513688289493272,
+            "train_accuracy": 98.71435977190254,
+            "val_loss": 0.19753680008042662,
+            "val_accuracy": 95.71843251088534,
+            "epoch_time_seconds": 850.6180974000599
+        },
+        {
+            "epoch": 10,
+            "phase": "Fine-tuning",
+            "train_loss": 0.026750684512815197,
+            "train_accuracy": 99.13945049248315,
+            "val_loss": 0.2196920468682064,
+            "val_accuracy": 94.99274310595065,
+            "epoch_time_seconds": 852.0612772000022
+        }
+    ]
+}

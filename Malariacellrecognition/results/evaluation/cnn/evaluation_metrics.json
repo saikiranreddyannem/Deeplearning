@@ -1,0 +1,51 @@
+{
+    "model": "CNN",
+    "test_dataset_size": 4134,
+    "best_checkpoint_epoch": 4,
+    "best_validation_accuracy": 95.30720851475569,
+    "test_metrics": {
+        "accuracy": 0.9581519109820996,
+        "macro_precision": 0.958332240643925,
+        "macro_recall": 0.9581519109820997,
+        "macro_f1_score": 0.9581477943209598,
+        "roc_auc_parasitized": 0.9893818333996882,
+        "average_precision_parasitized": 0.9908903895088886,
+        "confusion_matrix": [
+            [
+                1960,
+                107
+            ],
+            [
+                66,
+                2001
+            ]
+        ],
+        "classification_report": {
+            "Parasitized": {
+                "precision": 0.9674234945705824,
+                "recall": 0.9482341557813256,
+                "f1-score": 0.9577327143904226,
+                "support": 2067.0
+            },
+            "Uninfected": {
+                "precision": 0.9492409867172675,
+                "recall": 0.9680696661828737,
+                "f1-score": 0.958562874251497,
+                "support": 2067.0
+            },
+            "accuracy": 0.9581519109820996,
+            "macro avg": {
+                "precision": 0.958332240643925,
+                "recall": 0.9581519109820997,
+                "f1-score": 0.9581477943209598,
+                "support": 4134.0
+            },
+            "weighted avg": {
+                "precision": 0.9583322406439251,
+                "recall": 0.9581519109820996,
+                "f1-score": 0.9581477943209598,
+                "support": 4134.0
+            }
+        }
+    }
+}
