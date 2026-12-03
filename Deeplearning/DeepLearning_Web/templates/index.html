@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Deep Learning Lab{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <p class="eyebrow">WELCOME TO THE DEEP LEARNING LAB</p>
+
+        <h1>Understand Neural Networks<br>Through Practical Programs</h1>
+
+        <p class="welcome-description">
+            Explore perceptrons, multilayer neural networks,
+            logic gates, training processes and predictions
+            through five Python implementations.
+        </p>
+
+        <a href="{{ url_for('programs') }}" class="primary-button">
+            Explore Programs
+        </a>
+    </div>
+</div>
+
+
+<div class="section-heading">
+    <div>
+        <h2>Project Overview</h2>
+        <p>Explore the concepts covered in this laboratory.</p>
+    </div>
+</div>
+
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <p class="stat-label">Total Programs</p>
+        <h2>{{ total_programs }}</h2>
+        <span>Python implementations</span>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Program Categories</p>
+        <h2>02</h2>
+        <span>Perceptron and MLP</span>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Logic Gates</p>
+        <h2>03</h2>
+        <span>OR, AND and XOR</span>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Technology</p>
+        <h2>NumPy</h2>
+        <span>Neural networks from scratch</span>
+    </div>
+
+</div>
+
+
+<div class="section-heading">
+    <div>
+        <h2>What You Will Learn</h2>
+        <p>Core concepts demonstrated by the five programs.</p>
+    </div>
+</div>
+
+
+<div class="concept-grid">
+
+    <div class="concept-card">
+        <div class="concept-icon">01</div>
+        <h3>Perceptron</h3>
+        <p>
+            Understand single-layer neural networks,
+            weights, bias and the step activation function.
+        </p>
+    </div>
+
+    <div class="concept-card">
+        <div class="concept-icon">02</div>
+        <h3>Multilayer Perceptron</h3>
+        <p>
+            Learn hidden layers, forward propagation,
+            backpropagation and gradient descent.
+        </p>
+    </div>
+
+    <div class="concept-card">
+        <div class="concept-icon">03</div>
+        <h3>Classification</h3>
+        <p>
+            Explore binary predictions, training loss,
+            accuracy and decision boundaries.
+        </p>
+    </div>
+
+</div>
+
+
+<div class="bottom-banner">
+    <div>
+        <h2>Ready to explore the programs?</h2>
+        <p>Start with the single-layer perceptron implementations.</p>
+    </div>
+
+    <a href="{{ url_for('programs') }}" class="secondary-button">
+        View All Programs
+    </a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Deep Learning Lab{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">DL</div>
+
+                <div>
+                    <h2>Deep Learning</h2>
+                    <p>Interactive Lab</p>
+                </div>
+            </div>
+
+            <nav class="navigation">
+
+                <p class="nav-heading">MAIN MENU</p>
+
+                <a href="{{ url_for('home') }}"
+                   class="nav-link">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('programs') }}"
+                   class="nav-link">
+                    All Programs
+                </a>
+
+                <p class="nav-heading">PROGRAM CATEGORIES</p>
+
+                <a href="{{ url_for('programs') }}"
+                   class="nav-link">
+                    Perceptron
+                </a>
+
+                <a href="{{ url_for('programs') }}"
+                   class="nav-link">
+                    Multilayer Perceptron
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Deep Learning Mini Project</p>
+                <span>NumPy · Python · Flask</span>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h3>{% block page_heading %}Dashboard{% endblock %}</h3>
+                    <p>Explore neural networks and logic gates</p>
+                </div>
+
+                <div class="topbar-label">
+                    Python + NumPy
+                </div>
+            </header>
+
+
+            <section class="page-content">
+
+                {% block content %}{% endblock %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

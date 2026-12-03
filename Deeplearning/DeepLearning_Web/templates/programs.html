@@ -1,0 +1,225 @@
+
+{% extends "base.html" %}
+
+{% block title %}All Programs | Deep Learning Lab{% endblock %}
+
+{% block page_heading %}All Programs{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/programs.css') }}">
+{% endblock %}
+
+
+{% block content %}
+
+<!-- PAGE INTRODUCTION -->
+
+<section class="programs-intro">
+
+    <div>
+        <p class="eyebrow-dark">LEARNING MODULES</p>
+
+        <h1>Explore Deep Learning Programs</h1>
+
+        <p>
+            Explore five practical implementations of neural networks.
+            Understand how perceptrons and multilayer perceptrons
+            learn different logical operations.
+        </p>
+    </div>
+
+    <div class="program-count">
+        <span>AVAILABLE PROGRAMS</span>
+        <strong>05</strong>
+    </div>
+
+</section>
+
+
+<!-- PROGRAM CATEGORY 1 -->
+
+<section class="program-category">
+
+    <div class="category-heading">
+
+        <div class="category-number">01</div>
+
+        <div>
+            <h2>Single-Layer Perceptron</h2>
+
+            <p>
+                Learn the fundamentals of a perceptron model
+                using weights, bias and a step activation function.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="program-grid">
+
+        {% for program_id, program in perceptron_programs.items() %}
+
+        <article class="program-card">
+
+            <div class="program-card-top">
+
+                <span class="program-category-label">
+                    SINGLE-LAYER PERCEPTRON
+                </span>
+
+                <span class="difficulty beginner">
+                    {{ program.difficulty }}
+                </span>
+
+            </div>
+
+
+            <div class="program-symbol">
+                P
+            </div>
+
+
+            <h3>{{ program.name }}</h3>
+
+            <p class="program-description">
+                {{ program.description }}
+            </p>
+
+
+            <div class="program-details">
+
+                <div>
+                    <span>Architecture</span>
+                    <strong>{{ program.architecture }}</strong>
+                </div>
+
+                <div>
+                    <span>Activation Function</span>
+                    <strong>{{ program.activation }}</strong>
+                </div>
+
+            </div>
+
+
+            <a href="{{ url_for('program_detail', program_id=program_id) }}"
+               class="program-button">
+                View Program
+                <span>→</span>
+            </a>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- PROGRAM CATEGORY 2 -->
+
+<section class="program-category">
+
+    <div class="category-heading">
+
+        <div class="category-number mlp-number">02</div>
+
+        <div>
+            <h2>Multilayer Perceptron</h2>
+
+            <p>
+                Understand hidden layers, forward propagation,
+                backpropagation and nonlinear classification.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="program-grid">
+
+        {% for program_id, program in mlp_programs.items() %}
+
+        <article class="program-card">
+
+            <div class="program-card-top">
+
+                <span class="program-category-label mlp-label">
+                    MULTILAYER PERCEPTRON
+                </span>
+
+                <span class="difficulty
+                    {% if program.difficulty == 'Advanced' %}
+                        advanced
+                    {% else %}
+                        intermediate
+                    {% endif %}">
+                    {{ program.difficulty }}
+                </span>
+
+            </div>
+
+
+            <div class="program-symbol mlp-symbol">
+                M
+            </div>
+
+
+            <h3>{{ program.name }}</h3>
+
+            <p class="program-description">
+                {{ program.description }}
+            </p>
+
+
+            <div class="program-details">
+
+                <div>
+                    <span>Architecture</span>
+                    <strong>{{ program.architecture }}</strong>
+                </div>
+
+                <div>
+                    <span>Activation Function</span>
+                    <strong>{{ program.activation }}</strong>
+                </div>
+
+            </div>
+
+
+            <a href="{{ url_for('program_detail', program_id=program_id) }}"
+               class="program-button">
+                View Program
+                <span>→</span>
+            </a>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- LEARNING NOTE -->
+
+<section class="program-note">
+
+    <div class="note-icon">i</div>
+
+    <div>
+        <h3>What is the key difference?</h3>
+
+        <p>
+            A single-layer perceptron learns linear decision boundaries.
+            An MLP uses one or more hidden layers and can learn nonlinear
+            relationships, making it suitable for problems such as XOR.
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,475 @@
+
+/* ==========================================
+   1. GLOBAL SETTINGS
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f5f7fb;
+    color: #202938;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+/* ==========================================
+   2. APPLICATION LAYOUT
+========================================== */
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* ==========================================
+   3. SIDEBAR
+========================================== */
+
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: #172033;
+    color: #ffffff;
+    padding: 26px 18px;
+
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 30px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #4169e1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.brand h2 {
+    font-size: 16px;
+}
+
+.brand p {
+    color: #aab4c7;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+
+/* ==========================================
+   4. NAVIGATION
+========================================== */
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nav-heading {
+    color: #8490a6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    margin: 22px 8px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 12px 13px;
+
+    border-radius: 8px;
+
+    color: #c5cede;
+    font-size: 14px;
+
+    transition: background 0.2s, color 0.2s;
+}
+
+.nav-link:hover {
+    background: #283650;
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   5. SIDEBAR FOOTER
+========================================== */
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 8px 5px;
+
+    border-top: 1px solid #344056;
+}
+
+.sidebar-footer p {
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.sidebar-footer span {
+    font-size: 11px;
+    color: #9ba7ba;
+}
+
+
+/* ==========================================
+   6. MAIN CONTENT
+========================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    min-height: 84px;
+    background: #ffffff;
+
+    padding: 18px 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid #e8ebf1;
+}
+
+.topbar h3 {
+    font-size: 18px;
+}
+
+.topbar p {
+    color: #778196;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.topbar-label {
+    background: #edf2ff;
+    color: #4169c9;
+
+    padding: 9px 13px;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.page-content {
+    padding: 32px 36px;
+}
+
+
+/* ==========================================
+   7. WELCOME SECTION
+========================================== */
+
+.welcome-section {
+    background: linear-gradient(120deg, #1c3157, #3159a6);
+    color: #ffffff;
+
+    border-radius: 16px;
+    padding: 42px;
+
+    min-height: 275px;
+
+    display: flex;
+    align-items: center;
+}
+
+.eyebrow {
+    color: #b7caff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+
+    margin-bottom: 17px;
+}
+
+.welcome-section h1 {
+    font-size: 30px;
+    line-height: 1.35;
+    margin-bottom: 13px;
+}
+
+.welcome-description {
+    max-width: 580px;
+    color: #d5def0;
+
+    font-size: 14px;
+    line-height: 1.7;
+
+    margin-bottom: 24px;
+}
+
+
+/* ==========================================
+   8. BUTTONS
+========================================== */
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+
+    padding: 12px 19px;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: transform 0.2s, background 0.2s;
+}
+
+.primary-button {
+    background: #ffffff;
+    color: #244a91;
+}
+
+.primary-button:hover {
+    background: #edf2ff;
+    transform: translateY(-2px);
+}
+
+.secondary-button {
+    background: #4169d8;
+    color: #ffffff;
+}
+
+.secondary-button:hover {
+    background: #3156bc;
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================
+   9. SECTION HEADINGS
+========================================== */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin: 34px 0 18px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+}
+
+.section-heading p {
+    color: #7b8495;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+
+/* ==========================================
+   10. STATISTICS CARDS
+========================================== */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.stat-card {
+    background: #ffffff;
+
+    padding: 21px;
+    border: 1px solid #e9edf3;
+    border-radius: 12px;
+}
+
+.stat-label {
+    color: #7b8495;
+    font-size: 12px;
+}
+
+.stat-card h2 {
+    font-size: 25px;
+    margin: 13px 0 8px;
+    color: #263b62;
+}
+
+.stat-card span {
+    color: #8791a1;
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   11. CONCEPT CARDS
+========================================== */
+
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.concept-card {
+    background: #ffffff;
+
+    padding: 22px;
+    border: 1px solid #e9edf3;
+    border-radius: 12px;
+}
+
+.concept-icon {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #edf2ff;
+    color: #4169d8;
+
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+
+    margin-bottom: 17px;
+}
+
+.concept-card h3 {
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+
+.concept-card p {
+    color: #7b8495;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   12. BOTTOM BANNER
+========================================== */
+
+.bottom-banner {
+    background: #ffffff;
+
+    border: 1px solid #e9edf3;
+    border-radius: 12px;
+
+    padding: 23px;
+    margin-top: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.bottom-banner h2 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.bottom-banner p {
+    color: #7b8495;
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   13. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .concept-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 750px) {
+
+    .sidebar {
+        width: 190px;
+    }
+
+    .page-content {
+        padding: 22px;
+    }
+
+    .topbar {
+        padding: 18px 22px;
+    }
+
+    .welcome-section {
+        padding: 28px;
+    }
+
+    .welcome-section h1 {
+        font-size: 24px;
+    }
+
+}
+
+@media (max-width: 560px) {
+
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .stats-grid,
+    .concept-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar-label {
+        display: none;
+    }
+
+    .bottom-banner {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}

@@ -1,0 +1,395 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ program.name }} | Deep Learning Lab{% endblock %}
+
+{% block page_heading %}Program Details{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/programs.css') }}">
+{% endblock %}
+
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+
+<div class="breadcrumb">
+    <a href="{{ url_for('home') }}">Dashboard</a>
+    <span>/</span>
+    <a href="{{ url_for('programs') }}">Programs</a>
+    <span>/</span>
+    <strong>{{ program.name }}</strong>
+</div>
+
+
+<!-- PROGRAM HEADER -->
+
+<section class="detail-hero">
+
+    <div class="detail-hero-content">
+
+        <span class="detail-category">
+            {{ program.category }}
+        </span>
+
+        <h1>{{ program.name }}</h1>
+
+        <p>{{ program.description }}</p>
+
+        <div class="detail-tags">
+            <span>{{ program.difficulty }}</span>
+            <span>{{ program.architecture }}</span>
+            <span>{{ program.activation }}</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PROGRAM OBJECTIVE -->
+
+<section class="detail-section">
+
+    <div class="detail-section-heading">
+        <span class="section-index">01</span>
+
+        <div>
+            <h2>Program Objective</h2>
+            <p>What this implementation demonstrates</p>
+        </div>
+    </div>
+
+    <div class="objective-card">
+        <h3>{{ program.objective }}</h3>
+        <p>{{ program.concept }}</p>
+    </div>
+
+</section>
+
+
+<!-- ARCHITECTURE -->
+
+<section class="detail-section">
+
+    <div class="detail-section-heading">
+        <span class="section-index">02</span>
+
+        <div>
+            <h2>Neural Network Architecture</h2>
+            <p>Structure of the implemented neural network</p>
+        </div>
+    </div>
+
+
+    <div class="architecture-card">
+
+        <div class="architecture-flow">
+
+            <div class="architecture-layer input-layer">
+
+                <div class="layer-heading">Input Layer</div>
+
+                <div class="neuron-list">
+
+                    {% for i in range(program.inputs) %}
+                    <div class="neuron">
+                        X{{ i + 1 }}
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                <span class="layer-count">
+                    {{ program.inputs }} Neurons
+                </span>
+
+            </div>
+
+
+            {% if program.hidden_neurons > 0 %}
+
+            <div class="architecture-arrow">→</div>
+
+            <div class="architecture-layer hidden-layer">
+
+                <div class="layer-heading">Hidden Layer</div>
+
+                <div class="neuron-list">
+
+                    {% for i in range(program.hidden_neurons) %}
+                    <div class="neuron">
+                        H{{ i + 1 }}
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                <span class="layer-count">
+                    {{ program.hidden_neurons }} Neurons
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="architecture-arrow">→</div>
+
+            <div class="architecture-layer output-layer">
+
+                <div class="layer-heading">Output Layer</div>
+
+                <div class="neuron-list">
+
+                    {% for i in range(program.output_neurons) %}
+                    <div class="neuron">
+                        Y
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                <span class="layer-count">
+                    {{ program.output_neurons }} Neuron
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="architecture-caption">
+            Architecture: {{ program.architecture }}
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- TRUTH TABLE -->
+
+<section class="detail-section">
+
+    <div class="detail-section-heading">
+        <span class="section-index">03</span>
+
+        <div>
+            <h2>Logic Gate Truth Table</h2>
+            <p>Expected output for each input combination</p>
+        </div>
+    </div>
+
+
+    <div class="truth-table-card">
+
+        <table class="truth-table">
+
+            <thead>
+                <tr>
+                    <th>Input X₁</th>
+                    <th>Input X₂</th>
+                    <th>Expected Output</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in program.truth_table %}
+
+                <tr>
+                    <td>{{ row.x1 }}</td>
+                    <td>{{ row.x2 }}</td>
+
+                    <td>
+                        {% if row.target == 1 %}
+                        <span class="output-value output-one">1</span>
+                        {% else %}
+                        <span class="output-value output-zero">0</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- TECHNICAL CONFIGURATION -->
+
+<section class="detail-section">
+
+    <div class="detail-section-heading">
+        <span class="section-index">04</span>
+
+        <div>
+            <h2>Technical Configuration</h2>
+            <p>Important parameters used in the implementation</p>
+        </div>
+    </div>
+
+
+    <div class="configuration-grid">
+
+        <div class="configuration-card">
+            <span>Architecture</span>
+            <strong>{{ program.architecture }}</strong>
+        </div>
+
+        <div class="configuration-card">
+            <span>Activation Function</span>
+            <strong>{{ program.activation }}</strong>
+        </div>
+
+        <div class="configuration-card">
+            <span>Learning Rate</span>
+            <strong>{{ program.learning_rate }}</strong>
+        </div>
+
+        <div class="configuration-card">
+            <span>Maximum Epochs</span>
+            <strong>{{ program.max_epochs }}</strong>
+        </div>
+
+        <div class="configuration-card">
+            <span>Learning Method</span>
+            <strong>{{ program.learning_method }}</strong>
+        </div>
+
+        <div class="configuration-card">
+            <span>Loss Function</span>
+            <strong>{{ program.loss_function }}</strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- TRAINING METHODOLOGY -->
+
+<section class="detail-section">
+
+    <div class="detail-section-heading">
+        <span class="section-index">05</span>
+
+        <div>
+            <h2>Training Methodology</h2>
+            <p>How the model learns from the training data</p>
+        </div>
+    </div>
+
+
+    {% if program.hidden_neurons == 0 %}
+
+    <div class="methodology-card">
+
+        <h3>Perceptron Learning Rule</h3>
+
+        <p>
+            The model calculates the weighted sum of its inputs,
+            applies a step activation function and compares its
+            prediction with the expected output.
+        </p>
+
+        <div class="formula">
+            w = w + learning_rate × error × input
+        </div>
+
+        <div class="formula">
+            b = b + learning_rate × error
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="methodology-card">
+
+        <h3>Forward Propagation and Backpropagation</h3>
+
+        <p>
+            The network passes input data through its hidden and
+            output layers. It calculates the loss and propagates
+            gradients backwards to update the weights and biases.
+        </p>
+
+        <div class="formula">
+            Z = XW + b
+        </div>
+
+        <div class="formula">
+            W = W - learning_rate × gradient
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- EXECUTION SECTION -->
+
+
+<section class="detail-section execution-card">
+
+    <div class="section-heading">
+        <span class="section-number">06</span>
+        <h2>Execute Program</h2>
+    </div>
+
+    <p>
+        Run this Deep Learning model using its original
+        Python implementation and view the actual results.
+    </p>
+
+    <div class="execution-info">
+
+        <div>
+            <strong>Execution Environment</strong>
+            <span>Python + NumPy</span>
+        </div>
+
+        <div>
+            <strong>Visualization</strong>
+            <span>Matplotlib</span>
+        </div>
+
+        <div>
+            <strong>Execution Mode</strong>
+            <span>Flask Backend</span>
+        </div>
+
+    </div>
+
+    <form
+        action="{{ url_for('run_program', program_id=program_id) }}"
+        method="POST"
+    >
+
+        <button type="submit" class="run-button">
+            Run Program
+        </button>
+
+    </form>
+
+</section>
+
+
+
+<div class="back-link">
+    <a href="{{ url_for('programs') }}">
+        ← Back to All Programs
+    </a>
+</div>
+
+{% endblock %}

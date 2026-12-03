@@ -1,0 +1,258 @@
+
+{% extends "base.html" %}
+
+{% block title %}Execution Results | Deep Learning{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/programs.css') }}"
+>
+{% endblock %}
+
+{% block page_heading %}
+Execution Results
+{% endblock %}
+
+{% block content %}
+
+<div class="results-page">
+
+    <div class="breadcrumb">
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        /
+        <a href="{{ url_for('programs') }}">Programs</a>
+        /
+        <span>Results</span>
+    </div>
+
+    <div class="results-heading">
+
+        <div>
+            <span class="category-label">
+                {{ program.category }}
+            </span>
+
+            <h1>{{ program.name }}</h1>
+
+            <p>
+                Model execution completed.
+                Review the training performance and predictions below.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('program_detail', program_id=program_id) }}"
+            class="back-link"
+        >
+            Back to Program
+        </a>
+
+    </div>
+
+    {% if error %}
+
+        <div class="error-card">
+            <h2>Execution Failed</h2>
+
+            <p>{{ error }}</p>
+
+            <p>
+                Check the Python file paths and terminal output
+                for additional information.
+            </p>
+        </div>
+
+    {% elif result %}
+
+        <!-- PERFORMANCE SUMMARY -->
+
+        <section class="result-section">
+
+            <h2>Model Performance</h2>
+
+            <div class="result-metrics">
+
+                <div class="metric-card">
+                    <span>Accuracy</span>
+                    <strong>
+                        {{ "%.2f"|format(result.accuracy) }}%
+                    </strong>
+                </div>
+
+                <div class="metric-card">
+                    <span>Correct Predictions</span>
+                    <strong>
+                        {{ result.correct_predictions }}
+                        /
+                        {{ result.total_predictions }}
+                    </strong>
+                </div>
+
+                <div class="metric-card">
+                    <span>Training Epochs</span>
+                    <strong>
+                        {{ result.epochs_completed }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TRUTH TABLE -->
+
+        <section class="result-section">
+
+            <h2>Prediction Results</h2>
+
+            <div class="table-wrapper">
+
+                <table class="result-table">
+
+                    <thead>
+                        <tr>
+                            <th>Input A</th>
+                            <th>Input B</th>
+                            <th>Expected</th>
+                            <th>Predicted</th>
+                            {% if result.rows[0].probability is not none %}
+                                <th>Probability</th>
+                            {% endif %}
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in result.rows %}
+
+                        <tr>
+                            <td>{{ row.input_a }}</td>
+                            <td>{{ row.input_b }}</td>
+                            <td>{{ row.expected }}</td>
+                            <td>{{ row.predicted }}</td>
+
+                            {% if row.probability is not none %}
+                                <td>
+                                    {{ "%.6f"|format(row.probability) }}
+                                </td>
+                            {% endif %}
+
+                            <td>
+                                {% if row.correct %}
+                                    <span class="success-status">
+                                        Correct
+                                    </span>
+                                {% else %}
+                                    <span class="failure-status">
+                                        Incorrect
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- DECISION BOUNDARY -->
+
+        {% if result.plot_available %}
+
+        <section class="result-section">
+
+            <h2>Decision Boundary Visualization</h2>
+
+            <p class="section-description">
+                This graph shows the classification regions
+                learned by the trained model.
+            </p>
+
+            <div class="result-chart">
+
+                <img
+                    src="{{ url_for(
+                        'static',
+                        filename='images/' + result.plot_filename
+                    ) }}"
+                    alt="Model decision boundary visualization"
+                >
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- MODEL PARAMETERS -->
+
+        <section class="result-section">
+
+            <h2>Final Model Parameters</h2>
+
+            <div class="parameter-grid">
+
+                {% for name, value in result.parameters.items() %}
+
+                <div class="parameter-card">
+
+                    <h3>{{ name }}</h3>
+
+                    <pre>{{ value }}</pre>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- TRAINING OUTPUT -->
+
+        <section class="result-section">
+
+            <h2>Training Console Output</h2>
+
+            <p class="section-description">
+                Captured output from the original Python program.
+            </p>
+
+            <pre class="console-output">{{ result.training_output }}</pre>
+
+        </section>
+
+    {% endif %}
+
+    <div class="results-actions">
+
+        <a
+            href="{{ url_for('programs') }}"
+            class="back-link"
+        >
+            View All Programs
+        </a>
+
+        <a
+            href="{{ url_for('program_detail', program_id=program_id) }}"
+            class="run-again-button"
+        >
+            Run Again
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
