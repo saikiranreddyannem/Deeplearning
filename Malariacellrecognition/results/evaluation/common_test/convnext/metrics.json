@@ -1,0 +1,95 @@
+{
+    "accuracy": 94.3313953488372,
+    "precision": 94.34975948329064,
+    "recall": 94.3313953488372,
+    "f1_score": 94.33080848096853,
+    "sensitivity": 93.31395348837209,
+    "specificity": 95.34883720930233,
+    "confusion_matrix": [
+        [
+            642,
+            46
+        ],
+        [
+            32,
+            656
+        ]
+    ],
+    "true_positive": 642,
+    "false_negative": 46,
+    "false_positive": 32,
+    "true_negative": 656,
+    "correct_predictions": 1298,
+    "incorrect_predictions": 78,
+    "classification_report": {
+        "Parasitized": {
+            "precision": 95.25222551928783,
+            "recall": 93.31395348837209,
+            "f1_score": 94.27312775330397,
+            "specificity": 95.34883720930233,
+            "support": 688
+        },
+        "Uninfected": {
+            "precision": 93.44729344729345,
+            "recall": 95.34883720930233,
+            "f1_score": 94.3884892086331,
+            "specificity": 93.31395348837209,
+            "support": 688
+        }
+    },
+    "weighted_average": {
+        "precision": 94.34975948329064,
+        "recall": 94.3313953488372,
+        "f1_score": 94.33080848096853
+    },
+    "macro_average": {
+        "precision": 94.34975948329064,
+        "recall": 94.33139534883722,
+        "f1_score": 94.33080848096853
+    },
+    "model_key": "convnext",
+    "model": "ConvNeXt-Tiny",
+    "device": "cpu",
+    "image_size": 128,
+    "batch_size": 16,
+    "total_parameters": 27821666,
+    "model_size_mb": 106.19348812103271,
+    "training_images": 2754,
+    "validation_images": 1376,
+    "original_test_images": 1376,
+    "test_images": 1376,
+    "class_distribution": {
+        "Parasitized": 688,
+        "Uninfected": 688
+    },
+    "training_percentage": 9.99346832135859,
+    "test_loss": 0.15733324937782314,
+    "roc_auc": 98.44933071930774,
+    "average_precision": 98.56182277470027,
+    "inference_time_seconds": 58.44049530013581,
+    "average_inference_time_ms": 42.47129018905218,
+    "images_per_second": 23.54531721425712,
+    "evaluation_time_seconds": 61.78003609998268,
+    "target_accuracy": 90.0,
+    "target_achieved": true,
+    "metric_unit": "percentage",
+    "positive_class": "Parasitized",
+    "averaging_method": "weighted",
+    "evaluation_dataset": "common_test_subset",
+    "evaluated_at": "2026-12-11T01:15:32.002678",
+    "epochs_completed": 10,
+    "best_validation_accuracy": 94.69476744186046,
+    "training_time_seconds": 195.12665680001373,
+    "training_time_minutes": 3.2521109466668956,
+    "training_time_source": "recorded_total",
+    "best_epoch": 10,
+    "original_evaluation": {
+        "accuracy": 94.3313953488372,
+        "precision": 94.34975948329064,
+        "recall": 94.3313953488372,
+        "f1_score": 94.33080848096853,
+        "roc_auc": 98.44933071930774,
+        "metric_unit": "percentage",
+        "source_file": "results\\evaluation\\convnext\\metrics.json"
+    }
+}

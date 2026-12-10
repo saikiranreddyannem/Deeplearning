@@ -1,0 +1,108 @@
+{
+    "model": "ConvNeXt-Tiny",
+    "device": "cpu",
+    "image_size": 128,
+    "batch_size": 16,
+    "num_classes": 2,
+    "class_names": [
+        "Parasitized",
+        "Uninfected"
+    ],
+    "class_to_index": {
+        "Parasitized": 0,
+        "Uninfected": 1
+    },
+    "positive_class": "Parasitized",
+    "test_images": 1376,
+    "test_batches": 86,
+    "class_distribution": {
+        "Parasitized": 688,
+        "Uninfected": 688
+    },
+    "correct_predictions": 1298,
+    "incorrect_predictions": 78,
+    "test_loss": 0.15733324937782314,
+    "accuracy": 94.3313953488372,
+    "precision": 94.34975948329064,
+    "recall": 94.3313953488372,
+    "f1_score": 94.33080848096853,
+    "averaging_method": "weighted",
+    "sensitivity": 93.31395348837209,
+    "specificity": 95.34883720930233,
+    "parasitized_precision": 95.25222551928783,
+    "parasitized_f1_score": 94.27312775330397,
+    "roc_auc": 98.44933071930774,
+    "average_precision": 98.56182277470027,
+    "roc_auc_fraction": 0.9844933071930774,
+    "average_precision_fraction": 0.9856182277470028,
+    "confusion_matrix": [
+        [
+            642,
+            46
+        ],
+        [
+            32,
+            656
+        ]
+    ],
+    "true_positive": 642,
+    "false_negative": 46,
+    "false_positive": 32,
+    "true_negative": 656,
+    "classification_report": {
+        "Parasitized": {
+            "precision": 95.25222551928783,
+            "recall": 93.31395348837209,
+            "f1_score": 94.27312775330397,
+            "specificity": 95.34883720930233,
+            "support": 688,
+            "true_positive": 642,
+            "false_positive": 32,
+            "false_negative": 46,
+            "true_negative": 656
+        },
+        "Uninfected": {
+            "precision": 93.44729344729345,
+            "recall": 95.34883720930233,
+            "f1_score": 94.3884892086331,
+            "specificity": 93.31395348837209,
+            "support": 688,
+            "true_positive": 656,
+            "false_positive": 46,
+            "false_negative": 32,
+            "true_negative": 642
+        }
+    },
+    "macro_average": {
+        "precision": 94.34975948329064,
+        "recall": 94.33139534883722,
+        "f1_score": 94.33080848096853
+    },
+    "weighted_average": {
+        "precision": 94.34975948329064,
+        "recall": 94.3313953488372,
+        "f1_score": 94.33080848096853
+    },
+    "metric_unit": "percentage",
+    "best_epoch": 10,
+    "best_validation_accuracy": 94.69476744186046,
+    "training_phase": "classifier_only",
+    "target_accuracy": 90.0,
+    "target_achieved": true,
+    "total_inference_time_seconds": 65.86068000009982,
+    "average_inference_time_ms": 47.863866279142314,
+    "evaluation_time_seconds": 70.16486089999671,
+    "normalization_mean": [
+        0.485,
+        0.456,
+        0.406
+    ],
+    "normalization_std": [
+        0.229,
+        0.224,
+        0.225
+    ],
+    "data_augmentation": false,
+    "model_file": "models\\convnext\\best_model.pth",
+    "evaluated_at": "2026-12-11T01:10:51.632842"
+}

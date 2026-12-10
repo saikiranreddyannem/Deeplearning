@@ -12,6 +12,7 @@ import uuid
 from pathlib import Path
 
 from flask import (
+    has_request_context,
     Flask,
     render_template,
     send_from_directory,
@@ -133,6 +134,20 @@ MODEL_LOG_FILES = {
 }
 
 
+# Stage 11: register modern architectures without changing legacy paths.
+MODERN_MODELS = {"efficientnet": "EfficientNet-B0", "convnext": "ConvNeXt-Tiny"}
+for key, name in MODERN_MODELS.items():
+    MODEL_NAMES[key] = name
+    MODEL_IMAGE_SIZES[key] = 128
+    TRAINING_SCRIPTS[key] = SRC_DIR / f"train_{key}.py"
+    MODEL_DIRECTORIES[key] = MODELS_DIR / key
+    MODEL_CHECKPOINTS[key] = MODEL_DIRECTORIES[key] / "best_model.pth"
+    MODEL_HISTORY_FILES[key] = TRAINING_RESULTS_DIR / key / "training_history.json"
+    MODEL_LOG_FILES[key] = TRAINING_RESULTS_DIR / key / "training.log"
+
+FIVE_MODELS_DIR = COMPARISON_RESULTS_DIR / "five_models"
+COMMON_TEST_DIR = EVALUATION_RESULTS_DIR / "common_test"
+
 # ==========================================================
 # 3. DEFAULT DATASET INFORMATION
 # ==========================================================
@@ -241,6 +256,10 @@ REQUIRED_DIRECTORIES = [
 
     UPLOAD_FOLDER
 ]
+
+for key in MODERN_MODELS:
+    DEFAULT_MODEL_INFO[key] = dict.fromkeys(DEFAULT_MODEL_INFO["ann"], None)
+    REQUIRED_DIRECTORIES.extend([MODEL_DIRECTORIES[key], TRAINING_RESULTS_DIR / key])
 
 for directory in REQUIRED_DIRECTORIES:
     directory.mkdir(parents=True, exist_ok=True)
@@ -406,7 +425,10 @@ def normalize_model_name(model_name):
 
         "resnet": "resnet18",
         "resnet18": "resnet18",
-        "resnet-18": "resnet18"
+        "resnet-18": "resnet18",
+        "efficientnet": "efficientnet", "efficientnet-b0": "efficientnet",
+        "efficientnet_b0": "efficientnet", "convnext": "convnext",
+        "convnext-tiny": "convnext", "convnext_tiny": "convnext"
     }
 
     return aliases.get(model_name)
@@ -684,55 +706,56 @@ def extract_model_metrics(model_data, defaults):
         if value is None:
             value = defaults[metric_name]
 
-        metrics[metric_name] = normalize_metric(value)
+        metrics[metric_name] = (
+            None if value is None else
+            safe_float(value) if model_data.get("metric_unit") == "percentage" or value == defaults.get(metric_name) else
+            normalize_metric(value)
+        )
 
     return metrics
 
 
+def get_common_comparison():
+    data = load_json_file(FIVE_MODELS_DIR / "model_comparison_summary.json", {})
+    if not isinstance(data, dict) or data.get("common_test_images") != 1376:
+        return {}
+    rows = data.get("models", [])
+    if not isinstance(rows, list) or len(rows) != len(MODEL_NAMES):
+        return {}
+    if not all(isinstance(row, dict) and row.get("test_images") == 1376
+               and isinstance(row.get("accuracy"), (int, float)) for row in rows):
+        return {}
+    if {row.get("model_key") for row in rows} != set(MODEL_NAMES):
+        return {}
+    return data
+
+
 def get_model_information():
-    """
-    Load comparison metrics for ANN, CNN and ResNet18.
-    """
+    common = get_common_comparison()
+    if common:
+        return {row["model_key"]: {**row, "evaluation_basis": "common_test"}
+                for row in common["models"]}
+    legacy = load_json_file(COMPARISON_SUMMARY_FILE, {})
+    legacy = legacy.get("models", legacy) if isinstance(legacy, dict) else {}
+    result = {}
+    for key, name in MODEL_NAMES.items():
+        raw = get_evaluation_artifacts(key)["metrics"]
+        if not raw and isinstance(legacy, dict):
+            raw = legacy.get(key, legacy.get(name, {}))
+        if key in MODERN_MODELS and isinstance(raw, dict):
+            raw = {**raw, "metric_unit": raw.get("metric_unit", "percentage")}
+        result[key] = {**extract_model_metrics(raw, DEFAULT_MODEL_INFO[key]),
+                       "evaluation_basis": "original_test",
+                       "test_images": 1376 if key in MODERN_MODELS else 4134}
+    return result
 
-    model_information = {
-        model: DEFAULT_MODEL_INFO[model].copy()
-        for model in MODEL_NAMES
-    }
 
-    comparison_data = load_json_file(
-        COMPARISON_SUMMARY_FILE,
-        {}
-    )
-
-    if not isinstance(comparison_data, dict):
-        return model_information
-
-    models_data = comparison_data.get(
-        "models",
-        comparison_data
-    )
-
-    if not isinstance(models_data, dict):
-        return model_information
-
-    for model_key in MODEL_NAMES:
-
-        model_data = models_data.get(model_key)
-
-        if model_data is None:
-            model_data = models_data.get(
-                MODEL_NAMES[model_key]
-            )
-
-        if model_data is None:
-            continue
-
-        model_information[model_key] = extract_model_metrics(
-            model_data,
-            DEFAULT_MODEL_INFO[model_key]
-        )
-
-    return model_information
+def select_best_model(info):
+    # Never rank mixed test sets as if they were a common benchmark.
+    candidates = [k for k, v in info.items() if v.get("accuracy") is not None
+                  and (v.get("evaluation_basis") == "common_test" or k not in MODERN_MODELS)]
+    return max(candidates, key=lambda k: (info[k]["accuracy"],
+               info[k].get("f1_score") or 0, info[k].get("roc_auc") or 0)) if candidates else "resnet18"
 
 
 def get_dashboard_models(model_information):
@@ -752,26 +775,19 @@ def get_dashboard_models(model_information):
         models.append({
             "key": model_key,
             "name": model_name,
+            "available": metrics.get("accuracy") is not None,
+            "evaluation_basis": metrics.get("evaluation_basis"),
+            "test_images": metrics.get("test_images"),
 
-            "accuracy": safe_float(
-                metrics.get("accuracy")
-            ),
+            "accuracy": metrics.get("accuracy"),
 
-            "precision": safe_float(
-                metrics.get("precision")
-            ),
+            "precision": metrics.get("precision"),
 
-            "recall": safe_float(
-                metrics.get("recall")
-            ),
+            "recall": metrics.get("recall"),
 
-            "f1_score": safe_float(
-                metrics.get("f1_score")
-            ),
+            "f1_score": metrics.get("f1_score"),
 
-            "roc_auc": safe_float(
-                metrics.get("roc_auc")
-            )
+            "roc_auc": metrics.get("roc_auc")
         })
 
     return models
@@ -803,7 +819,13 @@ def get_training_history_details(model_name):
             MODEL_IMAGE_SIZES[model_name]
         ),
         "batch_size": safe_int(data.get("batch_size"), 0) or None,
-        "learning_rate": data.get("learning_rate"),
+        "learning_rate": (data.get("learning_rate", [None])[0] if isinstance(data.get("learning_rate"), list) and data["learning_rate"] else data.get("learning_rate")),
+        "min_epochs": data.get("min_epochs", data.get("minimum_epochs")),
+        "max_epochs": data.get("max_epochs", data.get("maximum_epochs")),
+        "target_accuracy": data.get("target_accuracy"),
+        "target_achieved": data.get("target_achieved"),
+        "best_epoch": data.get("best_epoch"),
+        "stop_reason": data.get("stop_reason"),
         "optimizer": data.get("optimizer"),
         "loss_function": data.get("loss_function"),
         "device": data.get("device"),
@@ -832,13 +854,13 @@ def get_training_history_details(model_name):
         for index in range(total):
             epochs.append({
                 "epoch": index + 1,
-                "phase": "Standard training",
+                "phase": data.get("phase", [])[index] if isinstance(data.get("phase"), list) and index < len(data["phase"]) else "Standard training",
                 "train_loss": (
                     safe_float(train_loss[index])
                     if index < len(train_loss) else None
                 ),
                 "train_accuracy": (
-                    normalize_metric(train_accuracy[index])
+                    (safe_float(train_accuracy[index]) if model_name in MODERN_MODELS else normalize_metric(train_accuracy[index]))
                     if index < len(train_accuracy) else None
                 ),
                 "validation_loss": (
@@ -846,10 +868,10 @@ def get_training_history_details(model_name):
                     if index < len(validation_loss) else None
                 ),
                 "validation_accuracy": (
-                    normalize_metric(validation_accuracy[index])
+                    (safe_float(validation_accuracy[index]) if model_name in MODERN_MODELS else normalize_metric(validation_accuracy[index]))
                     if index < len(validation_accuracy) else None
                 ),
-                "epoch_time_seconds": None
+                "epoch_time_seconds": data.get("epoch_time_seconds", [])[index] if isinstance(data.get("epoch_time_seconds"), list) and index < len(data["epoch_time_seconds"]) else None
             })
 
         config["epochs"] = safe_int(data.get("epochs"), total) or total
@@ -1087,19 +1109,29 @@ def get_model_evaluation_information(model_name):
     Collect all available evaluation information for one model.
     """
 
+    common = request.args.get("basis") == "common" if has_request_context() else False
     artifacts = get_evaluation_artifacts(model_name)
+    if common:
+        directory = COMMON_TEST_DIR / model_name
+        raw = load_json_file(directory / "metrics.json", {})
+        artifacts = {"metrics": raw, "confusion_matrix": raw,
+                     "classification_report": {"classification_report": raw.get("classification_report")} if raw else {},
+                     "roc_curve": load_json_file(directory / "curves.json", {})}
+    raw = artifacts["metrics"]
+    if model_name in MODERN_MODELS or common:
+        artifacts["metrics"] = {**raw, "metric_unit": "percentage"} if raw else {}
 
     metrics = extract_evaluation_metrics(
         artifacts["metrics"],
-        DEFAULT_MODEL_INFO[model_name]
+        dict.fromkeys(DEFAULT_MODEL_INFO[model_name], None) if common else DEFAULT_MODEL_INFO[model_name]
     )
 
     confusion_matrix = extract_confusion_matrix(
-        artifacts["confusion_matrix"]
+        artifacts["confusion_matrix"] or artifacts["metrics"]
     )
 
     classification_report = extract_classification_report(
-        artifacts["classification_report"]
+        artifacts["classification_report"] or {"classification_report": artifacts["metrics"].get("classification_report")}
     )
 
     roc_curve = extract_roc_curve(
@@ -1129,7 +1161,11 @@ def get_model_evaluation_information(model_name):
         "classification_report": classification_report,
         "roc_curve": roc_curve,
 
-        "dataset": get_evaluation_dataset_information()
+        "evaluation_basis": "common_test" if common else "original_test",
+        "dataset": {**get_evaluation_dataset_information(),
+                    "train_images": 2754 if model_name in MODERN_MODELS else 19290,
+                    "validation_images": 1376 if model_name in MODERN_MODELS else 4134,
+                    "test_images": 1376 if common or model_name in MODERN_MODELS else 4134}
     }
 
 
@@ -1348,7 +1384,7 @@ def get_model_normalization(model_name):
     Return the normalization values used by each model.
     """
 
-    if model_name == "resnet18":
+    if model_name in {"resnet18", *MODERN_MODELS}:
 
         # ImageNet normalization used by ResNet18.
         return (
@@ -1414,8 +1450,13 @@ def load_prediction_model(model_name):
                 freeze_backbone=False
             )
 
+        elif model_name == "efficientnet":
+            from src.efficientnet_model import build_efficientnet_model
+            model = build_efficientnet_model(pretrained=False, freeze_backbone=True, device="cpu")
+        elif model_name == "convnext":
+            from src.convnext_model import build_convnext_model
+            model = build_convnext_model(pretrained=False, freeze_backbone=True, device="cpu")
         else:
-
             raise ValueError("Unsupported model selected.")
 
     except Exception as error:
@@ -1697,10 +1738,7 @@ def dashboard():
 
     models = get_dashboard_models(model_info)
 
-    best_model = max(
-        model_info,
-        key=lambda model: model_info[model]["accuracy"]
-    )
+    best_model = select_best_model(model_info)
 
     return render_template(
         "index.html",
@@ -1708,11 +1746,14 @@ def dashboard():
         dataset=dataset,
         dataset_info=dataset_info,
 
+        modern_preprocessing=load_json_file(PREPROCESSING_RESULTS_DIR / "modern_models_dataset_summary.json", {}),
         preprocessing_info=preprocessing_info,
 
         model_info=model_info,
         models=models,
 
+        comparison_basis="common_test" if get_common_comparison() else "legacy_only_ranking",
+        comparison_summary=get_common_comparison(),
         best_model=best_model,
 
         best_model_name=MODEL_NAMES[best_model],
@@ -1755,6 +1796,7 @@ def preprocessing():
         dataset_info=dataset_info,
 
         preprocessing=preprocessing_info,
+        modern_preprocessing=load_json_file(PREPROCESSING_RESULTS_DIR / "modern_models_dataset_summary.json", {}),
         preprocessing_info=preprocessing_info
     )
 
@@ -1773,6 +1815,7 @@ def model_architecture():
 
         model_names=MODEL_NAMES,
 
+        architecture_summaries={key: load_json_file(RESULTS_DIR / "architecture" / key / "architecture_summary.json", {}) for key in MODEL_NAMES},
         model_info=get_model_information()
     )
 
@@ -1839,10 +1882,7 @@ def model_comparison():
 
     models = get_dashboard_models(model_info)
 
-    best_model = max(
-        model_info,
-        key=lambda model: model_info[model]["accuracy"]
-    )
+    best_model = select_best_model(model_info)
 
     return render_template(
         "model_comparison.html",
@@ -1851,6 +1891,8 @@ def model_comparison():
 
         model_info=model_info,
 
+        comparison_basis="common_test" if get_common_comparison() else "legacy_only_ranking",
+        comparison_summary=get_common_comparison(),
         best_model=best_model,
 
         best_model_name=MODEL_NAMES[best_model],
@@ -1972,6 +2014,8 @@ def prediction():
 
         error=error,
 
+        models=MODEL_NAMES,
+        model_names=MODEL_NAMES,
         selected_model=selected_model,
 
         uploaded_image=uploaded_image,
@@ -2030,6 +2074,8 @@ def start_model_training():
         }), 400
 
     training_script = TRAINING_SCRIPTS[model_name]
+    if model_name == "resnet18" and not training_script.exists():
+        training_script = SRC_DIR / "train_resnet18.py"
 
     if not training_script.exists():
 
@@ -2235,6 +2281,45 @@ def comparison_chart(filename):
         COMPARISON_RESULTS_DIR,
         filename
     )
+
+
+@app.context_processor
+def model_context():
+    return {"registered_models": MODEL_NAMES,
+            "checkpoint_availability": {key: path.is_file() for key, path in MODEL_CHECKPOINTS.items()}}
+
+
+@app.route("/api/model-comparison")
+def five_model_comparison_api():
+    data = get_common_comparison()
+    return jsonify({"available": bool(data), "comparison": data,
+                    "models": get_model_information()})
+
+
+@app.route("/api/model-architecture/<model>")
+def architecture_api(model):
+    key = normalize_model_name(model)
+    if key is None:
+        abort(404)
+    data = load_json_file(RESULTS_DIR / "architecture" / key / "architecture_summary.json", {})
+    return jsonify({"model": key, "available": bool(data), "architecture": data})
+
+
+@app.route("/five-model-chart/<filename>")
+def five_model_chart(filename):
+    if not filename.lower().endswith(".png"):
+        abort(404)
+    return send_from_directory(FIVE_MODELS_DIR, filename)
+
+
+@app.route("/model-result-chart/<section>/<model>/<filename>")
+def model_result_chart(section, model, filename):
+    key = normalize_model_name(model)
+    roots = {"training": TRAINING_RESULTS_DIR, "evaluation": EVALUATION_RESULTS_DIR,
+             "architecture": RESULTS_DIR / "architecture"}
+    if key is None or section not in roots or not filename.lower().endswith(".png"):
+        abort(404)
+    return send_from_directory(roots[section] / key, filename)
 
 
 # ==========================================================

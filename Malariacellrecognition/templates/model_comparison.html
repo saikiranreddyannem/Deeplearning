@@ -11,7 +11,7 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
 </head>
 
 <body>
@@ -50,9 +50,14 @@
                 <span>◇</span> Model Architecture
             </a>
 
-            <a href="{{ url_for('model_training') }}" class="nav-link">
-                <span>▶</span> Model Training
-            </a>
+            <details class="training-nav-dropdown">
+                <summary class="nav-link"><span>▶</span> Model Training <span class="training-nav-arrow">⌄</span></summary>
+                <div class="model-training-submenu">
+                {% for key, name in registered_models.items() %}
+                    <a class="model-subnav-link" href="{{ url_for('model_training', model=key) }}"><span class="model-subnav-dot {{ key }}-dot"></span>{{ name }}</a>
+                {% endfor %}
+                </div>
+            </details>
 
             <a href="{{ url_for('model_evaluation') }}" class="nav-link">
                 <span>▥</span> Model Evaluation
@@ -86,379 +91,72 @@
 
             <div>
                 <h1>Model Comparison</h1>
-                <p>Compare the performance of ANN, CNN and ResNet18 models</p>
+                <p>Compare five deep learning models on identical test samples</p>
             </div>
 
             <div class="system-status">
                 <span class="status-dot"></span>
-                Comparison Ready
+                Model Comparison
             </div>
 
         </header>
 
 
-        <section class="content comparison-content">
-
-            <!-- INTRODUCTION -->
-
-            <div class="section-heading">
-
-                <h2>Model Performance Overview</h2>
-
-                <p>
-                    Comparative analysis of the three deep learning models
-                    using their available evaluation metrics.
-                </p>
-
+        <section class="content comparison-content five-comparison">
+            {% set common = comparison_basis == 'common_test' and comparison_summary %}
+            {% set descriptions = {'ann':'Fully connected baseline neural network', 'cnn':'Custom convolutional feature extractor', 'resnet18':'Residual network with transfer learning', 'efficientnet':'EfficientNet-B0 pretrained convolutional network', 'convnext':'ConvNeXt-Tiny modern convolutional network'} %}
+            {% set symbols = {'ann':'A','cnn':'C','resnet18':'R','efficientnet':'E','convnext':'N'} %}
+            {% set metric_fields = [('accuracy','Accuracy'),('precision','Precision'),('recall','Recall'),('f1_score','F1-Score'),('roc_auc','ROC-AUC'),('average_precision','Average Precision'),('sensitivity','Sensitivity'),('specificity','Specificity')] %}
+            {% macro fmt(value, digits=2, suffix='') %}{% if value is number %}{{ ('%.*f'|format(digits,value)) ~ suffix }}{% else %}—{% endif %}{% endmacro %}
+            {% macro count(value) %}{% if value is number %}{{ '{:,}'.format(value|int) }}{% else %}—{% endif %}{% endmacro %}
+            <div class="section-heading"><h2>Model Performance Overview</h2><p>Comparative analysis of ANN, Custom CNN, ResNet18, EfficientNet-B0 and ConvNeXt-Tiny.</p></div>
+            <div class="comparison-method-note">
+                {% if common %}<strong>Common test evaluation</strong><p>All five models evaluated on the same 1,376 images: 688 Parasitized and 688 Uninfected.</p>
+                {% else %}<strong>Common-test results unavailable</strong><p>Individual original-test scores are shown for reference only. Five-model ranking and common-test charts are withheld until compare_all_models.py has generated valid results.</p>{% endif %}
             </div>
-
-
-            <!-- BEST MODEL -->
-
-            <div class="best-model-card comparison-best-card">
-
-                <div class="best-model-info">
-
-                    <span class="eyebrow">HIGHEST ACCURACY MODEL</span>
-
-                    <h2>{{ best_model_name|upper }}</h2>
-
-                    <p>
-                        This model has the highest accuracy among the
-                        three models using the currently available metrics.
-                    </p>
-
-                </div>
-
-                <div class="best-model-score">
-
-                    <span>Accuracy</span>
-
-                    <h1>{{ "%.2f"|format(best_model_accuracy) }}%</h1>
-
-                </div>
-
-            </div>
-
-
-            <!-- MODEL SUMMARY CARDS -->
-
-            <div class="section-heading comparison-section-heading">
-
-                <h2>Model-wise Performance</h2>
-
-                <p>
-                    Individual performance metrics for each implemented model.
-                </p>
-
-            </div>
-
-
+            {% if common and best_model_accuracy is number %}
+            <div class="best-model-card comparison-best-card"><div class="best-model-info"><span class="eyebrow">HIGHEST COMMON-TEST ACCURACY</span><h2>{{ best_model_name }}</h2><p>Highest accuracy on the shared test subset. Ties may occur.</p></div><div class="best-model-score"><span>Accuracy</span><h1>{{ fmt(best_model_accuracy,2,'%') }}</h1></div></div>
+            {% endif %}
+            <div class="section-heading comparison-section-heading"><h2>Model-wise Performance</h2><p>Saved evaluation metrics for each implemented model.</p></div>
             <div class="comparison-model-grid">
-
                 {% for model in models %}
-
-                <div class="comparison-model-card
-                    {% if model.key == best_model %}comparison-winner{% endif %}">
-
-                    {% if model.key == best_model %}
-                    <span class="comparison-winner-label">Highest Accuracy</span>
-                    {% endif %}
-
-                    <div class="comparison-model-icon
-                        {% if model.key == 'ann' %}ann-icon
-                        {% elif model.key == 'cnn' %}cnn-icon
-                        {% else %}resnet-icon{% endif %}">
-
-                        {% if model.key == 'ann' %}
-                            A
-                        {% elif model.key == 'cnn' %}
-                            C
-                        {% else %}
-                            R
-                        {% endif %}
-
-                    </div>
-
-                    <h3>{{ model.name }}</h3>
-
-                    <p class="comparison-model-description">
-
-                        {% if model.key == 'ann' %}
-                            Artificial Neural Network
-                        {% elif model.key == 'cnn' %}
-                            Custom Convolutional Neural Network
-                        {% else %}
-                            ResNet18 Transfer Learning Model
-                        {% endif %}
-
-                    </p>
-
-                    <div class="comparison-accuracy">
-
-                        <span>Accuracy</span>
-
-                        <strong>
-                            {{ "%.2f"|format(model.accuracy) }}%
-                        </strong>
-
-                    </div>
-
-                    <div class="comparison-mini-metrics">
-
-                        <div>
-                            <span>Precision</span>
-                            <strong>{{ "%.2f"|format(model.precision) }}%</strong>
-                        </div>
-
-                        <div>
-                            <span>Recall</span>
-                            <strong>{{ "%.2f"|format(model.recall) }}%</strong>
-                        </div>
-
-                        <div>
-                            <span>F1-score</span>
-                            <strong>{{ "%.2f"|format(model.f1_score) }}%</strong>
-                        </div>
-
-                        <div>
-                            <span>ROC-AUC</span>
-                            <strong>{{ "%.2f"|format(model.roc_auc) }}%</strong>
-                        </div>
-
-                    </div>
-
-                </div>
-
+                <div class="comparison-model-card {% if common and model.accuracy is number and model.accuracy == best_model_accuracy %}comparison-winner{% endif %}">
+                    {% if common and model.accuracy is number and model.accuracy == best_model_accuracy %}<span class="comparison-winner-label">Highest Accuracy</span>{% endif %}
+                    <div class="comparison-model-icon {{ model.key }}-comparison-icon">{{ symbols.get(model.key,'?') }}</div>
+                    <h3>{{ model.name }}</h3><p class="comparison-model-description">{{ descriptions.get(model.key,'') }}</p>
+                    <p class="comparison-basis-label">{{ 'Common test' if common else 'Original test' }} · {{ count(model.test_images) }} images</p>
+                    <div class="comparison-accuracy"><span>Accuracy</span><strong>{{ fmt(model.accuracy,2,'%') }}</strong></div>
+                    <div class="comparison-mini-metrics">{% for key,label in metric_fields[1:5] %}<div><span>{{ label }}</span><strong>{{ fmt(model.get(key),2,'%') }}</strong></div>{% endfor %}</div>
+                    <a class="comparison-detail-link" href="{{ url_for('model_evaluation', model=model.key, basis='common' if common else 'original') }}">View evaluation →</a>
+                </div>{% endfor %}
+            </div>
+            {% if common %}
+            <div class="section-heading comparison-section-heading"><h2>Accuracy Ranking</h2><p>Sorted by common-test accuracy; equal accuracy values share a rank.</p></div>
+            <div class="comparison-chart-card comparison-ranking">
+                {% set rank = namespace(previous=none, value=0) %}
+                {% for row in comparison_summary.models|sort(attribute='accuracy',reverse=true) %}
+                    {% if row.accuracy != rank.previous %}{% set rank.value = loop.index %}{% set rank.previous = row.accuracy %}{% endif %}
+                    <div class="comparison-rank-row"><div><strong>{{ rank.value }}. {{ row.model }}</strong><span>{{ fmt(row.accuracy,2,'%') }}</span></div><div class="comparison-rank-track"><div style="width:{{ [0,[row.accuracy,100]|min]|max }}%"></div></div></div>
                 {% endfor %}
-
             </div>
-
-
-            <!-- ACCURACY CHART -->
-
-            <div class="section-heading comparison-section-heading">
-
-                <h2>Accuracy Comparison</h2>
-
-                <p>
-                    Compare the classification accuracy achieved by
-                    ANN, CNN and ResNet18.
-                </p>
-
-            </div>
-
-
-            <div class="comparison-chart-card">
-
-                <div class="comparison-chart-header">
-
-                    <div>
-                        <h3>Model Accuracy</h3>
-                        <p>Accuracy percentage across the three models</p>
-                    </div>
-
-                    <span class="comparison-chart-unit">Percentage (%)</span>
-
-                </div>
-
-                <div class="comparison-chart-container comparison-accuracy-chart">
-                    <canvas id="accuracyChart"></canvas>
-                </div>
-
-            </div>
-
-
-            <!-- ALL METRICS CHART -->
-
-            <div class="section-heading comparison-section-heading">
-
-                <h2>Comprehensive Metrics Comparison</h2>
-
-                <p>
-                    Compare accuracy, precision, recall, F1-score and
-                    ROC-AUC together.
-                </p>
-
-            </div>
-
-
-            <div class="comparison-chart-card">
-
-                <div class="comparison-chart-header">
-
-                    <div>
-                        <h3>Performance Metrics by Model</h3>
-                        <p>Grouped comparison of all evaluation metrics</p>
-                    </div>
-
-                    <span class="comparison-chart-unit">Percentage (%)</span>
-
-                </div>
-
-                <div class="comparison-chart-container comparison-metrics-chart">
-                    <canvas id="metricsChart"></canvas>
-                </div>
-
-            </div>
-
-
-            <!-- DETAILED TABLE -->
-
-            <div class="section-heading comparison-section-heading">
-
-                <h2>Detailed Performance Comparison</h2>
-
-                <p>
-                    Numerical comparison of the evaluation metrics
-                    for all three models.
-                </p>
-
-            </div>
-
-
-            <div class="table-container comparison-table-container">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>Model</th>
-                            <th>Accuracy</th>
-                            <th>Precision</th>
-                            <th>Recall</th>
-                            <th>F1-Score</th>
-                            <th>ROC-AUC</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for model in models %}
-
-                        <tr class="{% if model.key == best_model %}comparison-best-row{% endif %}">
-
-                            <td class="model-name">
-                                {{ model.name }}
-
-                                {% if model.key == best_model %}
-                                <span class="comparison-table-badge">
-                                    Best Accuracy
-                                </span>
-                                {% endif %}
-                            </td>
-
-                            <td>{{ "%.2f"|format(model.accuracy) }}%</td>
-
-                            <td>{{ "%.2f"|format(model.precision) }}%</td>
-
-                            <td>{{ "%.2f"|format(model.recall) }}%</td>
-
-                            <td>{{ "%.2f"|format(model.f1_score) }}%</td>
-
-                            <td>{{ "%.2f"|format(model.roc_auc) }}%</td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-            <!-- PERFORMANCE INTERPRETATION -->
-
-            <div class="section-heading comparison-section-heading">
-
-                <h2>Performance Analysis</h2>
-
-                <p>
-                    Interpretation of the comparative evaluation results.
-                </p>
-
-            </div>
-
-
-            <div class="comparison-analysis-grid">
-
-                <div class="comparison-analysis-card">
-
-                    <div class="comparison-analysis-icon blue">
-                        A
-                    </div>
-
-                    <h3>ANN</h3>
-
-                    <p>
-                        The Artificial Neural Network uses fully connected
-                        layers to classify cell images. It provides a
-                        baseline for comparing the performance of the
-                        convolutional models.
-                    </p>
-
-                </div>
-
-
-                <div class="comparison-analysis-card">
-
-                    <div class="comparison-analysis-icon green">
-                        C
-                    </div>
-
-                    <h3>Custom CNN</h3>
-
-                    <p>
-                        The Convolutional Neural Network extracts spatial
-                        features from cell images through convolution and
-                        pooling operations. It can learn image patterns
-                        more directly than a basic fully connected network.
-                    </p>
-
-                </div>
-
-
-                <div class="comparison-analysis-card">
-
-                    <div class="comparison-analysis-icon purple">
-                        R
-                    </div>
-
-                    <h3>ResNet18</h3>
-
-                    <p>
-                        ResNet18 uses residual connections and pretrained
-                        feature representations. Transfer learning can
-                        provide useful visual features for the malaria
-                        cell classification task.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- CONCLUSION -->
-
-            <div class="comparison-conclusion-card">
-
-                <h3>Comparison Conclusion</h3>
-
-                <p>
-                    Based on the currently available accuracy values,
-                    <strong>{{ best_model_name }}</strong> achieves the
-                    highest accuracy of
-                    <strong>{{ "%.2f"|format(best_model_accuracy) }}%</strong>.
-                    The other evaluation metrics should also be considered
-                    when selecting a model, since accuracy alone does not
-                    describe every aspect of classification performance.
-                </p>
-
-            </div>
-
-
+            {% endif %}
+            <div class="section-heading comparison-section-heading"><h2>Detailed Performance Comparison</h2><p>{{ 'Common-test classification metrics.' if common else 'Original-test metrics; not a controlled five-model ranking.' }}</p></div>
+            <div class="table-container comparison-table-container comparison-scroll"><table><thead><tr><th>Model</th><th>Test Images</th>{% for key,label in metric_fields %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
+            {% for model in models %}{% set detail = model_info.get(model.key,{}) %}<tr><td class="model-name">{{ model.name }}</td><td>{{ count(model.test_images) }}</td>{% for key,label in metric_fields %}<td>{{ fmt(model.get(key,detail.get(key)),2,'%') }}</td>{% endfor %}</tr>{% endfor %}
+            </tbody></table></div>
+            <div class="section-heading comparison-section-heading"><h2>Dataset Utilization and Computational Efficiency</h2><p>Recorded training configuration and computational performance. Missing measurements are not estimated.</p></div>
+            <div class="table-container comparison-table-container comparison-scroll"><table><thead><tr><th>Model</th><th>Training Images</th><th>Validation Images</th><th>Parameters</th><th>Checkpoint (MB)</th><th>Epochs</th><th>Training (min)</th><th>Inference (ms/image)</th><th>Images/s</th></tr></thead><tbody>
+            {% for model in models %}{% set d = model_info.get(model.key,{}) %}<tr><td class="model-name">{{ model.name }}</td><td>{{ count(d.get('training_images',2754 if model.key in ['efficientnet','convnext'] else 19290)) }}</td><td>{{ count(d.get('validation_images',1376 if model.key in ['efficientnet','convnext'] else 4134)) }}</td><td>{{ count(d.get('total_parameters')) }}</td><td>{{ fmt(d.get('model_size_mb')) }}</td><td>{{ count(d.get('epochs_completed')) }}</td><td>{{ fmt(d.get('training_time_minutes')) }}</td><td>{{ fmt(d.get('average_inference_time_ms'),3) }}</td><td>{{ fmt(d.get('images_per_second')) }}</td></tr>{% endfor %}
+            </tbody></table></div>
+            {% if common %}
+            {% set chart_groups = [('Classification Performance',[('accuracy_comparison.png','Accuracy'),('performance_comparison.png','Comprehensive Metrics'),('precision_comparison.png','Precision'),('recall_comparison.png','Recall'),('f1_score_comparison.png','F1-Score'),('roc_auc_comparison.png','ROC-AUC'),('average_precision_comparison.png','Average Precision'),('sensitivity_comparison.png','Sensitivity'),('specificity_comparison.png','Specificity')]),('Evaluation Curves and Confusion Matrices',[('roc_curve_comparison.png','ROC Curves'),('pr_curve_comparison.png','Precision-Recall Curves'),('confusion_matrix_comparison.png','Confusion Matrices')]),('Training and Computational Efficiency',[('training_dataset_comparison.png','Training Dataset Size'),('parameter_comparison.png','Parameter Count'),('model_size_comparison.png','Checkpoint Size'),('training_time_comparison.png','Training Time'),('inference_time_comparison.png','Inference Time'),('epoch_comparison.png','Completed Epochs'),('accuracy_vs_parameters.png','Accuracy versus Parameters')])] %}
+            {% for heading, charts in chart_groups %}
+            <div class="section-heading comparison-section-heading"><h2>{{ heading }}</h2><p>Saved charts generated by the five-model comparison script.</p></div>
+            <div class="comparison-saved-grid">{% for filename,label in charts %}<div class="comparison-chart-card"><h3>{{ label }}</h3><img class="comparison-saved-image" src="{{ url_for('five_model_chart',filename=filename) }}" alt="{{ label }} comparison" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="comparison-missing-chart" hidden>Saved chart unavailable.</p></div>{% endfor %}</div>
+            {% endfor %}{% endif %}
+            <div class="section-heading comparison-section-heading"><h2>Performance Analysis</h2><p>Architectural differences and interpretation.</p></div>
+            <div class="comparison-analysis-grid">{% for model in models %}<div class="comparison-analysis-card"><div class="comparison-analysis-icon {{ model.key }}-comparison-icon">{{ symbols.get(model.key,'?') }}</div><h3>{{ model.name }}</h3><p>{{ descriptions.get(model.key,'') }}.</p></div>{% endfor %}</div>
+            <div class="comparison-conclusion-card"><h3>Comparison Conclusion</h3><p>{% if common and best_model_accuracy is number %}<strong>{{ best_model_name }}</strong> achieves the highest recorded common-test accuracy of <strong>{{ fmt(best_model_accuracy,2,'%') }}</strong>. {% else %}A five-model accuracy winner cannot be established until common-test results are available. {% endif %}Consider sensitivity, specificity, model complexity and inference performance alongside accuracy.</p><p>Training sizes differ (19,290 versus 2,754 images), so differences cannot be attributed solely to architecture. Patient-level independence has not been verified. This is an educational research system, not a clinically validated diagnostic tool.</p></div>
             <!-- FOOTER -->
 
             <footer class="footer">
@@ -475,267 +173,6 @@
 
 </div>
 
-
-<!-- CHART DATA AND CONFIGURATION -->
-
-<script>
-
-    const modelLabels = {{ models | map(attribute='name') | list | tojson }};
-
-    const accuracyValues = {{ models | map(attribute='accuracy') | list | tojson }};
-
-    const precisionValues = {{ models | map(attribute='precision') | list | tojson }};
-
-    const recallValues = {{ models | map(attribute='recall') | list | tojson }};
-
-    const f1Values = {{ models | map(attribute='f1_score') | list | tojson }};
-
-    const rocAucValues = {{ models | map(attribute='roc_auc') | list | tojson }};
-
-
-    // COMMON CHART SETTINGS
-
-    Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
-
-    Chart.defaults.color = "#778195";
-
-
-    // ACCURACY COMPARISON CHART
-
-    const accuracyContext = document
-        .getElementById("accuracyChart")
-        .getContext("2d");
-
-    new Chart(accuracyContext, {
-
-        type: "bar",
-
-        data: {
-
-            labels: modelLabels,
-
-            datasets: [{
-
-                label: "Accuracy",
-
-                data: accuracyValues,
-
-                backgroundColor: [
-                    "rgba(37, 99, 235, 0.78)",
-                    "rgba(22, 163, 106, 0.78)",
-                    "rgba(128, 83, 214, 0.78)"
-                ],
-
-                borderColor: [
-                    "#2563eb",
-                    "#16a36a",
-                    "#8053d6"
-                ],
-
-                borderWidth: 1,
-
-                borderRadius: 7,
-
-                maxBarThickness: 75
-
-            }]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                legend: {
-                    display: false
-                },
-
-                tooltip: {
-
-                    callbacks: {
-
-                        label: function(context) {
-                            return context.parsed.y.toFixed(2) + "%";
-                        }
-
-                    }
-
-                }
-
-            },
-
-            scales: {
-
-                y: {
-
-                    beginAtZero: true,
-
-                    min: 0,
-
-                    max: 100,
-
-                    title: {
-                        display: true,
-                        text: "Accuracy (%)"
-                    },
-
-                    ticks: {
-                        callback: function(value) {
-                            return value + "%";
-                        }
-                    }
-
-                },
-
-                x: {
-
-                    grid: {
-                        display: false
-                    }
-
-                }
-
-            }
-
-        }
-
-    });
-
-
-    // COMPREHENSIVE METRICS CHART
-
-    const metricsContext = document
-        .getElementById("metricsChart")
-        .getContext("2d");
-
-    new Chart(metricsContext, {
-
-        type: "bar",
-
-        data: {
-
-            labels: modelLabels,
-
-            datasets: [
-
-                {
-                    label: "Accuracy",
-                    data: accuracyValues,
-                    backgroundColor: "rgba(37, 99, 235, 0.78)",
-                    borderRadius: 5
-                },
-
-                {
-                    label: "Precision",
-                    data: precisionValues,
-                    backgroundColor: "rgba(22, 163, 106, 0.78)",
-                    borderRadius: 5
-                },
-
-                {
-                    label: "Recall",
-                    data: recallValues,
-                    backgroundColor: "rgba(229, 162, 60, 0.78)",
-                    borderRadius: 5
-                },
-
-                {
-                    label: "F1-Score",
-                    data: f1Values,
-                    backgroundColor: "rgba(128, 83, 214, 0.78)",
-                    borderRadius: 5
-                },
-
-                {
-                    label: "ROC-AUC",
-                    data: rocAucValues,
-                    backgroundColor: "rgba(224, 68, 68, 0.78)",
-                    borderRadius: 5
-                }
-
-            ]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            interaction: {
-                mode: "index",
-                intersect: false
-            },
-
-            plugins: {
-
-                legend: {
-                    position: "bottom",
-
-                    labels: {
-                        usePointStyle: true,
-                        padding: 18
-                    }
-                },
-
-                tooltip: {
-
-                    callbacks: {
-
-                        label: function(context) {
-                            return context.dataset.label + ": " +
-                                context.parsed.y.toFixed(2) + "%";
-                        }
-
-                    }
-
-                }
-
-            },
-
-            scales: {
-
-                y: {
-
-                    beginAtZero: true,
-
-                    min: 0,
-
-                    max: 100,
-
-                    title: {
-                        display: true,
-                        text: "Metric Value (%)"
-                    },
-
-                    ticks: {
-                        callback: function(value) {
-                            return value + "%";
-                        }
-                    }
-
-                },
-
-                x: {
-
-                    grid: {
-                        display: false
-                    }
-
-                }
-
-            }
-
-        }
-
-    });
-
-</script>
 
 </body>
 </html>

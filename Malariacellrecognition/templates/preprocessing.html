@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -32,7 +31,7 @@
 
         <nav class="navigation">
 
-            <a href="/" class="nav-link">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
                 <span>▦</span> Dashboard
             </a>
 
@@ -42,7 +41,7 @@
             </a>
 
             <a href="{{ url_for('preprocessing') }}"
-               class="nav-link active">
+               class="nav-link active" aria-current="page">
                 <span>⚙</span> Preprocessing
             </a>
 
@@ -51,21 +50,26 @@
                 <span>◇</span> Model Architecture
             </a>
 
-           <a href="{{ url_for('model_training') }}" class="nav-link">
-    <span>▶</span> Model Training
-</a>
+            <details class="training-nav-dropdown">
+                <summary class="nav-link"><span>▶</span> Model Training <span class="training-nav-arrow">⌄</span></summary>
+                <div class="model-training-submenu">
+                    {% for key, name in [('ann','ANN'), ('cnn','Custom CNN'), ('resnet18','ResNet18'), ('efficientnet','EfficientNet-B0'), ('convnext','ConvNeXt-Tiny')] %}
+                    <a class="model-subnav-link" href="{{ url_for('model_training', model=key) }}"><span class="model-subnav-dot {{ key }}-dot"></span>{{ name }}</a>
+                    {% endfor %}
+                </div>
+            </details>
 
             <a href="{{ url_for('model_evaluation') }}" class="nav-link">
-    <span>▥</span> Model Evaluation
-</a>
+                <span>▥</span> Model Evaluation
+            </a>
 
             <a href="{{ url_for('model_comparison') }}" class="nav-link">
-    <span>▧</span> Model Comparison
-</a>
+                <span>▧</span> Model Comparison
+            </a>
 
-          <a href="{{ url_for('prediction') }}" class="nav-link">
-    <span>⌕</span> Prediction
-</a>
+            <a href="{{ url_for('prediction') }}" class="nav-link">
+                <span>⌕</span> Prediction
+            </a>
 
         </nav>
 
@@ -187,10 +191,10 @@
 
             <div class="section-heading dataset-section-heading">
 
-                <h2>Dataset Splitting</h2>
+                <h2>Original Dataset Splitting</h2>
 
                 <p>
-                    The dataset was divided into training,
+                    For ANN, CNN and ResNet18, the dataset was divided into training,
                     validation and testing subsets.
                 </p>
 
@@ -330,7 +334,13 @@
             </div>
 
 
-            <!-- PREPROCESSING OPERATIONS -->
+            <div class="section-heading dataset-section-heading"><h2>Reduced Dataset Splitting</h2><p>EfficientNet-B0 and ConvNeXt-Tiny use balanced subsets of the original partitions (seed 42).</p></div>
+{% set modern = modern_preprocessing|default({}, true) %}
+{% if modern %}<div class="split-grid">{% for key,label,color in [('train','Training','train'),('validation','Validation','validation'),('test','Testing','test')] %}{% set part = modern.get(key,{}) %}<div class="split-card"><span class="split-label">{{ label|upper }} SET</span><h2>{{ '{:,}'.format(part.total_images) if part.total_images is number else '—' }}</h2><h3>{{ '%.2f%%'|format(part.actual_percentage) if part.actual_percentage is number else '—' }}</h3><div class="split-bar"><div class="split-bar-fill {{ color }}-fill" style="width:{{ part.actual_percentage|default(0)|float }}%"></div></div><div class="split-class-details"><span>Parasitized</span><strong>{{ part.parasitized|default('—') }}</strong></div><div class="split-class-details"><span>Uninfected</span><strong>{{ part.uninfected|default('—') }}</strong></div></div>{% endfor %}</div><p class="s124-note">Selected images: {{ modern.total_selected_images|default('—') }} · Unused: {{ modern.unused_images|default('—') }} · Path overlap: {{ modern.get('data_leakage',{}).get('total_overlap','Not recorded') }}. Patient-level independence has not been verified.</p>{% else %}<p class="s124-note">Reduced dataset summary unavailable. Run src/subset_dataset.py to generate it.</p>{% endif %}
+<div class="section-heading dataset-section-heading"><h2>Dataset Utilization</h2><p>Two training configurations use the same source dataset.</p></div>
+<div class="s124-table"><table><thead><tr><th>Partition</th><th>ANN / CNN / ResNet18</th><th>EfficientNet / ConvNeXt</th></tr></thead><tbody>
+{% for label, original, modern in [('Training','19,290 (70%)','2,754 (~10%)'),('Validation','4,134 (15%)','1,376 (~5%)'),('Testing','4,134 (15%)','1,376 (~5%)'),('Unused','0','22,052 (~80%)')] %}<tr><td>{{ label }}</td><td>{{ original }}</td><td>{{ modern }}</td></tr>{% endfor %}</tbody></table></div><p class="s124-note">Configured project splits. The reduced subsets are sampled from the corresponding original partitions, not independently re-split. All five models can be compared on the shared 1,376-image test subset. Patient-level independence has not been verified.</p><div class="section-heading dataset-section-heading"><h2>Model-specific Preprocessing</h2></div><div class="s124-table"><table><thead><tr><th>Model</th><th>RGB input</th><th>Image batch size</th><th>Normalization</th></tr></thead><tbody>{% for name,size,batch,norm in [('ANN',64,32,'Training dataset'),('Custom CNN',128,16,'Training dataset'),('ResNet18',160,8,'ImageNet'),('EfficientNet-B0',128,16,'ImageNet'),('ConvNeXt-Tiny',128,16,'ImageNet')] %}<tr><td>{{ name }}</td><td>{{ size }} × {{ size }}</td><td>{{ batch }}</td><td>{{ norm }}</td></tr>{% endfor %}</tbody></table></div><p class="s124-note">Modern models use batch size 64 for cached classifier features, rather than image batches.</p>
+<!-- PREPROCESSING OPERATIONS -->
 
             <div class="section-heading dataset-section-heading">
 
@@ -485,7 +495,7 @@
 
                 <div class="normalization-note">
 
-                    <strong>ResNet18:</strong>
+                    <strong>ResNet18, EfficientNet-B0 and ConvNeXt-Tiny:</strong>
 
                     ImageNet normalization is used instead:
 
@@ -524,14 +534,12 @@
 
                 <div>
 
-                    <h3>No Data Augmentation</h3>
+                    <h3>ANN, CNN and ResNet18</h3>
 
                     <p>
                         Data augmentation techniques such as rotation,
                         flipping and cropping were not applied.
-                        The original dataset contains 27,558 balanced
-                        images, and the project uses the original
-                        images for model training.
+                        These three models use the original training partition without augmentation.
                     </p>
 
                 </div>
@@ -539,7 +547,8 @@
             </div>
 
 
-            <!-- FOOTER -->
+            <div class="augmentation-card s124-spaced"><span class="augmentation-status">FINE-TUNING ONLY</span><div><h3>EfficientNet-B0 and ConvNeXt-Tiny</h3><p>Horizontal and vertical flips (probability 0.5 each) and random rotation up to 15 degrees are configured for partial fine-tuning if required. Cached feature extraction, validation and testing use deterministic transforms without augmentation.</p></div></div>
+<!-- FOOTER -->
 
             <footer class="footer">
 

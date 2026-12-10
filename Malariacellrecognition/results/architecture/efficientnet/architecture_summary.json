@@ -1,0 +1,69 @@
+{
+    "model": "EfficientNet-B0",
+    "framework": "PyTorch",
+    "architecture": "Official EfficientNet-B0",
+    "pretrained": true,
+    "pretrained_dataset": "ImageNet",
+    "image_size": 128,
+    "input_channels": 3,
+    "num_classes": 2,
+    "class_to_index": {
+        "Parasitized": 0,
+        "Uninfected": 1
+    },
+    "feature_vector_size": 1280,
+    "dropout": 0.2,
+    "classifier": {
+        "input_features": 1280,
+        "output_features": 2
+    },
+    "initial_training_phase": "classifier_only",
+    "initial_parameter_statistics": {
+        "total_parameters": 4010110,
+        "trainable_parameters": 2562,
+        "frozen_parameters": 4007548,
+        "trainable_percentage": 0.0639,
+        "frozen_percentage": 99.9361
+    },
+    "fine_tuning_parameter_statistics": {
+        "unfrozen_feature_blocks": 2,
+        "total_parameters": 4010110,
+        "trainable_parameters": 1131954,
+        "frozen_parameters": 2878156,
+        "trainable_percentage": 28.2275,
+        "frozen_percentage": 71.7725
+    },
+    "forward_pass_verification": {
+        "input_shape": [
+            2,
+            3,
+            128,
+            128
+        ],
+        "feature_shape": [
+            2,
+            1280
+        ],
+        "output_shape": [
+            2,
+            2
+        ],
+        "probability_shape": [
+            2,
+            2
+        ],
+        "cached_feature_compatibility": true,
+        "verification": "passed"
+    },
+    "architecture_components": [
+        "Stem convolution",
+        "MBConv blocks",
+        "Depthwise convolution",
+        "Squeeze-and-Excitation",
+        "SiLU activation",
+        "Residual connections",
+        "Global average pooling",
+        "Dropout",
+        "Linear classifier"
+    ]
+}

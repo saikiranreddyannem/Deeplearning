@@ -1,0 +1,201 @@
+{
+    "model": "ConvNeXt-Tiny",
+    "architecture": "ConvNeXt-Tiny",
+    "architecture_type": "Modern Convolutional Neural Network",
+    "framework": "PyTorch",
+    "pretrained": true,
+    "pretrained_dataset": "ImageNet-1K",
+    "image_size": 128,
+    "input_channels": 3,
+    "input_shape": [
+        3,
+        128,
+        128
+    ],
+    "num_classes": 2,
+    "class_to_index": {
+        "Parasitized": 0,
+        "Uninfected": 1
+    },
+    "feature_dimension": 768,
+    "stem": {
+        "kernel_size": 4,
+        "stride": 4,
+        "output_channels": 96
+    },
+    "stage_depths": [
+        3,
+        3,
+        9,
+        3
+    ],
+    "stage_channels": [
+        96,
+        192,
+        384,
+        768
+    ],
+    "total_convnext_blocks": 18,
+    "depthwise_kernel_size": 7,
+    "activation": "GELU",
+    "normalization": "LayerNorm",
+    "pooling": "Global Average Pooling",
+    "residual_connections": true,
+    "layer_scale": true,
+    "stochastic_depth": true,
+    "classifier": {
+        "type": "Linear",
+        "input_features": 768,
+        "output_features": 2
+    },
+    "normalization_mean": [
+        0.485,
+        0.456,
+        0.406
+    ],
+    "normalization_std": [
+        0.229,
+        0.224,
+        0.225
+    ],
+    "parameter_statistics": {
+        "total_parameters": 27821666,
+        "trainable_parameters": 1538,
+        "frozen_parameters": 27820128,
+        "trainable_percentage": 0.005528065788727389,
+        "frozen_percentage": 99.99447193421128
+    },
+    "training_configurations": {
+        "classifier_only": {
+            "total_parameters": 27821666,
+            "trainable_parameters": 1538,
+            "frozen_parameters": 27820128,
+            "trainable_percentage": 0.005528065788727389,
+            "frozen_percentage": 99.99447193421128
+        },
+        "partial_fine_tuning": {
+            "total_parameters": 27821666,
+            "trainable_parameters": 15473666,
+            "frozen_parameters": 12348000,
+            "trainable_percentage": 55.617323563585295,
+            "frozen_percentage": 44.3826764364147
+        },
+        "full_fine_tuning": {
+            "total_parameters": 27821666,
+            "trainable_parameters": 27821666,
+            "frozen_parameters": 0,
+            "trainable_percentage": 100.0,
+            "frozen_percentage": 0.0
+        },
+        "partial_fine_tuning_modules": 2,
+        "verification": "passed"
+    },
+    "forward_verification": {
+        "input_shape": [
+            2,
+            3,
+            128,
+            128
+        ],
+        "feature_module_shapes": [
+            {
+                "module_index": 0,
+                "module_type": "Conv2dNormActivation",
+                "output_shape": [
+                    2,
+                    96,
+                    32,
+                    32
+                ]
+            },
+            {
+                "module_index": 1,
+                "module_type": "Sequential",
+                "output_shape": [
+                    2,
+                    96,
+                    32,
+                    32
+                ]
+            },
+            {
+                "module_index": 2,
+                "module_type": "Sequential",
+                "output_shape": [
+                    2,
+                    192,
+                    16,
+                    16
+                ]
+            },
+            {
+                "module_index": 3,
+                "module_type": "Sequential",
+                "output_shape": [
+                    2,
+                    192,
+                    16,
+                    16
+                ]
+            },
+            {
+                "module_index": 4,
+                "module_type": "Sequential",
+                "output_shape": [
+                    2,
+                    384,
+                    8,
+                    8
+                ]
+            },
+            {
+                "module_index": 5,
+                "module_type": "Sequential",
+                "output_shape": [
+                    2,
+                    384,
+                    8,
+                    8
+                ]
+            },
+            {
+                "module_index": 6,
+                "module_type": "Sequential",
+                "output_shape": [
+                    2,
+                    768,
+                    4,
+                    4
+                ]
+            },
+            {
+                "module_index": 7,
+                "module_type": "Sequential",
+                "output_shape": [
+                    2,
+                    768,
+                    4,
+                    4
+                ]
+            }
+        ],
+        "extracted_feature_shape": [
+            2,
+            768
+        ],
+        "classifier_output_shape": [
+            2,
+            2
+        ],
+        "model_output_shape": [
+            2,
+            2
+        ],
+        "cached_inference_consistent": true,
+        "finite_outputs": true,
+        "softmax_verification": "passed",
+        "forward_pass_verification": "passed"
+    },
+    "device": "cpu",
+    "status": "verified"
+}

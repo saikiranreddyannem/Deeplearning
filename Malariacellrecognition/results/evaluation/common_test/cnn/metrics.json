@@ -1,0 +1,87 @@
+{
+    "accuracy": 96.22093023255815,
+    "precision": 96.24594155844156,
+    "recall": 96.22093023255815,
+    "f1_score": 96.22041920216361,
+    "sensitivity": 95.05813953488372,
+    "specificity": 97.38372093023256,
+    "confusion_matrix": [
+        [
+            654,
+            34
+        ],
+        [
+            18,
+            670
+        ]
+    ],
+    "true_positive": 654,
+    "false_negative": 34,
+    "false_positive": 18,
+    "true_negative": 670,
+    "correct_predictions": 1324,
+    "incorrect_predictions": 52,
+    "classification_report": {
+        "Parasitized": {
+            "precision": 97.32142857142857,
+            "recall": 95.05813953488372,
+            "f1_score": 96.17647058823529,
+            "specificity": 97.38372093023256,
+            "support": 688
+        },
+        "Uninfected": {
+            "precision": 95.17045454545455,
+            "recall": 97.38372093023256,
+            "f1_score": 96.26436781609196,
+            "specificity": 95.05813953488372,
+            "support": 688
+        }
+    },
+    "weighted_average": {
+        "precision": 96.24594155844156,
+        "recall": 96.22093023255815,
+        "f1_score": 96.22041920216361
+    },
+    "macro_average": {
+        "precision": 96.24594155844156,
+        "recall": 96.22093023255815,
+        "f1_score": 96.22041920216363
+    },
+    "model_key": "cnn",
+    "model": "CNN",
+    "device": "cpu",
+    "image_size": 128,
+    "batch_size": 16,
+    "total_parameters": 8482626,
+    "model_size_mb": 32.36302661895752,
+    "training_images": 19290,
+    "validation_images": 4134,
+    "original_test_images": 4134,
+    "test_images": 1376,
+    "class_distribution": {
+        "Parasitized": 688,
+        "Uninfected": 688
+    },
+    "training_percentage": 69.9978227737862,
+    "test_loss": 0.12600811395447614,
+    "roc_auc": 99.1143861546782,
+    "average_precision": 99.22996863061323,
+    "inference_time_seconds": 11.673953700083075,
+    "average_inference_time_ms": 8.483977979711538,
+    "images_per_second": 117.86923568064246,
+    "evaluation_time_seconds": 15.183311000000685,
+    "target_accuracy": 90.0,
+    "target_achieved": true,
+    "metric_unit": "percentage",
+    "positive_class": "Parasitized",
+    "averaging_method": "weighted",
+    "evaluation_dataset": "common_test_subset",
+    "evaluated_at": "2026-12-11T01:13:38.420783",
+    "epochs_completed": 10,
+    "best_validation_accuracy": 95.30720851475569,
+    "training_time_seconds": null,
+    "training_time_minutes": null,
+    "training_time_source": "not_recorded",
+    "best_epoch": 4,
+    "original_evaluation": null
+}

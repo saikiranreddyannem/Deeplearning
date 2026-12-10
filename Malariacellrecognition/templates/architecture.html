@@ -4,7 +4,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Model Architecture | MalariaAI</title>
 
@@ -16,146 +18,379 @@
 
 <div class="app-container">
 
-    <!-- SIDEBAR -->
+    <!-- ==================================================
+         SIDEBAR
+    =================================================== -->
 
     <aside class="sidebar">
 
         <div class="brand">
+
             <div class="brand-icon">M</div>
+
             <div>
                 <h2>MalariaAI</h2>
                 <p>Cell Recognition</p>
             </div>
+
         </div>
 
         <div class="nav-heading">MAIN MENU</div>
 
         <nav class="navigation">
 
-            <a href="/" class="nav-link">
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link">
+
                 <span>▦</span> Dashboard
+
             </a>
 
             <a href="{{ url_for('dataset_exploration') }}"
                class="nav-link">
+
                 <span>▤</span> Dataset Exploration
+
             </a>
 
             <a href="{{ url_for('preprocessing') }}"
                class="nav-link">
+
                 <span>⚙</span> Preprocessing
+
             </a>
 
             <a href="{{ url_for('model_architecture') }}"
-               class="nav-link active">
+               class="nav-link active"
+               aria-current="page">
+
                 <span>◇</span> Model Architecture
+
             </a>
 
-            <a href="{{ url_for('model_training') }}" class="nav-link">
-    <span>▶</span> Model Training
-</a>
+
+            <!-- MODEL TRAINING DROPDOWN -->
+
+            <details class="training-nav-dropdown">
+
+                <summary class="nav-link">
+
+                    <span>▶</span>
+
+                    Model Training
+
+                    <span class="training-nav-arrow">⌄</span>
+
+                </summary>
+
+                <div class="model-training-submenu">
+
+                    {% for key, name, dot in [
+                        ('ann', 'ANN', 'ann-dot'),
+                        ('cnn', 'Custom CNN', 'cnn-dot'),
+                        ('resnet18', 'ResNet18', 'resnet18-dot'),
+                        ('efficientnet', 'EfficientNet-B0', 'efficientnet-dot'),
+                        ('convnext', 'ConvNeXt-Tiny', 'convnext-dot')
+                    ] %}
+
+                    <a href="{{ url_for('model_training', model=key) }}"
+                       class="model-subnav-link">
+
+                        <span class="model-subnav-dot {{ dot }}"></span>
+
+                        {{ name }}
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
 
 
+            <a href="{{ url_for('model_evaluation') }}"
+               class="nav-link">
 
-            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
-    <span>▥</span> Model Evaluation
-</a>
+                <span>▥</span> Model Evaluation
 
-            <a href="{{ url_for('model_comparison') }}" class="nav-link">
-    <span>▧</span> Model Comparison
-</a>
+            </a>
 
-          <a href="{{ url_for('prediction') }}" class="nav-link">
-    <span>⌕</span> Prediction
-</a>
+            <a href="{{ url_for('model_comparison') }}"
+               class="nav-link">
+
+                <span>▧</span> Model Comparison
+
+            </a>
+
+            <a href="{{ url_for('prediction') }}"
+               class="nav-link">
+
+                <span>⌕</span> Prediction
+
+            </a>
 
         </nav>
 
         <div class="sidebar-bottom">
+
             <p>PROJECT</p>
+
             <span>Malaria Cell Image Recognition</span>
+
             <small>Deep Learning Project</small>
+
         </div>
 
     </aside>
 
 
-    <!-- MAIN CONTENT -->
+    <!-- ==================================================
+         MAIN CONTENT
+    =================================================== -->
 
     <main class="main-content">
 
         <header class="topbar">
 
             <div>
+
                 <h1>Model Architecture</h1>
-                <p>Explore the deep learning models implemented in this project.</p>
+
+                <p>
+                    Explore the deep learning models implemented
+                    in this project.
+                </p>
+
             </div>
 
             <div class="system-status">
+
                 <span class="status-dot"></span>
-                3 Models Implemented
+
+                5 Models Implemented
+
             </div>
 
         </header>
 
 
-        <section class="content">
+        <section class="content architecture-five-content">
 
-            <!-- INTRODUCTION -->
+
+            <!-- ==================================================
+                 ARCHITECTURE DATA
+            =================================================== -->
+
+            {% set summaries = architecture_summaries|default({}, true) %}
+
+            {% set efficient_summary = summaries.get('efficientnet') or {} %}
+
+            {% set convnext_summary = summaries.get('convnext') or {} %}
+
+            {% set efficient_initial =
+                efficient_summary.get('initial_parameter_statistics') or {} %}
+
+            {% set efficient_finetune =
+                efficient_summary.get('fine_tuning_parameter_statistics') or {} %}
+
+            {% set convnext_initial =
+                convnext_summary.get('parameter_statistics') or {} %}
+
+            {% set convnext_configs =
+                convnext_summary.get('training_configurations') or {} %}
+
+            {% set convnext_finetune =
+                convnext_configs.get('partial_fine_tuning') or {} %}
+
+
+            <!-- SAFE PARAMETER FORMATTING -->
+
+            {% macro parameter_value(value) -%}
+
+                {% if value is number %}
+
+                    {{ "{:,}".format(value|int) }}
+
+                {% else %}
+
+                    Not recorded
+
+                {% endif %}
+
+            {%- endmacro %}
+
+
+            <!-- REUSABLE ARCHITECTURE FLOW -->
+
+            {% macro layer_flow(layers) %}
+
+                <div class="layer-flow">
+
+                    {% for name, description, css_class in layers %}
+
+                        {% if not loop.first %}
+
+                            <div class="flow-arrow">↓</div>
+
+                        {% endif %}
+
+                        <div class="layer-box {{ css_class }}">
+
+                            <strong>{{ name }}</strong>
+
+                            <span>{{ description }}</span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endmacro %}
+
+
+            <!-- REUSABLE PARAMETER CARDS -->
+
+            {% macro parameter_cards(parameters) %}
+
+                <div class="parameter-grid">
+
+                    {% for label, value in parameters %}
+
+                        <div>
+
+                            <span>{{ label }}</span>
+
+                            <strong>{{ value }}</strong>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endmacro %}
+
+
+            <!-- ==================================================
+                 1. ARCHITECTURE OVERVIEW
+            =================================================== -->
 
             <div class="section-heading">
 
                 <h2>Architecture Overview</h2>
 
                 <p>
-                    Three deep learning approaches are implemented to
-                    classify malaria cell images into Parasitized and
-                    Uninfected categories.
+                    Five deep learning architectures are implemented
+                    to classify microscopic malaria cell images
+                    into Parasitized and Uninfected categories.
+                    The project compares traditional neural networks,
+                    custom convolutional networks and modern
+                    pretrained architectures.
                 </p>
 
             </div>
 
 
-            <!-- MODEL SUMMARY -->
+            <!-- ==================================================
+                 2. MODEL SUMMARY CARDS
+            =================================================== -->
 
-            <div class="architecture-summary-grid">
+            <div class="architecture-summary-grid five-architecture-grid">
 
-                <div class="architecture-summary-card">
-                    <div class="architecture-icon blue">A</div>
-                    <h3>ANN</h3>
-                    <p>Fully connected neural network</p>
-                    <strong>6.36 Million</strong>
+                {% for key, name, letter, color, description, params in [
+
+                    (
+                        'ann',
+                        'ANN',
+                        'A',
+                        'blue',
+                        'Fully connected neural network',
+                        '6.36 Million'
+                    ),
+
+                    (
+                        'cnn',
+                        'Custom CNN',
+                        'C',
+                        'green',
+                        'Convolutional neural network',
+                        '8.48 Million'
+                    ),
+
+                    (
+                        'resnet18',
+                        'ResNet18',
+                        'R',
+                        'purple',
+                        'Residual transfer learning model',
+                        '11.18 Million'
+                    ),
+
+                    (
+                        'efficientnet',
+                        'EfficientNet-B0',
+                        'E',
+                        'efficientnet-icon',
+                        'Efficient pretrained CNN',
+                        '4.01 Million'
+                    ),
+
+                    (
+                        'convnext',
+                        'ConvNeXt-Tiny',
+                        'N',
+                        'convnext-icon',
+                        'Modern convolutional network',
+                        '27.82 Million'
+                    )
+
+                ] %}
+
+                <a href="#architecture-{{ key }}"
+                   class="architecture-summary-card architecture-summary-link">
+
+                    <div class="architecture-icon {{ color }}">
+
+                        {{ letter }}
+
+                    </div>
+
+                    <h3>{{ name }}</h3>
+
+                    <p>{{ description }}</p>
+
+                    <strong>{{ params }}</strong>
+
                     <span>Total parameters</span>
-                </div>
 
-                <div class="architecture-summary-card">
-                    <div class="architecture-icon green">C</div>
-                    <h3>Custom CNN</h3>
-                    <p>Convolutional neural network</p>
-                    <strong>8.48 Million</strong>
-                    <span>Total parameters</span>
-                </div>
+                    <div class="architecture-view-link">
 
-                <div class="architecture-summary-card">
-                    <div class="architecture-icon purple">R</div>
-                    <h3>ResNet18</h3>
-                    <p>Pretrained transfer learning model</p>
-                    <strong>11.18 Million</strong>
-                    <span>Total parameters</span>
-                </div>
+                        View Architecture ↓
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
 
             </div>
 
 
-            <!-- ANN -->
+            <!-- ==================================================
+                 3. ARTIFICIAL NEURAL NETWORK
+            =================================================== -->
 
-            <div class="section-heading architecture-section-heading">
+            <div id="architecture-ann"
+                 class="section-heading architecture-section-heading architecture-anchor">
 
                 <h2>1. Artificial Neural Network (ANN)</h2>
 
                 <p>
                     A fully connected baseline model that converts
-                    the input image into a one-dimensional feature vector.
+                    the input image into a one-dimensional feature
+                    vector for binary classification.
                 </p>
 
             </div>
@@ -164,72 +399,79 @@
             <div class="architecture-card">
 
                 <div class="architecture-card-header">
+
                     <div>
-                        <span class="model-tag ann-tag">BASELINE MODEL</span>
+
+                        <span class="model-tag ann-tag">
+
+                            BASELINE MODEL
+
+                        </span>
+
                         <h3>MalariaANN</h3>
+
                     </div>
 
-                    <span class="input-tag">Input: 64 × 64 × 3</span>
+                    <span class="input-tag">
+
+                        Input: 64 × 64 × 3
+
+                    </span>
+
                 </div>
 
 
-                <div class="layer-flow">
+                {{ layer_flow([
 
-                    <div class="layer-box input-layer">
-                        <strong>Input Image</strong>
-                        <span>64 × 64 × 3</span>
-                    </div>
+                    (
+                        'Input Image',
+                        '64 × 64 × 3',
+                        'input-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Flatten',
+                        '12,288 features',
+                        ''
+                    ),
 
-                    <div class="layer-box">
-                        <strong>Flatten</strong>
-                        <span>12,288 features</span>
-                    </div>
+                    (
+                        'Fully Connected',
+                        'Linear: 12,288 → 512',
+                        'ann-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'ReLU + Dropout',
+                        'Dropout: 0.3',
+                        ''
+                    ),
 
-                    <div class="layer-box ann-layer">
-                        <strong>Fully Connected</strong>
-                        <span>Linear: 12,288 → 512</span>
-                    </div>
+                    (
+                        'Fully Connected',
+                        'Linear: 512 → 128',
+                        'ann-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'ReLU + Dropout',
+                        'Dropout: 0.2',
+                        ''
+                    ),
 
-                    <div class="layer-box">
-                        <strong>ReLU + Dropout</strong>
-                        <span>Dropout: 0.3</span>
-                    </div>
+                    (
+                        'Output Layer',
+                        'Linear: 128 → 2',
+                        'output-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Classification Output',
+                        'Parasitized / Uninfected',
+                        'result-layer'
+                    )
 
-                    <div class="layer-box ann-layer">
-                        <strong>Fully Connected</strong>
-                        <span>Linear: 512 → 128</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box">
-                        <strong>ReLU + Dropout</strong>
-                        <span>Dropout: 0.2</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box output-layer">
-                        <strong>Output Layer</strong>
-                        <span>Linear: 128 → 2</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box result-layer">
-                        <strong>Classification Output</strong>
-                        <span>Parasitized / Uninfected</span>
-                    </div>
-
-                </div>
+                ]) }}
 
 
                 <div class="architecture-description">
@@ -237,53 +479,99 @@
                     <h3>Architecture Details</h3>
 
                     <ul>
-                        <li>Input image dimensions: 64 × 64 × 3.</li>
-                        <li>Flattening converts the image into 12,288 features.</li>
-                        <li>Two hidden fully connected layers with 512 and 128 neurons.</li>
-                        <li>ReLU activation is used in the hidden layers.</li>
-                        <li>Dropout is used to help reduce overfitting.</li>
-                        <li>Final layer produces two class logits.</li>
+
+                        <li>
+                            Input image dimensions are 64 × 64 × 3.
+                        </li>
+
+                        <li>
+                            Flattening converts the input image into
+                            12,288 features.
+                        </li>
+
+                        <li>
+                            Two hidden fully connected layers contain
+                            512 and 128 neurons respectively.
+                        </li>
+
+                        <li>
+                            ReLU activation introduces non-linearity.
+                        </li>
+
+                        <li>
+                            Dropout probabilities of 0.3 and 0.2
+                            help reduce overfitting.
+                        </li>
+
+                        <li>
+                            The final layer produces two class logits.
+                        </li>
+
+                        <li>
+                            The model is trained from scratch without
+                            pretrained weights.
+                        </li>
+
+                        <li>
+                            Flattening does not explicitly preserve
+                            the spatial structure of the image.
+                        </li>
+
                     </ul>
 
                 </div>
 
 
-                <div class="parameter-grid">
+                {{ parameter_cards([
 
-                    <div>
-                        <span>Total Parameters</span>
-                        <strong>6,357,890</strong>
-                    </div>
+                    ('Total Parameters', '6,357,890'),
 
-                    <div>
-                        <span>Trainable Parameters</span>
-                        <strong>6,357,890</strong>
-                    </div>
+                    ('Trainable Parameters', '6,357,890'),
 
-                    <div>
-                        <span>Input Size</span>
-                        <strong>64 × 64</strong>
-                    </div>
+                    ('Frozen Parameters', '0'),
 
-                    <div>
-                        <span>Output Classes</span>
-                        <strong>2</strong>
-                    </div>
+                    ('Input Size', '64 × 64'),
+
+                    ('Input Features', '12,288'),
+
+                    ('Output Classes', '2'),
+
+                    ('Activation Function', 'ReLU'),
+
+                    ('Pretrained Weights', 'No')
+
+                ]) }}
+
+
+                <div class="architecture-action-row">
+
+                    <a href="{{ url_for('model_training', model='ann') }}"
+                       class="architecture-training-link">
+
+                        View ANN Training →
+
+                    </a>
 
                 </div>
 
             </div>
 
 
-            <!-- CNN -->
+            <!-- ==================================================
+                 4. CUSTOM CONVOLUTIONAL NEURAL NETWORK
+            =================================================== -->
 
-            <div class="section-heading architecture-section-heading">
+            <div id="architecture-cnn"
+                 class="section-heading architecture-section-heading architecture-anchor">
 
-                <h2>2. Custom Convolutional Neural Network (CNN)</h2>
+                <h2>
+                    2. Custom Convolutional Neural Network (CNN)
+                </h2>
 
                 <p>
-                    A custom CNN that learns spatial and visual features
-                    from malaria cell images through convolutional layers.
+                    A custom CNN that learns spatial and visual
+                    features from malaria cell images through
+                    convolutional layers.
                 </p>
 
             </div>
@@ -292,100 +580,103 @@
             <div class="architecture-card">
 
                 <div class="architecture-card-header">
+
                     <div>
-                        <span class="model-tag cnn-tag">CUSTOM MODEL</span>
+
+                        <span class="model-tag cnn-tag">
+
+                            CUSTOM MODEL
+
+                        </span>
+
                         <h3>MalariaCNN</h3>
+
                     </div>
 
-                    <span class="input-tag">Input: 128 × 128 × 3</span>
+                    <span class="input-tag">
+
+                        Input: 128 × 128 × 3
+
+                    </span>
+
                 </div>
 
 
-                <div class="layer-flow">
+                {{ layer_flow([
 
-                    <div class="layer-box input-layer">
-                        <strong>Input Image</strong>
-                        <span>128 × 128 × 3</span>
-                    </div>
+                    (
+                        'Input Image',
+                        '128 × 128 × 3',
+                        'input-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Convolution 1',
+                        '3 → 32 channels | 3 × 3 kernel',
+                        'cnn-layer'
+                    ),
 
-                    <div class="layer-box cnn-layer">
-                        <strong>Convolution 1</strong>
-                        <span>3 → 32 channels | 3 × 3 kernel</span>
-                    </div>
+                    (
+                        'ReLU + Max Pooling',
+                        'Feature map: 32 × 64 × 64',
+                        ''
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Convolution 2',
+                        '32 → 64 channels | 3 × 3 kernel',
+                        'cnn-layer'
+                    ),
 
-                    <div class="layer-box">
-                        <strong>ReLU + Max Pooling</strong>
-                        <span>Feature map: 32 × 64 × 64</span>
-                    </div>
+                    (
+                        'ReLU + Max Pooling',
+                        'Feature map: 64 × 32 × 32',
+                        ''
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Convolution 3',
+                        '64 → 128 channels | 3 × 3 kernel',
+                        'cnn-layer'
+                    ),
 
-                    <div class="layer-box cnn-layer">
-                        <strong>Convolution 2</strong>
-                        <span>32 → 64 channels | 3 × 3 kernel</span>
-                    </div>
+                    (
+                        'ReLU + Max Pooling',
+                        'Feature map: 128 × 16 × 16',
+                        ''
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Flatten',
+                        '32,768 features',
+                        ''
+                    ),
 
-                    <div class="layer-box">
-                        <strong>ReLU + Max Pooling</strong>
-                        <span>Feature map: 64 × 32 × 32</span>
-                    </div>
+                    (
+                        'Fully Connected',
+                        'Linear: 32,768 → 256',
+                        'cnn-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'ReLU + Dropout',
+                        'Dropout: 0.5',
+                        ''
+                    ),
 
-                    <div class="layer-box cnn-layer">
-                        <strong>Convolution 3</strong>
-                        <span>64 → 128 channels | 3 × 3 kernel</span>
-                    </div>
+                    (
+                        'Output Layer',
+                        'Linear: 256 → 2',
+                        'output-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Classification Output',
+                        'Parasitized / Uninfected',
+                        'result-layer'
+                    )
 
-                    <div class="layer-box">
-                        <strong>ReLU + Max Pooling</strong>
-                        <span>Feature map: 128 × 16 × 16</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box">
-                        <strong>Flatten</strong>
-                        <span>32,768 features</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box cnn-layer">
-                        <strong>Fully Connected</strong>
-                        <span>Linear: 32,768 → 256</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box">
-                        <strong>ReLU + Dropout</strong>
-                        <span>Dropout: 0.5</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box output-layer">
-                        <strong>Output Layer</strong>
-                        <span>Linear: 256 → 2</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box result-layer">
-                        <strong>Classification Output</strong>
-                        <span>Parasitized / Uninfected</span>
-                    </div>
-
-                </div>
+                ]) }}
 
 
                 <div class="architecture-description">
@@ -393,54 +684,108 @@
                     <h3>Architecture Details</h3>
 
                     <ul>
-                        <li>Three convolutional layers extract image features.</li>
-                        <li>Channels increase from 3 to 32, 64 and 128.</li>
-                        <li>Each convolution is followed by ReLU activation and max pooling.</li>
-                        <li>Pooling progressively reduces spatial dimensions.</li>
-                        <li>Flatten converts the final feature map into 32,768 features.</li>
-                        <li>A fully connected layer with 256 neurons performs classification preparation.</li>
-                        <li>Dropout of 0.5 is applied before the output layer.</li>
+
+                        <li>
+                            Three convolutional layers extract
+                            spatial image features.
+                        </li>
+
+                        <li>
+                            Channels increase from 3 to 32,
+                            64 and 128.
+                        </li>
+
+                        <li>
+                            Each convolution uses a 3 × 3 kernel.
+                        </li>
+
+                        <li>
+                            ReLU activation introduces non-linearity.
+                        </li>
+
+                        <li>
+                            Max pooling progressively reduces
+                            spatial dimensions.
+                        </li>
+
+                        <li>
+                            The final feature map contains
+                            128 × 16 × 16 values.
+                        </li>
+
+                        <li>
+                            Flatten converts the feature map
+                            into 32,768 features.
+                        </li>
+
+                        <li>
+                            A fully connected layer with 256 neurons
+                            prepares the extracted features
+                            for classification.
+                        </li>
+
+                        <li>
+                            Dropout of 0.5 helps reduce overfitting.
+                        </li>
+
+                        <li>
+                            All model parameters are trained
+                            from scratch.
+                        </li>
+
                     </ul>
 
                 </div>
 
 
-                <div class="parameter-grid">
+                {{ parameter_cards([
 
-                    <div>
-                        <span>Total Parameters</span>
-                        <strong>8,482,626</strong>
-                    </div>
+                    ('Total Parameters', '8,482,626'),
 
-                    <div>
-                        <span>Trainable Parameters</span>
-                        <strong>8,482,626</strong>
-                    </div>
+                    ('Trainable Parameters', '8,482,626'),
 
-                    <div>
-                        <span>Input Size</span>
-                        <strong>128 × 128</strong>
-                    </div>
+                    ('Frozen Parameters', '0'),
 
-                    <div>
-                        <span>Output Classes</span>
-                        <strong>2</strong>
-                    </div>
+                    ('Input Size', '128 × 128'),
+
+                    ('Convolutional Layers', '3'),
+
+                    ('Output Classes', '2'),
+
+                    ('Activation Function', 'ReLU'),
+
+                    ('Pretrained Weights', 'No')
+
+                ]) }}
+
+
+                <div class="architecture-action-row">
+
+                    <a href="{{ url_for('model_training', model='cnn') }}"
+                       class="architecture-training-link">
+
+                        View CNN Training →
+
+                    </a>
 
                 </div>
 
             </div>
 
 
-            <!-- RESNET18 -->
+            <!-- ==================================================
+                 5. RESNET18
+            =================================================== -->
 
-            <div class="section-heading architecture-section-heading">
+            <div id="architecture-resnet18"
+                 class="section-heading architecture-section-heading architecture-anchor">
 
                 <h2>3. ResNet18 – Transfer Learning</h2>
 
                 <p>
-                    A pretrained ResNet18 model using ImageNet weights,
-                    adapted to classify two malaria cell image classes.
+                    A pretrained residual neural network using
+                    ImageNet weights, adapted to classify
+                    two malaria cell image classes.
                 </p>
 
             </div>
@@ -449,79 +794,91 @@
             <div class="architecture-card">
 
                 <div class="architecture-card-header">
+
                     <div>
-                        <span class="model-tag resnet-tag">TRANSFER LEARNING</span>
+
+                        <span class="model-tag resnet-tag">
+
+                            TRANSFER LEARNING
+
+                        </span>
+
                         <h3>MalariaResNet18</h3>
+
                     </div>
 
-                    <span class="input-tag">Input: 160 × 160 × 3</span>
+                    <span class="input-tag">
+
+                        Input: 160 × 160 × 3
+
+                    </span>
+
                 </div>
 
 
-                <div class="layer-flow">
+                {{ layer_flow([
 
-                    <div class="layer-box input-layer">
-                        <strong>Input Image</strong>
-                        <span>160 × 160 × 3</span>
-                    </div>
+                    (
+                        'Input Image',
+                        '160 × 160 × 3',
+                        'input-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'ResNet18 Stem',
+                        '7 × 7 convolution + Batch Normalization + ReLU + Max Pooling',
+                        'resnet-layer'
+                    ),
 
-                    <div class="layer-box resnet-layer">
-                        <strong>ResNet18 Stem</strong>
-                        <span>Initial convolution + Batch Normalization + ReLU + Max Pooling</span>
-                    </div>
+                    (
+                        'Layer 1',
+                        '2 residual blocks | 64 channels',
+                        'resnet-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Layer 2',
+                        '2 residual blocks | 128 channels',
+                        'resnet-layer'
+                    ),
 
-                    <div class="layer-box resnet-layer">
-                        <strong>Layer 1</strong>
-                        <span>Residual blocks | 64 channels</span>
-                    </div>
+                    (
+                        'Layer 3',
+                        '2 residual blocks | 256 channels',
+                        'resnet-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Layer 4',
+                        '2 residual blocks | 512 channels',
+                        'resnet-layer'
+                    ),
 
-                    <div class="layer-box resnet-layer">
-                        <strong>Layer 2</strong>
-                        <span>Residual blocks | 128 channels</span>
-                    </div>
+                    (
+                        'Adaptive Average Pooling',
+                        '512 × 1 × 1',
+                        ''
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Flatten',
+                        '512 features',
+                        ''
+                    ),
 
-                    <div class="layer-box resnet-layer">
-                        <strong>Layer 3</strong>
-                        <span>Residual blocks | 256 channels</span>
-                    </div>
+                    (
+                        'Modified Fully Connected Layer',
+                        'Linear: 512 → 2',
+                        'output-layer'
+                    ),
 
-                    <div class="flow-arrow">↓</div>
+                    (
+                        'Classification Output',
+                        'Parasitized / Uninfected',
+                        'result-layer'
+                    )
 
-                    <div class="layer-box resnet-layer">
-                        <strong>Layer 4</strong>
-                        <span>Residual blocks | 512 channels</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box">
-                        <strong>Adaptive Average Pooling</strong>
-                        <span>512 features</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box output-layer">
-                        <strong>Modified Fully Connected Layer</strong>
-                        <span>Linear: 512 → 2</span>
-                    </div>
-
-                    <div class="flow-arrow">↓</div>
-
-                    <div class="layer-box result-layer">
-                        <strong>Classification Output</strong>
-                        <span>Parasitized / Uninfected</span>
-                    </div>
-
-                </div>
+                ]) }}
 
 
                 <div class="architecture-description">
@@ -529,114 +886,1376 @@
                     <h3>Architecture Details</h3>
 
                     <ul>
-                        <li>Uses pretrained ResNet18 ImageNet weights.</li>
-                        <li>The original 1000-class fully connected layer is replaced with a two-class output layer.</li>
-                        <li>Residual connections help information and gradients flow through the network.</li>
-                        <li>Initially, the pretrained backbone is frozen and only the new fully connected layer is trained.</li>
-                        <li>During the later training phase, Layer 4 and the fully connected layer are unfrozen.</li>
-                        <li>ImageNet mean and standard deviation are used for normalization.</li>
+
+                        <li>
+                            Uses pretrained ResNet18 ImageNet weights.
+                        </li>
+
+                        <li>
+                            Residual connections help information
+                            and gradients flow through the network.
+                        </li>
+
+                        <li>
+                            The architecture contains four
+                            residual stages.
+                        </li>
+
+                        <li>
+                            Each residual stage contains two
+                            basic residual blocks.
+                        </li>
+
+                        <li>
+                            The original 1000-class classifier
+                            is replaced with a two-class classifier.
+                        </li>
+
+                        <li>
+                            Initially, the pretrained backbone
+                            is frozen.
+                        </li>
+
+                        <li>
+                            Only the modified fully connected layer
+                            is trained during the initial phase.
+                        </li>
+
+                        <li>
+                            Layer 4 and the fully connected layer
+                            are trainable during fine-tuning.
+                        </li>
+
+                        <li>
+                            ImageNet normalization is used.
+                        </li>
+
                     </ul>
 
                 </div>
 
 
-                <div class="parameter-grid">
+                <!-- RESIDUAL CONNECTION CONCEPT -->
 
-                    <div>
-                        <span>Total Parameters</span>
-                        <strong>11,177,538</strong>
+                <div class="architecture-concept-card">
+
+                    <h3>Residual Learning</h3>
+
+                    <p>
+                        A residual block learns a residual
+                        transformation and combines it with a
+                        shortcut connection.
+                    </p>
+
+                    <div class="residual-concept-flow">
+
+                        <div class="concept-node">
+
+                            Input x
+
+                        </div>
+
+                        <div class="concept-branches">
+
+                            <div class="concept-branch">
+
+                                <span>Residual Path</span>
+
+                                <strong>F(x)</strong>
+
+                            </div>
+
+                            <div class="concept-branch">
+
+                                <span>Shortcut Path</span>
+
+                                <strong>x or projection(x)</strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="concept-node">
+
+                            Addition + ReLU
+
+                        </div>
+
+                        <div class="concept-node concept-output">
+
+                            Residual Block Output
+
+                        </div>
+
                     </div>
 
-                    <div>
-                        <span>Initial Trainable Parameters</span>
-                        <strong>1,026</strong>
-                    </div>
+                </div>
 
-                    <div>
-                        <span>Trainable After Unfreezing</span>
-                        <strong>8,394,754</strong>
-                    </div>
 
-                    <div>
-                        <span>Input Size</span>
-                        <strong>160 × 160</strong>
-                    </div>
+                {{ parameter_cards([
+
+                    ('Total Parameters', '11,177,538'),
+
+                    ('Initial Trainable Parameters', '1,026'),
+
+                    ('Initially Frozen Parameters', '11,176,512'),
+
+                    ('Trainable After Unfreezing', '8,394,754'),
+
+                    ('Input Size', '160 × 160'),
+
+                    ('Feature Vector Size', '512'),
+
+                    ('Output Classes', '2'),
+
+                    ('Pretrained Weights', 'ImageNet')
+
+                ]) }}
+
+
+                <div class="architecture-action-row">
+
+                    <a href="{{ url_for('model_training', model='resnet18') }}"
+                       class="architecture-training-link">
+
+                        View ResNet18 Training →
+
+                    </a>
 
                 </div>
 
             </div>
 
 
-            <!-- MODEL COMPARISON -->
+            <!-- ==================================================
+                 6. EFFICIENTNET-B0
+            =================================================== -->
+
+            <div id="architecture-efficientnet"
+                 class="section-heading architecture-section-heading architecture-anchor">
+
+                <h2>4. EfficientNet-B0 – Transfer Learning</h2>
+
+                <p>
+                    A computationally efficient convolutional
+                    neural network that uses mobile inverted
+                    bottleneck convolution blocks and pretrained
+                    ImageNet features.
+                </p>
+
+            </div>
+
+
+            <div class="architecture-card">
+
+                <div class="architecture-card-header">
+
+                    <div>
+
+                        <span class="model-tag efficientnet-tag">
+
+                            EFFICIENT TRANSFER LEARNING
+
+                        </span>
+
+                        <h3>MalariaEfficientNet</h3>
+
+                    </div>
+
+                    <span class="input-tag">
+
+                        Input: 128 × 128 × 3
+
+                    </span>
+
+                </div>
+
+
+                {{ layer_flow([
+
+                    (
+                        'Input Image',
+                        '3 × 128 × 128',
+                        'input-layer'
+                    ),
+
+                    (
+                        'Stem Convolution',
+                        '3 × 3 kernel | stride 2 | 32 × 64 × 64',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'MBConv Stage 1',
+                        '1 block | 16 × 64 × 64',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'MBConv Stage 2',
+                        '2 blocks | 24 × 32 × 32',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'MBConv Stage 3',
+                        '2 blocks | 40 × 16 × 16',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'MBConv Stage 4',
+                        '3 blocks | 80 × 8 × 8',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'MBConv Stage 5',
+                        '3 blocks | 112 × 8 × 8',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'MBConv Stage 6',
+                        '4 blocks | 192 × 4 × 4',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'MBConv Stage 7',
+                        '1 block | 320 × 4 × 4',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'Head Convolution',
+                        '1 × 1 kernel | 1280 × 4 × 4',
+                        'efficientnet-layer'
+                    ),
+
+                    (
+                        'Adaptive Average Pooling',
+                        '1280 × 1 × 1',
+                        ''
+                    ),
+
+                    (
+                        'Flatten',
+                        '1280 features',
+                        ''
+                    ),
+
+                    (
+                        'Dropout',
+                        'Dropout probability: 0.2',
+                        ''
+                    ),
+
+                    (
+                        'Modified Fully Connected Layer',
+                        'Linear: 1280 → 2',
+                        'output-layer'
+                    ),
+
+                    (
+                        'Classification Output',
+                        'Parasitized / Uninfected',
+                        'result-layer'
+                    )
+
+                ]) }}
+
+
+                <div class="architecture-description">
+
+                    <h3>Architecture Details</h3>
+
+                    <ul>
+
+                        <li>
+                            Uses the official torchvision
+                            EfficientNet-B0 architecture.
+                        </li>
+
+                        <li>
+                            The model is initialized using
+                            pretrained ImageNet weights.
+                        </li>
+
+                        <li>
+                            EfficientNet uses a family of models
+                            designed through compound scaling
+                            of depth, width and input resolution.
+                        </li>
+
+                        <li>
+                            EfficientNet-B0 is the baseline
+                            architecture of the EfficientNet family.
+                        </li>
+
+                        <li>
+                            This project uses a fixed input
+                            resolution of 128 × 128 pixels.
+                        </li>
+
+                        <li>
+                            Mobile inverted bottleneck convolution
+                            blocks perform efficient feature extraction.
+                        </li>
+
+                        <li>
+                            Depthwise convolutions reduce
+                            computational complexity.
+                        </li>
+
+                        <li>
+                            Squeeze-and-Excitation mechanisms
+                            recalibrate channel-wise features.
+                        </li>
+
+                        <li>
+                            SiLU activation introduces
+                            smooth non-linearity.
+                        </li>
+
+                        <li>
+                            Adaptive average pooling generates
+                            a 1280-dimensional feature vector.
+                        </li>
+
+                        <li>
+                            The original classifier is replaced
+                            with Dropout and a two-class linear layer.
+                        </li>
+
+                        <li>
+                            The pretrained backbone is initially frozen.
+                        </li>
+
+                        <li>
+                            Partial fine-tuning is performed only
+                            when required by the training strategy.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <!-- MBCONV BLOCK -->
+
+                <div class="architecture-concept-card">
+
+                    <h3>
+                        Mobile Inverted Bottleneck Convolution
+                        (MBConv)
+                    </h3>
+
+                    <p>
+                        MBConv blocks use efficient spatial
+                        convolutions and channel attention to
+                        extract useful image features.
+                    </p>
+
+                    <div class="modern-block-flow">
+
+                        <div class="modern-block-step">
+
+                            <strong>Input Features</strong>
+
+                            <span>Incoming feature map</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step efficientnet-layer">
+
+                            <strong>Expansion Convolution</strong>
+
+                            <span>
+                                1 × 1 convolution when expansion is required
+                            </span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step efficientnet-layer">
+
+                            <strong>Depthwise Convolution</strong>
+
+                            <span>
+                                3 × 3 or 5 × 5 spatial convolution
+                            </span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step efficientnet-layer">
+
+                            <strong>Squeeze-and-Excitation</strong>
+
+                            <span>Channel-wise feature recalibration</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step efficientnet-layer">
+
+                            <strong>Projection Convolution</strong>
+
+                            <span>1 × 1 convolution</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step">
+
+                            <strong>Output Features</strong>
+
+                            <span>
+                                Residual connection when dimensions permit
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                {{ parameter_cards([
+
+                    (
+                        'Total Parameters',
+                        parameter_value(
+                            efficient_initial.get(
+                                'total_parameters',
+                                4010110
+                            )
+                        )
+                    ),
+
+                    (
+                        'Initial Trainable Parameters',
+                        parameter_value(
+                            efficient_initial.get(
+                                'trainable_parameters',
+                                2562
+                            )
+                        )
+                    ),
+
+                    (
+                        'Initially Frozen Parameters',
+                        parameter_value(
+                            efficient_initial.get(
+                                'frozen_parameters',
+                                4007548
+                            )
+                        )
+                    ),
+
+                    (
+                        'Partial Fine-tuning Parameters',
+                        parameter_value(
+                            efficient_finetune.get(
+                                'trainable_parameters'
+                            )
+                        )
+                    ),
+
+                    ('Input Size', '128 × 128'),
+
+                    ('Feature Vector Size', '1280'),
+
+                    ('MBConv Blocks', '16'),
+
+                    ('Activation Function', 'SiLU'),
+
+                    ('Classifier Dropout', '0.2'),
+
+                    ('Output Classes', '2'),
+
+                    ('Pretrained Weights', 'ImageNet'),
+
+                    ('Training Images', '2,754')
+
+                ]) }}
+
+
+                <!-- TRAINING STRATEGY -->
+
+                <div class="architecture-description">
+
+                    <h3>Transfer Learning Strategy</h3>
+
+                    <div class="architecture-phase-grid">
+
+                        <div class="architecture-phase-card">
+
+                            <span class="architecture-phase-number">
+
+                                PHASE 01
+
+                            </span>
+
+                            <h4>Frozen Feature Extraction</h4>
+
+                            <p>
+                                Freeze the pretrained backbone
+                                and extract deterministic features
+                                from the training images.
+                            </p>
+
+                        </div>
+
+                        <div class="architecture-phase-card">
+
+                            <span class="architecture-phase-number">
+
+                                PHASE 02
+
+                            </span>
+
+                            <h4>Classifier Training</h4>
+
+                            <p>
+                                Train the modified classifier
+                                using cached 1280-dimensional
+                                feature vectors for the first
+                                ten epochs.
+                            </p>
+
+                        </div>
+
+                        <div class="architecture-phase-card">
+
+                            <span class="architecture-phase-number">
+
+                                PHASE 03
+
+                            </span>
+
+                            <h4>Conditional Fine-tuning</h4>
+
+                            <p>
+                                If the validation accuracy target
+                                has not been reached, unfreeze the
+                                final two feature modules and
+                                continue training.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="architecture-action-row">
+
+                    <a href="{{ url_for('model_training', model='efficientnet') }}"
+                       class="architecture-training-link">
+
+                        View EfficientNet Training →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 7. CONVNEXT-TINY
+            =================================================== -->
+
+            <div id="architecture-convnext"
+                 class="section-heading architecture-section-heading architecture-anchor">
+
+                <h2>5. ConvNeXt-Tiny – Transfer Learning</h2>
+
+                <p>
+                    A modern convolutional neural network
+                    incorporating large depthwise kernels,
+                    Layer Normalization, GELU activation
+                    and hierarchical feature extraction.
+                </p>
+
+            </div>
+
+
+            <div class="architecture-card">
+
+                <div class="architecture-card-header">
+
+                    <div>
+
+                        <span class="model-tag convnext-tag">
+
+                            MODERN CONVOLUTIONAL NETWORK
+
+                        </span>
+
+                        <h3>MalariaConvNeXt</h3>
+
+                    </div>
+
+                    <span class="input-tag">
+
+                        Input: 128 × 128 × 3
+
+                    </span>
+
+                </div>
+
+
+                {{ layer_flow([
+
+                    (
+                        'Input Image',
+                        '3 × 128 × 128',
+                        'input-layer'
+                    ),
+
+                    (
+                        'Patchify Stem',
+                        '4 × 4 convolution | stride 4 | 96 × 32 × 32',
+                        'convnext-layer'
+                    ),
+
+                    (
+                        'ConvNeXt Stage 1',
+                        '3 blocks | 96 × 32 × 32',
+                        'convnext-layer'
+                    ),
+
+                    (
+                        'Downsampling Layer 1',
+                        '192 × 16 × 16',
+                        ''
+                    ),
+
+                    (
+                        'ConvNeXt Stage 2',
+                        '3 blocks | 192 × 16 × 16',
+                        'convnext-layer'
+                    ),
+
+                    (
+                        'Downsampling Layer 2',
+                        '384 × 8 × 8',
+                        ''
+                    ),
+
+                    (
+                        'ConvNeXt Stage 3',
+                        '9 blocks | 384 × 8 × 8',
+                        'convnext-layer'
+                    ),
+
+                    (
+                        'Downsampling Layer 3',
+                        '768 × 4 × 4',
+                        ''
+                    ),
+
+                    (
+                        'ConvNeXt Stage 4',
+                        '3 blocks | 768 × 4 × 4',
+                        'convnext-layer'
+                    ),
+
+                    (
+                        'Global Average Pooling',
+                        '768 × 1 × 1',
+                        ''
+                    ),
+
+                    (
+                        'Layer Normalization',
+                        '768 channels',
+                        ''
+                    ),
+
+                    (
+                        'Flatten',
+                        '768 features',
+                        ''
+                    ),
+
+                    (
+                        'Modified Fully Connected Layer',
+                        'Linear: 768 → 2',
+                        'output-layer'
+                    ),
+
+                    (
+                        'Classification Output',
+                        'Parasitized / Uninfected',
+                        'result-layer'
+                    )
+
+                ]) }}
+
+
+                <div class="architecture-description">
+
+                    <h3>Architecture Details</h3>
+
+                    <ul>
+
+                        <li>
+                            Uses the official torchvision
+                            ConvNeXt-Tiny architecture.
+                        </li>
+
+                        <li>
+                            Initialized with pretrained
+                            ImageNet weights.
+                        </li>
+
+                        <li>
+                            ConvNeXt modernizes traditional
+                            convolutional neural network design
+                            using architectural ideas associated
+                            with modern vision models.
+                        </li>
+
+                        <li>
+                            The stem uses a 4 × 4 convolution
+                            with stride 4.
+                        </li>
+
+                        <li>
+                            The network contains four
+                            hierarchical feature stages.
+                        </li>
+
+                        <li>
+                            The stage depths are 3, 3, 9 and 3.
+                        </li>
+
+                        <li>
+                            Feature channels increase from
+                            96 to 192, 384 and 768.
+                        </li>
+
+                        <li>
+                            Each ConvNeXt block uses a
+                            7 × 7 depthwise convolution.
+                        </li>
+
+                        <li>
+                            Layer Normalization and GELU activation
+                            are used inside the blocks.
+                        </li>
+
+                        <li>
+                            Residual connections, layer scaling
+                            and stochastic depth support training.
+                        </li>
+
+                        <li>
+                            Global average pooling and normalization
+                            produce a 768-dimensional feature vector.
+                        </li>
+
+                        <li>
+                            The original classifier is replaced
+                            with a two-class linear layer.
+                        </li>
+
+                        <li>
+                            ConvNeXt remains a convolutional
+                            architecture and does not require
+                            self-attention for its core blocks.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <!-- CONVNEXT BLOCK -->
+
+                <div class="architecture-concept-card">
+
+                    <h3>ConvNeXt Block Structure</h3>
+
+                    <p>
+                        A ConvNeXt block combines large-kernel
+                        depthwise convolution with channel-wise
+                        transformations and a residual connection.
+                    </p>
+
+                    <div class="modern-block-flow">
+
+                        <div class="modern-block-step">
+
+                            <strong>Input Features</strong>
+
+                            <span>C × H × W</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step convnext-layer">
+
+                            <strong>Depthwise Convolution</strong>
+
+                            <span>7 × 7 kernel</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step convnext-layer">
+
+                            <strong>Layer Normalization</strong>
+
+                            <span>Channel-wise normalization</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step convnext-layer">
+
+                            <strong>Channel Expansion</strong>
+
+                            <span>Linear: C → 4C</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step">
+
+                            <strong>GELU Activation</strong>
+
+                            <span>Non-linear transformation</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step convnext-layer">
+
+                            <strong>Channel Projection</strong>
+
+                            <span>Linear: 4C → C</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step">
+
+                            <strong>Layer Scale + Stochastic Depth</strong>
+
+                            <span>Residual branch transformation</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step">
+
+                            <strong>Residual Addition</strong>
+
+                            <span>Input + transformed features</span>
+
+                        </div>
+
+                        <div class="modern-block-arrow">↓</div>
+
+                        <div class="modern-block-step concept-output">
+
+                            <strong>Output Features</strong>
+
+                            <span>C × H × W</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CONVNEXT STAGE DETAILS -->
+
+                <div class="architecture-description">
+
+                    <h3>ConvNeXt Stage Configuration</h3>
+
+                    <div class="architecture-stage-grid">
+
+                        {% for stage, blocks, channels, size in [
+
+                            (1, 3, 96, '32 × 32'),
+
+                            (2, 3, 192, '16 × 16'),
+
+                            (3, 9, 384, '8 × 8'),
+
+                            (4, 3, 768, '4 × 4')
+
+                        ] %}
+
+                        <div class="architecture-stage-card">
+
+                            <span>STAGE {{ stage }}</span>
+
+                            <h4>{{ channels }} Channels</h4>
+
+                            <p>{{ blocks }} ConvNeXt Blocks</p>
+
+                            <strong>{{ size }}</strong>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                {{ parameter_cards([
+
+                    (
+                        'Total Parameters',
+                        parameter_value(
+                            convnext_initial.get(
+                                'total_parameters',
+                                27821666
+                            )
+                        )
+                    ),
+
+                    (
+                        'Initial Trainable Parameters',
+                        parameter_value(
+                            convnext_initial.get(
+                                'trainable_parameters',
+                                1538
+                            )
+                        )
+                    ),
+
+                    (
+                        'Initially Frozen Parameters',
+                        parameter_value(
+                            convnext_initial.get(
+                                'frozen_parameters',
+                                27820128
+                            )
+                        )
+                    ),
+
+                    (
+                        'Partial Fine-tuning Parameters',
+                        parameter_value(
+                            convnext_finetune.get(
+                                'trainable_parameters'
+                            )
+                        )
+                    ),
+
+                    ('Input Size', '128 × 128'),
+
+                    ('Feature Vector Size', '768'),
+
+                    ('ConvNeXt Blocks', '18'),
+
+                    ('Activation Function', 'GELU'),
+
+                    ('Depthwise Kernel', '7 × 7'),
+
+                    ('Output Classes', '2'),
+
+                    ('Pretrained Weights', 'ImageNet'),
+
+                    ('Training Images', '2,754')
+
+                ]) }}
+
+
+                <!-- TRAINING STRATEGY -->
+
+                <div class="architecture-description">
+
+                    <h3>Transfer Learning Strategy</h3>
+
+                    <div class="architecture-phase-grid">
+
+                        <div class="architecture-phase-card">
+
+                            <span class="architecture-phase-number">
+
+                                PHASE 01
+
+                            </span>
+
+                            <h4>Frozen Feature Extraction</h4>
+
+                            <p>
+                                Freeze the pretrained backbone
+                                and extract normalized feature
+                                vectors from the selected images.
+                            </p>
+
+                        </div>
+
+                        <div class="architecture-phase-card">
+
+                            <span class="architecture-phase-number">
+
+                                PHASE 02
+
+                            </span>
+
+                            <h4>Classifier Training</h4>
+
+                            <p>
+                                Train the new linear classifier
+                                using cached 768-dimensional
+                                features for the first ten epochs.
+                            </p>
+
+                        </div>
+
+                        <div class="architecture-phase-card">
+
+                            <span class="architecture-phase-number">
+
+                                PHASE 03
+
+                            </span>
+
+                            <h4>Conditional Fine-tuning</h4>
+
+                            <p>
+                                If required, unfreeze the final
+                                two feature modules, feature
+                                normalization and classifier
+                                for partial fine-tuning.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="architecture-action-row">
+
+                    <a href="{{ url_for('model_training', model='convnext') }}"
+                       class="architecture-training-link">
+
+                        View ConvNeXt Training →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 8. MODEL PARAMETER COMPARISON
+            =================================================== -->
+
+            <div class="section-heading architecture-section-heading">
+
+                <h2>Model Parameter Comparison</h2>
+
+                <p>
+                    Comparison of the total number of learnable
+                    model parameters, including parameters frozen
+                    during transfer learning.
+                </p>
+
+            </div>
+
+
+            <div class="architecture-card architecture-parameter-chart">
+
+                {% for name, count, color in [
+
+                    ('ANN', 6357890, 'ann-parameter-bar'),
+
+                    ('Custom CNN', 8482626, 'cnn-parameter-bar'),
+
+                    ('ResNet18', 11177538, 'resnet-parameter-bar'),
+
+                    ('EfficientNet-B0', 4010110, 'efficientnet-parameter-bar'),
+
+                    ('ConvNeXt-Tiny', 27821666, 'convnext-parameter-bar')
+
+                ] %}
+
+                <div class="architecture-parameter-row">
+
+                    <div class="architecture-parameter-label">
+
+                        <strong>{{ name }}</strong>
+
+                        <span>
+
+                            {{ "{:,}".format(count) }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="architecture-parameter-track">
+
+                        <div class="architecture-parameter-fill {{ color }}"
+                             style="width: {{ (count / 27821666 * 100)|round(2) }}%;">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+
+                <div class="architecture-information-note">
+
+                    EfficientNet-B0 has the fewest total parameters
+                    among the five implemented models. ConvNeXt-Tiny
+                    has the largest parameter count. Parameter count
+                    alone does not determine classification accuracy
+                    or inference speed.
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 9. ARCHITECTURE COMPARISON
+            =================================================== -->
 
             <div class="section-heading architecture-section-heading">
 
                 <h2>Architecture Comparison</h2>
 
                 <p>
-                    Comparison of the main characteristics of the
-                    three implemented deep learning models.
+                    Comparison of the main architectural
+                    characteristics of all five implemented
+                    deep learning models.
                 </p>
 
             </div>
 
 
-            <div class="table-container">
+            <div class="table-container architecture-comparison-scroll">
 
-                <table>
+                <table class="architecture-comparison-table">
 
                     <thead>
+
                         <tr>
+
                             <th>Property</th>
+
                             <th>ANN</th>
-                            <th>CNN</th>
+
+                            <th>Custom CNN</th>
+
                             <th>ResNet18</th>
+
+                            <th>EfficientNet-B0</th>
+
+                            <th>ConvNeXt-Tiny</th>
+
                         </tr>
+
                     </thead>
 
                     <tbody>
 
-                        <tr>
-                            <td class="model-name">Architecture Type</td>
-                            <td>Fully Connected</td>
-                            <td>Custom CNN</td>
-                            <td>Residual CNN</td>
-                        </tr>
+                        {% for label, ann, cnn, resnet, efficientnet, convnext in [
+
+                            (
+                                'Architecture Type',
+                                'Fully Connected',
+                                'Custom CNN',
+                                'Residual CNN',
+                                'MBConv CNN',
+                                'Modern CNN'
+                            ),
+
+                            (
+                                'Input Dimensions',
+                                '64 × 64 × 3',
+                                '128 × 128 × 3',
+                                '160 × 160 × 3',
+                                '128 × 128 × 3',
+                                '128 × 128 × 3'
+                            ),
+
+                            (
+                                'Total Parameters',
+                                '6,357,890',
+                                '8,482,626',
+                                '11,177,538',
+                                '4,010,110',
+                                '27,821,666'
+                            ),
+
+                            (
+                                'Initial Trainable Parameters',
+                                '6,357,890',
+                                '8,482,626',
+                                '1,026',
+                                '2,562',
+                                '1,538'
+                            ),
+
+                            (
+                                'Initially Frozen Parameters',
+                                '0',
+                                '0',
+                                '11,176,512',
+                                '4,007,548',
+                                '27,820,128'
+                            ),
+
+                            (
+                                'Classifier Input Features',
+                                '128',
+                                '256',
+                                '512',
+                                '1280',
+                                '768'
+                            ),
+
+                            (
+                                'Activation Function',
+                                'ReLU',
+                                'ReLU',
+                                'ReLU',
+                                'SiLU',
+                                'GELU'
+                            ),
+
+                            (
+                                'Pooling',
+                                'None',
+                                'Max Pooling',
+                                'Max + Average Pooling',
+                                'Adaptive Average Pooling',
+                                'Global Average Pooling'
+                            ),
+
+                            (
+                                'Residual Connections',
+                                'No',
+                                'No',
+                                'Yes',
+                                'Yes, where applicable',
+                                'Yes'
+                            ),
+
+                            (
+                                'Pretrained Weights',
+                                'No',
+                                'No',
+                                'ImageNet',
+                                'ImageNet',
+                                'ImageNet'
+                            ),
+
+                            (
+                                'Transfer Learning',
+                                'No',
+                                'No',
+                                'Yes',
+                                'Yes',
+                                'Yes'
+                            ),
+
+                            (
+                                'Normalization',
+                                'Dataset Statistics',
+                                'Dataset Statistics',
+                                'ImageNet',
+                                'ImageNet',
+                                'ImageNet'
+                            ),
+
+                            (
+                                'Training Images',
+                                '19,290',
+                                '19,290',
+                                '19,290',
+                                '2,754',
+                                '2,754'
+                            ),
+
+                            (
+                                'Image Batch Size',
+                                '32',
+                                '16',
+                                '8',
+                                '16',
+                                '16'
+                            ),
+
+                            (
+                                'Output Classes',
+                                '2',
+                                '2',
+                                '2',
+                                '2',
+                                '2'
+                            ),
+
+                            (
+                                'Framework',
+                                'PyTorch',
+                                'PyTorch',
+                                'PyTorch',
+                                'PyTorch',
+                                'PyTorch'
+                            )
+
+                        ] %}
 
                         <tr>
-                            <td class="model-name">Input Dimensions</td>
-                            <td>64 × 64 × 3</td>
-                            <td>128 × 128 × 3</td>
-                            <td>160 × 160 × 3</td>
+
+                            <td class="model-name">
+
+                                {{ label }}
+
+                            </td>
+
+                            <td>{{ ann }}</td>
+
+                            <td>{{ cnn }}</td>
+
+                            <td>{{ resnet }}</td>
+
+                            <td>{{ efficientnet }}</td>
+
+                            <td>{{ convnext }}</td>
+
                         </tr>
 
-                        <tr>
-                            <td class="model-name">Total Parameters</td>
-                            <td>6,357,890</td>
-                            <td>8,482,626</td>
-                            <td>11,177,538</td>
-                        </tr>
-
-                        <tr>
-                            <td class="model-name">Trainable Parameters</td>
-                            <td>6,357,890</td>
-                            <td>8,482,626</td>
-                            <td>1,026 initially</td>
-                        </tr>
-
-                        <tr>
-                            <td class="model-name">Pretrained Weights</td>
-                            <td>No</td>
-                            <td>No</td>
-                            <td>ImageNet</td>
-                        </tr>
-
-                        <tr>
-                            <td class="model-name">Output Classes</td>
-                            <td>2</td>
-                            <td>2</td>
-                            <td>2</td>
-                        </tr>
+                        {% endfor %}
 
                     </tbody>
 
@@ -645,7 +2264,131 @@
             </div>
 
 
-            <!-- FOOTER -->
+            <!-- ==================================================
+                 10. ARCHITECTURE OBSERVATIONS
+            =================================================== -->
+
+            <div class="section-heading architecture-section-heading">
+
+                <h2>Architecture Observations</h2>
+
+                <p>
+                    Key characteristics of the implemented
+                    deep learning approaches.
+                </p>
+
+            </div>
+
+
+            <div class="architecture-observation-grid">
+
+                <div class="architecture-observation-card">
+
+                    <div class="architecture-icon blue">A</div>
+
+                    <h3>ANN</h3>
+
+                    <p>
+                        Provides a fully connected baseline for
+                        understanding the limitations of flattened
+                        image representations.
+                    </p>
+
+                </div>
+
+
+                <div class="architecture-observation-card">
+
+                    <div class="architecture-icon green">C</div>
+
+                    <h3>Custom CNN</h3>
+
+                    <p>
+                        Learns spatial features such as edges,
+                        textures and cellular patterns through
+                        convolution and pooling.
+                    </p>
+
+                </div>
+
+
+                <div class="architecture-observation-card">
+
+                    <div class="architecture-icon purple">R</div>
+
+                    <h3>ResNet18</h3>
+
+                    <p>
+                        Uses residual connections and pretrained
+                        features to support effective transfer
+                        learning.
+                    </p>
+
+                </div>
+
+
+                <div class="architecture-observation-card">
+
+                    <div class="architecture-icon efficientnet-icon">
+
+                        E
+
+                    </div>
+
+                    <h3>EfficientNet-B0</h3>
+
+                    <p>
+                        Provides parameter-efficient feature
+                        extraction through MBConv blocks
+                        and channel attention.
+                    </p>
+
+                </div>
+
+
+                <div class="architecture-observation-card">
+
+                    <div class="architecture-icon convnext-icon">
+
+                        N
+
+                    </div>
+
+                    <h3>ConvNeXt-Tiny</h3>
+
+                    <p>
+                        Uses modern convolutional blocks and
+                        hierarchical feature extraction with
+                        larger depthwise kernels.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="architecture-information-note">
+
+                <strong>Comparison Note:</strong>
+
+                ANN, Custom CNN and ResNet18 were trained using
+                19,290 images, whereas EfficientNet-B0 and
+                ConvNeXt-Tiny were trained using 2,754 images.
+
+                Differences in model performance cannot be
+                attributed solely to architecture because
+                the training dataset sizes and training
+                strategies also differ.
+
+                Refer to the Model Comparison page for
+                evaluation on the common test subset.
+
+            </div>
+
+
+            <!-- ==================================================
+                 FOOTER
+            =================================================== -->
 
             <footer class="footer">
 
@@ -662,4 +2405,5 @@
 </div>
 
 </body>
+
 </html>

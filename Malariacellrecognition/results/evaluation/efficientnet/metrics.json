@@ -1,0 +1,56 @@
+{
+    "accuracy": 94.76744186046511,
+    "precision": 94.77690155606831,
+    "recall": 94.76744186046511,
+    "f1_score": 94.76716548458862,
+    "macro_precision": 94.77690155606832,
+    "macro_recall": 94.76744186046511,
+    "macro_f1_score": 94.76716548458862,
+    "sensitivity": 94.04069767441861,
+    "specificity": 95.49418604651163,
+    "positive_class_precision": 95.42772861356931,
+    "positive_class_f1_score": 94.72913616398243,
+    "false_positive_rate": 4.505813953488372,
+    "false_negative_rate": 5.959302325581396,
+    "balanced_accuracy": 94.76744186046511,
+    "true_positives": 647,
+    "true_negatives": 657,
+    "false_positives": 31,
+    "false_negatives": 41,
+    "confusion_matrix": [
+        [
+            647,
+            41
+        ],
+        [
+            31,
+            657
+        ]
+    ],
+    "roc_auc": 98.54566657652785,
+    "average_precision": 98.45815825575698,
+    "model": "EfficientNet-B0",
+    "test_loss": 0.15251704251263723,
+    "test_images": 1376,
+    "correct_predictions": 1304,
+    "incorrect_predictions": 72,
+    "best_epoch": 10,
+    "best_validation_accuracy": 94.25872093023256,
+    "training_phase": "classifier_only",
+    "positive_class": "Parasitized",
+    "negative_class": "Uninfected",
+    "averaging_method": "weighted",
+    "metric_scale": "percentage",
+    "class_to_index": {
+        "Parasitized": 0,
+        "Uninfected": 1
+    },
+    "image_size": 128,
+    "batch_size": 16,
+    "device": "cpu",
+    "inference_time_seconds": 13.81613500000094,
+    "evaluation_time_seconds": 19.054544199985685,
+    "average_inference_time_ms": 10.040795784884404,
+    "images_per_second": 99.59369968518014,
+    "evaluated_at": "2026-12-11T00:57:49.806856"
+}

@@ -1,240 +1,638 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Model Evaluation | MalariaAI</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 </head>
 
 <body>
 
 <div class="app-container">
 
-    <!-- SIDEBAR -->
+    <!-- ==================================================
+         1. SIDEBAR
+    =================================================== -->
+
     <aside class="sidebar">
 
         <div class="brand">
+
             <div class="brand-icon">M</div>
+
             <div>
                 <h2>MalariaAI</h2>
                 <p>Cell Recognition</p>
             </div>
+
         </div>
 
         <div class="nav-heading">MAIN MENU</div>
 
         <nav class="navigation">
 
-            <a href="{{ url_for('dashboard') }}" class="nav-link">
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link">
+
                 <span>▦</span> Dashboard
+
             </a>
 
-            <a href="{{ url_for('dataset_exploration') }}" class="nav-link">
+            <a href="{{ url_for('dataset_exploration') }}"
+               class="nav-link">
+
                 <span>▤</span> Dataset Exploration
+
             </a>
 
-            <a href="{{ url_for('preprocessing') }}" class="nav-link">
+            <a href="{{ url_for('preprocessing') }}"
+               class="nav-link">
+
                 <span>⚙</span> Preprocessing
+
             </a>
 
-            <a href="{{ url_for('model_architecture') }}" class="nav-link">
+            <a href="{{ url_for('model_architecture') }}"
+               class="nav-link">
+
                 <span>◇</span> Model Architecture
+
             </a>
 
-            <a href="{{ url_for('model_training') }}" class="nav-link">
-                <span>▶</span> Model Training
-            </a>
+
+            <!-- MODEL TRAINING DROPDOWN -->
+
+            <details class="training-nav-dropdown">
+
+                <summary class="nav-link">
+
+                    <span>▶</span>
+
+                    Model Training
+
+                    <span class="training-nav-arrow">⌄</span>
+
+                </summary>
+
+                <div class="model-training-submenu">
+
+                    {% for key, name, dot in [
+
+                        ('ann', 'ANN', 'ann-dot'),
+
+                        ('cnn', 'Custom CNN', 'cnn-dot'),
+
+                        ('resnet18', 'ResNet18', 'resnet18-dot'),
+
+                        ('efficientnet', 'EfficientNet-B0', 'efficientnet-dot'),
+
+                        ('convnext', 'ConvNeXt-Tiny', 'convnext-dot')
+
+                    ] %}
+
+                    <a href="{{ url_for('model_training', model=key) }}"
+                       class="model-subnav-link">
+
+                        <span class="model-subnav-dot {{ dot }}"></span>
+
+                        {{ name }}
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
 
             <a href="{{ url_for('model_evaluation') }}"
-               class="nav-link active">
+               class="nav-link active"
+               aria-current="page">
+
                 <span>▥</span> Model Evaluation
+
             </a>
 
-           <a href="{{ url_for('model_comparison') }}" class="nav-link">
-    <span>▧</span> Model Comparison
-</a>
+            <a href="{{ url_for('model_comparison') }}"
+               class="nav-link">
 
-            <a href="{{ url_for('prediction') }}" class="nav-link">
-    <span>⌕</span> Prediction
-</a>
+                <span>▧</span> Model Comparison
+
+            </a>
+
+            <a href="{{ url_for('prediction') }}"
+               class="nav-link">
+
+                <span>⌕</span> Prediction
+
+            </a>
 
         </nav>
 
         <div class="sidebar-bottom">
+
             <p>PROJECT</p>
+
             <span>Malaria Cell Image Recognition</span>
+
             <small>Deep Learning Project</small>
+
         </div>
 
     </aside>
 
-    <!-- MAIN CONTENT -->
+
+    <!-- ==================================================
+         2. MAIN CONTENT
+    =================================================== -->
+
     <main class="main-content">
 
         <header class="topbar">
+
             <div>
+
                 <h1>Model Evaluation</h1>
-                <p>Evaluate trained models using test dataset performance metrics.</p>
+
+                <p>
+                    Evaluate trained models using test dataset
+                    performance metrics.
+                </p>
+
             </div>
 
             <div class="system-status">
+
                 <span class="status-dot"></span>
+
                 Evaluation Dashboard
+
             </div>
+
         </header>
 
-        <section class="content evaluation-content">
 
-            <!-- INTRODUCTION -->
+        <section class="content evaluation-content five-evaluation-content">
+
+
+            <!-- ==================================================
+                 3. INTRODUCTION
+            =================================================== -->
+
             <div class="section-heading">
+
                 <h2>Model Performance Evaluation</h2>
+
                 <p>
-                    Analyze the predictive performance of ANN, Custom CNN
-                    and ResNet18 using classification metrics and graphical
-                    evaluation results.
+
+                    Analyze the predictive performance of ANN,
+                    Custom CNN, ResNet18, EfficientNet-B0 and
+                    ConvNeXt-Tiny using classification metrics,
+                    confusion matrices and graphical evaluation
+                    results.
+
                 </p>
+
             </div>
 
-            <!-- MODEL SELECTOR -->
-            <div class="evaluation-selector-card">
+
+            <!-- ==================================================
+                 4. MODEL SELECTION
+            =================================================== -->
+
+            <div class="evaluation-selector-card five-evaluation-selector">
 
                 <div class="evaluation-selector-info">
-                    <h3>Select Model</h3>
-                    <p>Choose a trained model to view its evaluation results.</p>
-                </div>
 
-                <div class="evaluation-selector-control">
-                    <select id="model-selector"
-                            onchange="loadEvaluation(this.value)">
+                    <h3>Evaluation Configuration</h3>
 
-                        <option value="ann">Artificial Neural Network (ANN)</option>
-                        <option value="cnn">Custom CNN</option>
-                        <option value="resnet18">ResNet18</option>
-
-                    </select>
-                </div>
-
-            </div>
-
-            <!-- MODEL INFORMATION -->
-            <div class="evaluation-model-heading">
-                <div>
-                    <h2 id="evaluation-model-name">Artificial Neural Network</h2>
-                    <p id="evaluation-model-description">
-                        Evaluation results on the test dataset.
+                    <p>
+                        Select a trained model and evaluation dataset
+                        to view its saved performance results.
                     </p>
+
                 </div>
 
-                <span class="evaluation-status" id="evaluation-status">
-                    Saved Results
+                <div class="evaluation-controls-grid">
+
+                    <div class="evaluation-control-group">
+
+                        <label for="model-selector">
+
+                            Select Model
+
+                        </label>
+
+                        <select id="model-selector"
+                                onchange="loadEvaluation()">
+
+                            <option value="ann">
+
+                                Artificial Neural Network (ANN)
+
+                            </option>
+
+                            <option value="cnn">
+
+                                Custom CNN
+
+                            </option>
+
+                            <option value="resnet18">
+
+                                ResNet18
+
+                            </option>
+
+                            <option value="efficientnet">
+
+                                EfficientNet-B0
+
+                            </option>
+
+                            <option value="convnext">
+
+                                ConvNeXt-Tiny
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="evaluation-control-group">
+
+                        <label for="dataset-selector">
+
+                            Evaluation Dataset
+
+                        </label>
+
+                        <select id="dataset-selector"
+                                onchange="loadEvaluation()">
+
+                            <option value="original">
+
+                                Original Test Dataset
+
+                            </option>
+
+                            <option value="common">
+
+                                Common Test Dataset
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- DATASET EXPLANATION -->
+
+            <div class="evaluation-basis-note"
+                 id="evaluation-basis-note">
+
+                Original test evaluation uses the test dataset
+                assigned to the selected model during preprocessing.
+
+            </div>
+
+
+            <!-- ERROR / INFORMATION MESSAGE -->
+
+            <p class="evaluation-message"
+               id="evaluation-message"
+               role="status"
+               aria-live="polite">
+
+            </p>
+
+
+            <!-- ==================================================
+                 5. SELECTED MODEL INFORMATION
+            =================================================== -->
+
+            <div class="evaluation-model-heading">
+
+                <div>
+
+                    <h2 id="evaluation-model-name">
+
+                        Artificial Neural Network
+
+                    </h2>
+
+                    <p id="evaluation-model-description">
+
+                        Evaluation results on the selected test dataset.
+
+                    </p>
+
+                </div>
+
+                <span class="evaluation-status"
+                      id="evaluation-status">
+
+                    Loading Results
+
                 </span>
-            </div>
-
-            <!-- METRIC CARDS -->
-            <div class="evaluation-metric-grid">
-
-                <div class="evaluation-metric-card">
-                    <div class="evaluation-metric-label">
-                        <span>Accuracy</span>
-                        <span class="metric-symbol">%</span>
-                    </div>
-                    <h2 id="accuracy-value">70.80%</h2>
-                    <p>Correct predictions</p>
-                </div>
-
-                <div class="evaluation-metric-card">
-                    <div class="evaluation-metric-label">
-                        <span>Precision</span>
-                        <span class="metric-symbol">P</span>
-                    </div>
-                    <h2 id="precision-value">70.94%</h2>
-                    <p>Positive prediction quality</p>
-                </div>
-
-                <div class="evaluation-metric-card">
-                    <div class="evaluation-metric-label">
-                        <span>Recall</span>
-                        <span class="metric-symbol">R</span>
-                    </div>
-                    <h2 id="recall-value">70.80%</h2>
-                    <p>Actual positives identified</p>
-                </div>
-
-                <div class="evaluation-metric-card">
-                    <div class="evaluation-metric-label">
-                        <span>F1-Score</span>
-                        <span class="metric-symbol">F1</span>
-                    </div>
-                    <h2 id="f1-value">70.76%</h2>
-                    <p>Precision and recall balance</p>
-                </div>
-
-                <div class="evaluation-metric-card">
-                    <div class="evaluation-metric-label">
-                        <span>ROC-AUC</span>
-                        <span class="metric-symbol">AUC</span>
-                    </div>
-                    <h2 id="roc-auc-value">79.22%</h2>
-                    <p>Class separation capability</p>
-                </div>
 
             </div>
 
-            <!-- EVALUATION DATASET -->
+
+            <!-- ==================================================
+                 6. PERFORMANCE METRIC CARDS
+            =================================================== -->
+
+            <div class="evaluation-metric-grid five-metric-grid">
+
+                {% for label, id, symbol, description, color in [
+
+                    (
+                        'Accuracy',
+                        'accuracy-value',
+                        '%',
+                        'Overall correct predictions',
+                        'blue'
+                    ),
+
+                    (
+                        'Precision',
+                        'precision-value',
+                        'P',
+                        'Weighted classification precision',
+                        'green'
+                    ),
+
+                    (
+                        'Recall',
+                        'recall-value',
+                        'R',
+                        'Weighted classification recall',
+                        'purple'
+                    ),
+
+                    (
+                        'F1-Score',
+                        'f1-value',
+                        'F1',
+                        'Weighted precision and recall balance',
+                        'orange'
+                    ),
+
+                    (
+                        'ROC-AUC',
+                        'roc-auc-value',
+                        'AUC',
+                        'Class discrimination capability',
+                        'cyan'
+                    ),
+
+                    (
+                        'Sensitivity',
+                        'sensitivity-value',
+                        'TPR',
+                        'Correctly identified parasitized cells',
+                        'red'
+                    ),
+
+                    (
+                        'Specificity',
+                        'specificity-value',
+                        'TNR',
+                        'Correctly identified uninfected cells',
+                        'green'
+                    ),
+
+                    (
+                        'Average Precision',
+                        'average-precision-value',
+                        'AP',
+                        'Precision-recall performance',
+                        'purple'
+                    ),
+
+                    (
+                        'Test Loss',
+                        'test-loss-value',
+                        'L',
+                        'Classification loss on test images',
+                        'slate'
+                    )
+
+                ] %}
+
+                <div class="evaluation-metric-card metric-{{ color }}">
+
+                    <div class="evaluation-metric-label">
+
+                        <span>{{ label }}</span>
+
+                        <span class="metric-symbol">
+
+                            {{ symbol }}
+
+                        </span>
+
+                    </div>
+
+                    <h2 id="{{ id }}">—</h2>
+
+                    <p>{{ description }}</p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ==================================================
+                 7. EVALUATION DATASET
+            =================================================== -->
+
             <div class="section-heading evaluation-subheading">
+
                 <h2>Evaluation Dataset</h2>
-                <p>Information about the data used to evaluate the selected model.</p>
-            </div>
 
-            <div class="evaluation-dataset-grid">
-
-                <div class="evaluation-info-card">
-                    <span>Dataset Split</span>
-                    <strong>Test Dataset</strong>
-                </div>
-
-                <div class="evaluation-info-card">
-                    <span>Total Test Images</span>
-                    <strong id="test-image-count">4,134</strong>
-                </div>
-
-                <div class="evaluation-info-card">
-                    <span>Parasitized Images</span>
-                    <strong id="parasitized-count">2,067</strong>
-                </div>
-
-                <div class="evaluation-info-card">
-                    <span>Uninfected Images</span>
-                    <strong id="uninfected-count">2,067</strong>
-                </div>
-
-            </div>
-
-            <!-- CONFUSION MATRIX -->
-            <div class="section-heading evaluation-subheading">
-                <h2>Confusion Matrix</h2>
                 <p>
-                    Understand the number of correct and incorrect predictions
-                    made for each class.
+
+                    Information about the test images used to
+                    evaluate the selected model.
+
                 </p>
+
             </div>
 
-            <div class="evaluation-visual-grid">
+
+            <div class="evaluation-dataset-grid five-dataset-grid">
+
+                {% for label, id in [
+
+                    ('Dataset Split', 'dataset-basis-value'),
+
+                    ('Total Test Images', 'test-image-count'),
+
+                    ('Parasitized Images', 'parasitized-count'),
+
+                    ('Uninfected Images', 'uninfected-count'),
+
+                    ('Correct Predictions', 'correct-predictions'),
+
+                    ('Incorrect Predictions', 'incorrect-predictions'),
+
+                    ('Training Images', 'training-image-count'),
+
+                    ('Validation Images', 'validation-image-count')
+
+                ] %}
+
+                <div class="evaluation-info-card">
+
+                    <span>{{ label }}</span>
+
+                    <strong id="{{ id }}">—</strong>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ==================================================
+                 8. PREDICTION DISTRIBUTION
+            =================================================== -->
+
+            <div class="section-heading evaluation-subheading">
+
+                <h2>Prediction Distribution</h2>
+
+                <p>
+
+                    Distribution of correct and incorrect
+                    predictions made on the selected test dataset.
+
+                </p>
+
+            </div>
+
+
+            <div class="evaluation-visual-card">
+
+                <div class="evaluation-distribution-labels">
+
+                    <div>
+
+                        <span class="evaluation-legend-dot correct-dot">
+
+                        </span>
+
+                        Correct Predictions
+
+                        <strong id="correct-percentage">—</strong>
+
+                    </div>
+
+                    <div>
+
+                        <span class="evaluation-legend-dot incorrect-dot">
+
+                        </span>
+
+                        Incorrect Predictions
+
+                        <strong id="incorrect-percentage">—</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="evaluation-distribution-track">
+
+                    <div id="correct-distribution-bar"
+                         class="correct-distribution-bar"
+                         style="width: 0%;">
+
+                    </div>
+
+                    <div id="incorrect-distribution-bar"
+                         class="incorrect-distribution-bar"
+                         style="width: 0%;">
+
+                    </div>
+
+                </div>
+
+                <p class="evaluation-chart-note">
+
+                    Prediction distribution is calculated using
+                    the recorded confusion matrix or saved
+                    prediction counts.
+
+                </p>
+
+            </div>
+
+
+            <!-- ==================================================
+                 9. CONFUSION MATRIX
+            =================================================== -->
+
+            <div class="section-heading evaluation-subheading">
+
+                <h2>Confusion Matrix and Evaluation Curves</h2>
+
+                <p>
+
+                    Visual analysis of classification performance
+                    and the ability to distinguish parasitized
+                    and uninfected cells.
+
+                </p>
+
+            </div>
+
+
+            <div class="evaluation-visual-grid five-evaluation-visual-grid">
 
                 <div class="evaluation-visual-card">
 
                     <div class="evaluation-card-heading">
+
                         <div>
+
                             <h3>Confusion Matrix</h3>
-                            <p>Actual classes versus predicted classes</p>
+
+                            <p>
+
+                                Actual classes versus predicted classes
+
+                            </p>
+
                         </div>
+
                     </div>
+
 
                     <div id="confusion-matrix-container"
                          class="confusion-matrix-container">
@@ -242,206 +640,788 @@
                         <div class="confusion-matrix">
 
                             <div class="matrix-empty"></div>
-                            <div class="matrix-axis">Predicted Parasitized</div>
-                            <div class="matrix-axis">Predicted Uninfected</div>
+
+                            <div class="matrix-axis">
+
+                                Predicted Parasitized
+
+                            </div>
+
+                            <div class="matrix-axis">
+
+                                Predicted Uninfected
+
+                            </div>
 
                             <div class="matrix-axis matrix-row-label">
+
                                 Actual Parasitized
+
                             </div>
 
-                            <div class="matrix-cell true-positive"
-                                 id="cm-tp">—</div>
+                            <div class="matrix-cell true-positive">
 
-                            <div class="matrix-cell false-negative"
-                                 id="cm-fn">—</div>
+                                <small>TP</small>
+
+                                <strong id="cm-tp">—</strong>
+
+                            </div>
+
+                            <div class="matrix-cell false-negative">
+
+                                <small>FN</small>
+
+                                <strong id="cm-fn">—</strong>
+
+                            </div>
 
                             <div class="matrix-axis matrix-row-label">
+
                                 Actual Uninfected
+
                             </div>
 
-                            <div class="matrix-cell false-positive"
-                                 id="cm-fp">—</div>
+                            <div class="matrix-cell false-positive">
 
-                            <div class="matrix-cell true-negative"
-                                 id="cm-tn">—</div>
+                                <small>FP</small>
+
+                                <strong id="cm-fp">—</strong>
+
+                            </div>
+
+                            <div class="matrix-cell true-negative">
+
+                                <small>TN</small>
+
+                                <strong id="cm-tn">—</strong>
+
+                            </div>
 
                         </div>
 
                     </div>
 
                     <p class="evaluation-chart-note">
-                        Rows represent actual classes and columns represent
-                        predicted classes.
+
+                        Rows represent actual classes and columns
+                        represent predicted classes.
+
+                        Parasitized is treated as the positive class.
+
                     </p>
 
                 </div>
 
-                <!-- ROC CURVE -->
+
+                <!-- ==================================================
+                     10. ROC CURVE
+                =================================================== -->
+
                 <div class="evaluation-visual-card">
 
                     <div class="evaluation-card-heading">
+
                         <div>
+
                             <h3>ROC Curve</h3>
-                            <p>True positive rate versus false positive rate</p>
+
+                            <p>
+
+                                True positive rate versus false positive rate
+
+                            </p>
+
                         </div>
+
                     </div>
 
-                    <div class="evaluation-chart-container">
-                        <canvas id="rocChart"></canvas>
+                    <div class="evaluation-curve-area">
+
+                        <div class="evaluation-chart-container"
+                             id="roc-canvas-container">
+
+                            <canvas id="rocChart"></canvas>
+
+                        </div>
+
+                        <img id="roc-image"
+                             class="evaluation-result-image"
+                             alt="Receiver operating characteristic curve"
+                             hidden>
+
+                        <div id="roc-placeholder"
+                             class="evaluation-chart-placeholder">
+
+                            ROC curve not available.
+
+                        </div>
+
                     </div>
 
                     <p class="evaluation-chart-note">
-                        A curve closer to the top-left corner generally indicates
-                        better classification performance.
+
+                        A curve closer to the top-left corner
+                        generally indicates better discrimination
+                        between the two classes.
+
+                    </p>
+
+                </div>
+
+
+                <!-- ==================================================
+                     11. PRECISION-RECALL CURVE
+                =================================================== -->
+
+                <div class="evaluation-visual-card">
+
+                    <div class="evaluation-card-heading">
+
+                        <div>
+
+                            <h3>Precision-Recall Curve</h3>
+
+                            <p>
+
+                                Precision versus recall across thresholds
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="evaluation-curve-area">
+
+                        <div class="evaluation-chart-container"
+                             id="pr-canvas-container">
+
+                            <canvas id="prChart"></canvas>
+
+                        </div>
+
+                        <img id="pr-image"
+                             class="evaluation-result-image"
+                             alt="Precision-recall curve"
+                             hidden>
+
+                        <div id="pr-placeholder"
+                             class="evaluation-chart-placeholder">
+
+                            Precision-recall curve not available.
+
+                        </div>
+
+                    </div>
+
+                    <p class="evaluation-chart-note">
+
+                        The precision-recall curve describes the
+                        trade-off between identifying parasitized
+                        cells and avoiding false positive predictions.
+
+                    </p>
+
+                </div>
+
+
+                <!-- ==================================================
+                     12. INDIVIDUAL PERFORMANCE CHART
+                =================================================== -->
+
+                <div class="evaluation-visual-card">
+
+                    <div class="evaluation-card-heading">
+
+                        <div>
+
+                            <h3>Performance Metrics</h3>
+
+                            <p>
+
+                                Classification performance of the selected model
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="evaluation-horizontal-metrics"
+                         id="individual-metrics-chart">
+
+                    </div>
+
+                    <p class="evaluation-chart-note">
+
+                        All displayed classification scores use
+                        a percentage scale from 0 to 100.
+
                     </p>
 
                 </div>
 
             </div>
 
-            <!-- CLASSIFICATION REPORT -->
-            <div class="section-heading evaluation-subheading">
-                <h2>Classification Report</h2>
-                <p>
-                    Class-wise precision, recall, F1-score and support.
-                </p>
+
+            <!-- ==================================================
+                 13. CONFUSION MATRIX STATISTICS
+            =================================================== -->
+
+            <div class="evaluation-confusion-details">
+
+                <div class="evaluation-confusion-card correct-result">
+
+                    <span>True Positive (TP)</span>
+
+                    <strong id="detail-tp">—</strong>
+
+                    <p>Correctly classified parasitized cells.</p>
+
+                </div>
+
+                <div class="evaluation-confusion-card correct-result">
+
+                    <span>True Negative (TN)</span>
+
+                    <strong id="detail-tn">—</strong>
+
+                    <p>Correctly classified uninfected cells.</p>
+
+                </div>
+
+                <div class="evaluation-confusion-card incorrect-result">
+
+                    <span>False Positive (FP)</span>
+
+                    <strong id="detail-fp">—</strong>
+
+                    <p>Uninfected cells predicted as parasitized.</p>
+
+                </div>
+
+                <div class="evaluation-confusion-card incorrect-result">
+
+                    <span>False Negative (FN)</span>
+
+                    <strong id="detail-fn">—</strong>
+
+                    <p>Parasitized cells predicted as uninfected.</p>
+
+                </div>
+
             </div>
+
+
+            <!-- ==================================================
+                 14. CLASSIFICATION REPORT
+            =================================================== -->
+
+            <div class="section-heading evaluation-subheading">
+
+                <h2>Classification Report</h2>
+
+                <p>
+
+                    Class-wise precision, recall, F1-score
+                    and number of actual test samples.
+
+                </p>
+
+            </div>
+
 
             <div class="evaluation-report-card">
 
-                <div class="table-container">
+                <div class="table-container evaluation-table-scroll">
 
                     <table>
+
                         <thead>
+
                             <tr>
+
                                 <th>Class</th>
+
                                 <th>Precision</th>
+
                                 <th>Recall</th>
+
                                 <th>F1-Score</th>
+
                                 <th>Support</th>
+
                             </tr>
+
                         </thead>
 
                         <tbody id="classification-report-body">
 
                             <tr>
-                                <td>Parasitized</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                            </tr>
 
-                            <tr>
-                                <td>Uninfected</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                            </tr>
+                                <td colspan="5">
 
-                            <tr>
-                                <td>Macro Average</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                            </tr>
+                                    Loading classification report...
 
-                            <tr>
-                                <td>Weighted Average</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
+                                </td>
+
                             </tr>
 
                         </tbody>
+
                     </table>
 
                 </div>
 
             </div>
 
-            <!-- MODEL METRIC COMPARISON -->
+
+            <!-- ==================================================
+                 15. INFERENCE PERFORMANCE
+            =================================================== -->
+
             <div class="section-heading evaluation-subheading">
-                <h2>Model Evaluation Comparison</h2>
+
+                <h2>Inference Performance</h2>
+
                 <p>
-                    Compare the saved evaluation metrics of all three models.
+
+                    Computational performance of the selected
+                    model during test dataset evaluation.
+
                 </p>
+
             </div>
+
+
+            <div class="evaluation-dataset-grid five-dataset-grid">
+
+                {% for label, id in [
+
+                    ('Total Inference Time', 'inference-time-value'),
+
+                    ('Average Inference Time', 'average-inference-value'),
+
+                    ('Images Per Second', 'inference-speed-value'),
+
+                    ('Evaluation Time', 'evaluation-time-value'),
+
+                    ('Model Parameters', 'parameter-count-value'),
+
+                    ('Checkpoint Size', 'checkpoint-size-value'),
+
+                    ('Image Size', 'evaluation-image-size'),
+
+                    ('Device', 'evaluation-device')
+
+                ] %}
+
+                <div class="evaluation-info-card">
+
+                    <span>{{ label }}</span>
+
+                    <strong id="{{ id }}">—</strong>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ==================================================
+                 16. SAMPLE PREDICTIONS
+            =================================================== -->
+
+            <div class="section-heading evaluation-subheading">
+
+                <h2>Sample Predictions</h2>
+
+                <p>
+
+                    Saved examples of correctly and incorrectly
+                    classified malaria cell images.
+
+                </p>
+
+            </div>
+
+
+            <div class="evaluation-basis-note"
+                 id="sample-predictions-note">
+
+                Sample prediction images are displayed when
+                saved evaluation artifacts are available.
+
+            </div>
+
+
+            <div class="evaluation-visual-grid">
+
+                <div class="evaluation-visual-card">
+
+                    <div class="evaluation-card-heading">
+
+                        <div>
+
+                            <h3>Correct Predictions</h3>
+
+                            <p>Successfully classified test images</p>
+
+                        </div>
+
+                    </div>
+
+                    <img id="correct-predictions-image"
+                         class="evaluation-result-image"
+                         alt="Correctly classified malaria cell images"
+                         loading="lazy"
+                         hidden>
+
+                    <div id="correct-predictions-placeholder"
+                         class="evaluation-chart-placeholder">
+
+                        Saved sample images are not available.
+
+                    </div>
+
+                </div>
+
+
+                <div class="evaluation-visual-card">
+
+                    <div class="evaluation-card-heading">
+
+                        <div>
+
+                            <h3>Incorrect Predictions</h3>
+
+                            <p>Misclassified test images</p>
+
+                        </div>
+
+                    </div>
+
+                    <img id="incorrect-predictions-image"
+                         class="evaluation-result-image"
+                         alt="Incorrectly classified malaria cell images"
+                         loading="lazy"
+                         hidden>
+
+                    <div id="incorrect-predictions-placeholder"
+                         class="evaluation-chart-placeholder">
+
+                        Saved sample images are not available.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 17. FIVE MODEL COMPARISON
+            =================================================== -->
+
+            <div class="section-heading evaluation-subheading">
+
+                <h2>Five-Model Evaluation Comparison</h2>
+
+                <p>
+
+                    Compare the performance of all five models
+                    using the same common test dataset.
+
+                </p>
+
+            </div>
+
+
+            <div class="evaluation-basis-note">
+
+                <strong>Common Test Dataset:</strong>
+
+                All five models are compared using the same
+                1,376 test images, consisting of 688 Parasitized
+                and 688 Uninfected images.
+
+                This comparison uses the same test images but
+                different training dataset sizes.
+
+            </div>
+
 
             <div class="evaluation-visual-card evaluation-comparison-card">
 
                 <div class="evaluation-card-heading">
+
                     <div>
+
                         <h3>Performance Metrics Comparison</h3>
-                        <p>Accuracy, precision, recall, F1-score and ROC-AUC</p>
+
+                        <p>
+
+                            Accuracy, precision, recall,
+                            F1-score and ROC-AUC
+
+                        </p>
+
                     </div>
+
                 </div>
 
-                <div class="evaluation-comparison-chart-container">
+                <div class="evaluation-comparison-chart-container"
+                     id="comparison-canvas-container">
+
                     <canvas id="comparisonChart"></canvas>
+
+                </div>
+
+                <img id="comparison-image"
+                     class="evaluation-result-image"
+                     alt="Five-model common-test performance comparison"
+                     hidden>
+
+                <div id="comparison-placeholder"
+                     class="evaluation-chart-placeholder">
+
+                    Loading common-test comparison results...
+
                 </div>
 
             </div>
 
-            <!-- EVALUATION NOTES -->
+
+            <!-- COMPARISON TABLE -->
+
+            <div class="evaluation-report-card evaluation-comparison-table-card">
+
+                <div class="table-container evaluation-table-scroll">
+
+                    <table class="five-evaluation-comparison-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Model</th>
+
+                                <th>Accuracy</th>
+
+                                <th>Precision</th>
+
+                                <th>Recall</th>
+
+                                <th>F1-Score</th>
+
+                                <th>ROC-AUC</th>
+
+                                <th>Test Images</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="evaluation-comparison-body">
+
+                            <tr>
+
+                                <td colspan="7">
+
+                                    Loading comparison results...
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <div class="evaluation-comparison-action">
+
+                <a href="{{ url_for('model_comparison') }}"
+                   class="evaluation-primary-link">
+
+                    View Detailed Model Comparison →
+
+                </a>
+
+            </div>
+
+
+            <!-- ==================================================
+                 18. METRIC EXPLANATIONS
+            =================================================== -->
+
             <div class="evaluation-explanation">
 
                 <h3>Understanding the Evaluation Metrics</h3>
 
                 <div class="evaluation-explanation-grid">
 
-                    <div>
-                        <strong>Accuracy</strong>
-                        <p>
-                            Measures the proportion of all test predictions
-                            that are correct.
-                        </p>
+                    {% for title, description, formula in [
+
+                        (
+                            'Accuracy',
+                            'Measures the proportion of all test predictions that are correct.',
+                            '(TP + TN) / (TP + TN + FP + FN)'
+                        ),
+
+                        (
+                            'Precision',
+                            'Measures the proportion of predicted positive cases that are actually positive. The summary card uses weighted precision.',
+                            'TP / (TP + FP)'
+                        ),
+
+                        (
+                            'Recall',
+                            'Measures the proportion of actual positive cases correctly identified. The summary card uses weighted recall.',
+                            'TP / (TP + FN)'
+                        ),
+
+                        (
+                            'F1-Score',
+                            'Represents the harmonic mean of precision and recall. The summary card uses weighted F1-score.',
+                            '2 × Precision × Recall / (Precision + Recall)'
+                        ),
+
+                        (
+                            'Sensitivity',
+                            'Measures the ability to correctly identify parasitized cells.',
+                            'TP / (TP + FN)'
+                        ),
+
+                        (
+                            'Specificity',
+                            'Measures the ability to correctly identify uninfected cells.',
+                            'TN / (TN + FP)'
+                        ),
+
+                        (
+                            'ROC-AUC',
+                            'Measures discrimination between the two classes across classification thresholds.',
+                            'Area under the ROC curve'
+                        ),
+
+                        (
+                            'Average Precision',
+                            'Summarizes precision across changes in recall.',
+                            'Weighted sum of precision over recall increments'
+                        ),
+
+                        (
+                            'Test Loss',
+                            'Measures the classification error using the loss function on unseen test images.',
+                            'Cross-Entropy Loss'
+                        )
+
+                    ] %}
+
+                    <div class="evaluation-explanation-item">
+
+                        <strong>{{ title }}</strong>
+
+                        <p>{{ description }}</p>
+
+                        <span class="evaluation-formula">
+
+                            {{ formula }}
+
+                        </span>
+
                     </div>
 
-                    <div>
-                        <strong>Precision</strong>
-                        <p>
-                            Measures how many predicted positive cases are
-                            actually positive.
-                        </p>
-                    </div>
-
-                    <div>
-                        <strong>Recall</strong>
-                        <p>
-                            Measures how many actual positive cases are
-                            correctly identified.
-                        </p>
-                    </div>
-
-                    <div>
-                        <strong>F1-Score</strong>
-                        <p>
-                            Represents the harmonic mean of precision
-                            and recall.
-                        </p>
-                    </div>
-
-                    <div>
-                        <strong>ROC-AUC</strong>
-                        <p>
-                            Measures the model's ability to distinguish
-                            between the two classes across thresholds.
-                        </p>
-                    </div>
+                    {% endfor %}
 
                 </div>
 
             </div>
 
-            <p class="evaluation-message" id="evaluation-message"></p>
+
+            <!-- ==================================================
+                 19. EVALUATION LIMITATIONS
+            =================================================== -->
+
+            <div class="evaluation-limitations">
+
+                <h3>Evaluation Considerations</h3>
+
+                <ul>
+
+                    <li>
+
+                        ANN, Custom CNN and ResNet18 were trained
+                        using 19,290 images.
+
+                    </li>
+
+                    <li>
+
+                        EfficientNet-B0 and ConvNeXt-Tiny were
+                        trained using 2,754 images.
+
+                    </li>
+
+                    <li>
+
+                        The original test dataset contains
+                        4,134 images for the first three models
+                        and 1,376 images for the modern models.
+
+                    </li>
+
+                    <li>
+
+                        The common test dataset contains the
+                        same 1,376 images for all five models.
+
+                    </li>
+
+                    <li>
+
+                        Performance differences cannot be attributed
+                        exclusively to model architecture because
+                        training dataset sizes and strategies differ.
+
+                    </li>
+
+                    <li>
+
+                        Patient-level independence between dataset
+                        partitions has not been verified.
+
+                    </li>
+
+                    <li>
+
+                        This project is intended for educational
+                        and research purposes and is not a clinically
+                        validated malaria diagnostic system.
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+
+            <!-- ==================================================
+                 20. FOOTER
+            =================================================== -->
 
             <footer class="footer">
+
                 <p>Malaria Cell Image Recognition System</p>
+
                 <span>Educational Deep Learning Project</span>
+
             </footer>
 
         </section>
@@ -450,324 +1430,3205 @@
 
 </div>
 
-<script>
-let rocChart = null;
-let comparisonChart = null;
 
-const fallbackResults = {
+<!-- ==========================================================
+     21. JAVASCRIPT CONFIGURATION
+========================================================== -->
+
+<script>
+
+const modelConfigurations = {
+
     ann: {
-        name: "Artificial Neural Network",
-        accuracy: 70.80,
-        precision: 70.94,
-        recall: 70.80,
-        f1_score: 70.76,
-        roc_auc: 79.22
+
+        name: "Artificial Neural Network (ANN)",
+
+        shortName: "ANN",
+
+        description:
+            "Fully connected baseline neural network.",
+
+        imageSize: 64,
+
+        trainingImages: 19290,
+
+        validationImages: 4134,
+
+        originalTestImages: 4134,
+
+        parameters: 6357890,
+
+        color: "#2563eb"
+
     },
 
     cnn: {
+
         name: "Custom CNN",
-        accuracy: 95.82,
-        precision: 95.83,
-        recall: 95.82,
-        f1_score: 95.81,
-        roc_auc: 98.94
+
+        shortName: "Custom CNN",
+
+        description:
+            "Custom convolutional neural network for spatial feature extraction.",
+
+        imageSize: 128,
+
+        trainingImages: 19290,
+
+        validationImages: 4134,
+
+        originalTestImages: 4134,
+
+        parameters: 8482626,
+
+        color: "#16a34a"
+
     },
 
     resnet18: {
+
         name: "ResNet18",
-        accuracy: 96.25,
-        precision: 96.28,
-        recall: 96.25,
-        f1_score: 96.25,
-        roc_auc: 99.22
+
+        shortName: "ResNet18",
+
+        description:
+            "Pretrained residual neural network using transfer learning.",
+
+        imageSize: 160,
+
+        trainingImages: 19290,
+
+        validationImages: 4134,
+
+        originalTestImages: 4134,
+
+        parameters: 11177538,
+
+        color: "#8b5cf6"
+
+    },
+
+    efficientnet: {
+
+        name: "EfficientNet-B0",
+
+        shortName: "EfficientNet-B0",
+
+        description:
+            "Parameter-efficient pretrained convolutional neural network.",
+
+        imageSize: 128,
+
+        trainingImages: 2754,
+
+        validationImages: 1376,
+
+        originalTestImages: 1376,
+
+        parameters: 4010110,
+
+        color: "#ea580c"
+
+    },
+
+    convnext: {
+
+        name: "ConvNeXt-Tiny",
+
+        shortName: "ConvNeXt-Tiny",
+
+        description:
+            "Modern convolutional neural network with hierarchical feature extraction.",
+
+        imageSize: 128,
+
+        trainingImages: 2754,
+
+        validationImages: 1376,
+
+        originalTestImages: 1376,
+
+        parameters: 27821666,
+
+        color: "#0891b2"
+
     }
+
 };
 
-function formatMetric(value) {
-    if (value === null || value === undefined || value === "") {
-        return "—";
+
+const metricDefinitions = [
+
+    ["accuracy", "Accuracy", "accuracy-value"],
+
+    ["precision", "Precision", "precision-value"],
+
+    ["recall", "Recall", "recall-value"],
+
+    ["f1_score", "F1-Score", "f1-value"],
+
+    ["roc_auc", "ROC-AUC", "roc-auc-value"],
+
+    ["sensitivity", "Sensitivity", "sensitivity-value"],
+
+    ["specificity", "Specificity", "specificity-value"],
+
+    ["average_precision", "Average Precision", "average-precision-value"]
+
+];
+
+
+let rocChart = null;
+
+let prChart = null;
+
+let comparisonChart = null;
+
+let evaluationRequestId = 0;
+
+let commonComparisonData = null;
+
+
+/* ==========================================================
+   22. GENERAL UTILITY FUNCTIONS
+========================================================== */
+
+function getElement(id) {
+
+    return document.getElementById(id);
+
+}
+
+
+function setText(id, value) {
+
+    const element = getElement(id);
+
+    if (element) {
+
+        element.textContent = value ?? "—";
+
     }
 
-    return Number(value).toFixed(2) + "%";
 }
 
-function setMetricValues(metrics) {
-    document.getElementById("accuracy-value").textContent =
-        formatMetric(metrics.accuracy);
 
-    document.getElementById("precision-value").textContent =
-        formatMetric(metrics.precision);
+function numericValue(value) {
 
-    document.getElementById("recall-value").textContent =
-        formatMetric(metrics.recall);
+    if (
 
-    document.getElementById("f1-value").textContent =
-        formatMetric(metrics.f1_score);
+        value === null ||
 
-    document.getElementById("roc-auc-value").textContent =
-        formatMetric(metrics.roc_auc);
+        value === undefined ||
+
+        value === "" ||
+
+        typeof value === "boolean"
+
+    ) {
+
+        return null;
+
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number) ? number : null;
+
 }
+
+
+function firstNumber(...values) {
+
+    for (const value of values) {
+
+        const number = numericValue(value);
+
+        if (number !== null) {
+
+            return number;
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+function formatMetric(value) {
+
+    const number = numericValue(value);
+
+    return number === null
+        ? "—"
+        : number.toFixed(2) + "%";
+
+}
+
+
+function formatCount(value) {
+
+    const number = numericValue(value);
+
+    return number === null
+        ? "—"
+        : Math.round(number).toLocaleString("en-US");
+
+}
+
+
+function formatDecimal(value, digits = 2, unit = "") {
+
+    const number = numericValue(value);
+
+    return number === null
+        ? "—"
+        : number.toFixed(digits) + unit;
+
+}
+
+
+function safeDivide(numerator, denominator) {
+
+    if (denominator === 0) {
+
+        return null;
+
+    }
+
+    return numerator / denominator;
+
+}
+
+
+function percentageRatio(numerator, denominator) {
+
+    const value = safeDivide(numerator, denominator);
+
+    return value === null ? null : value * 100;
+
+}
+
+
+function getSelectedModel() {
+
+    return getElement("model-selector").value;
+
+}
+
+
+function getSelectedBasis() {
+
+    return getElement("dataset-selector").value;
+
+}
+
+
+function isModernModel(model) {
+
+    return model === "efficientnet" ||
+           model === "convnext";
+
+}
+
+
+function setStatus(text, type = "normal") {
+
+    const status = getElement("evaluation-status");
+
+    status.textContent = text;
+
+    status.className =
+        "evaluation-status evaluation-status-" + type;
+
+}
+
+
+async function fetchJSON(url) {
+
+    const response = await fetch(url, {
+
+        cache: "no-store"
+
+    });
+
+    if (!response.ok) {
+
+        throw new Error(
+
+            "Request failed with HTTP status " +
+
+            response.status
+
+        );
+
+    }
+
+    const result = await response.json();
+
+    if (result.error) {
+
+        throw new Error(result.error);
+
+    }
+
+    return result;
+
+}
+
+
+/* ==========================================================
+   23. METRIC NORMALIZATION
+========================================================== */
+
+function normalizePercentage(value, scale = "percentage") {
+
+    const number = numericValue(value);
+
+    if (number === null) {
+
+        return null;
+
+    }
+
+    if (
+
+        scale === "fraction" ||
+
+        scale === "ratio"
+
+    ) {
+
+        return number * 100;
+
+    }
+
+    return number;
+
+}
+
+
+function getMetricScale(metrics) {
+
+    const unit = String(
+
+        metrics.metric_unit ??
+
+        metrics.metric_scale ??
+
+        ""
+
+    ).toLowerCase();
+
+    if (unit === "fraction" || unit === "ratio") {
+
+        return "fraction";
+
+    }
+
+    if (
+
+        unit === "percentage" ||
+
+        unit === "percent" ||
+
+        unit === "%"
+
+    ) {
+
+        return "percentage";
+
+    }
+
+    /*
+        Legacy metrics may use either fractional
+        or percentage values.
+
+        Use the overall accuracy as a scale indicator
+        only when explicit unit metadata is absent.
+    */
+
+    const accuracy = numericValue(metrics.accuracy);
+
+    if (
+
+        accuracy !== null &&
+
+        accuracy >= 0 &&
+
+        accuracy <= 1
+
+    ) {
+
+        return "fraction";
+
+    }
+
+    return "percentage";
+
+}
+
+
+/* ==========================================================
+   24. CONFUSION MATRIX VALIDATION
+========================================================== */
+
+function validateMatrix(matrix) {
+
+    if (
+
+        !Array.isArray(matrix) ||
+
+        matrix.length !== 2 ||
+
+        !Array.isArray(matrix[0]) ||
+
+        !Array.isArray(matrix[1]) ||
+
+        matrix[0].length !== 2 ||
+
+        matrix[1].length !== 2
+
+    ) {
+
+        return null;
+
+    }
+
+    const values = matrix.flat().map(numericValue);
+
+    if (
+
+        values.some(value =>
+
+            value === null ||
+
+            value < 0 ||
+
+            !Number.isInteger(value)
+
+        )
+
+    ) {
+
+        return null;
+
+    }
+
+    return [
+
+        [values[0], values[1]],
+
+        [values[2], values[3]]
+
+    ];
+
+}
+
+
+function getMatrixStatistics(matrix) {
+
+    const validMatrix = validateMatrix(matrix);
+
+    if (!validMatrix) {
+
+        return null;
+
+    }
+
+    const tp = validMatrix[0][0];
+
+    const fn = validMatrix[0][1];
+
+    const fp = validMatrix[1][0];
+
+    const tn = validMatrix[1][1];
+
+    return {
+
+        tp,
+
+        fn,
+
+        fp,
+
+        tn,
+
+        total: tp + fn + fp + tn,
+
+        correct: tp + tn,
+
+        incorrect: fp + fn,
+
+        parasitized: tp + fn,
+
+        uninfected: tn + fp,
+
+        sensitivity: percentageRatio(tp, tp + fn),
+
+        specificity: percentageRatio(tn, tn + fp)
+
+    };
+
+}
+
+
+/* ==========================================================
+   25. EXTRACT EVALUATION METRICS
+========================================================== */
+
+function extractMetrics(result, additionalMetrics = {}) {
+
+    const raw = {
+
+        ...additionalMetrics,
+
+        ...(result.metrics || {})
+
+    };
+
+    const scale = getMetricScale(raw);
+
+    const metrics = {};
+
+    for (const [key] of metricDefinitions) {
+
+        const aliases = {
+
+            f1_score: ["f1_score", "f1-score", "f1"],
+
+            roc_auc: ["roc_auc", "auc"],
+
+            average_precision: ["average_precision", "ap"],
+
+            sensitivity: ["sensitivity", "true_positive_rate"],
+
+            specificity: ["specificity", "true_negative_rate"]
+
+        };
+
+        const keys = aliases[key] || [key];
+
+        const topLevel = firstNumber(
+
+            ...keys.map(name => result[name])
+
+        );
+
+        const rawValue = firstNumber(
+
+            ...keys.map(name => raw[name])
+
+        );
+
+        /*
+            The Flask API exposes normalized percentage
+            values for the five primary metrics.
+
+            Additional metrics are read from their
+            recorded metric scale.
+        */
+
+        const primaryMetrics = [
+
+            "accuracy",
+
+            "precision",
+
+            "recall",
+
+            "f1_score",
+
+            "roc_auc"
+
+        ];
+
+        if (
+
+            primaryMetrics.includes(key) &&
+
+            topLevel !== null
+
+        ) {
+
+            metrics[key] = topLevel;
+
+        } else {
+
+            metrics[key] = normalizePercentage(
+
+                rawValue,
+
+                scale
+
+            );
+
+        }
+
+    }
+
+    metrics.test_loss = firstNumber(
+
+        raw.test_loss,
+
+        result.test_loss
+
+    );
+
+    return {
+
+        metrics,
+
+        raw
+
+    };
+
+}
+
+
+/* ==========================================================
+   26. DISPLAY METRIC CARDS
+========================================================== */
+
+function setMetricValues(metrics = {}) {
+
+    for (const [key, label, id] of metricDefinitions) {
+
+        setText(
+
+            id,
+
+            formatMetric(metrics[key])
+
+        );
+
+    }
+
+    setText(
+
+        "test-loss-value",
+
+        formatDecimal(metrics.test_loss, 4)
+
+    );
+
+}
+
+
+/* ==========================================================
+   27. RENDER CONFUSION MATRIX
+========================================================== */
 
 function renderConfusionMatrix(matrix) {
-    const ids = ["cm-tp", "cm-fn", "cm-fp", "cm-tn"];
 
-    if (!Array.isArray(matrix) ||
-        matrix.length !== 2 ||
-        !Array.isArray(matrix[0]) ||
-        !Array.isArray(matrix[1])) {
+    const statistics = getMatrixStatistics(matrix);
 
-        ids.forEach(id => {
-            document.getElementById(id).textContent = "—";
-        });
+    const values = {
 
-        return;
+        tp: statistics?.tp,
+
+        fn: statistics?.fn,
+
+        fp: statistics?.fp,
+
+        tn: statistics?.tn
+
+    };
+
+    for (const [key, value] of Object.entries(values)) {
+
+        setText(
+
+            "cm-" + key,
+
+            formatCount(value)
+
+        );
+
+        setText(
+
+            "detail-" + key,
+
+            formatCount(value)
+
+        );
+
     }
 
-    document.getElementById("cm-tp").textContent = matrix[0][0];
-    document.getElementById("cm-fn").textContent = matrix[0][1];
-    document.getElementById("cm-fp").textContent = matrix[1][0];
-    document.getElementById("cm-tn").textContent = matrix[1][1];
+    return statistics;
+
 }
 
-function renderClassificationReport(report) {
-    const body = document.getElementById("classification-report-body");
 
-    if (!report) {
-        body.innerHTML =
-            '<tr><td colspan="5">Classification report unavailable.</td></tr>';
+/* ==========================================================
+   28. RENDER DATASET INFORMATION
+========================================================== */
+
+function renderDatasetInformation(
+
+    model,
+
+    basis,
+
+    result = {},
+
+    raw = {},
+
+    statistics = null
+
+) {
+
+    const configuration = modelConfigurations[model];
+
+    const dataset = result.dataset || {};
+
+    const distribution = raw.class_distribution || {};
+
+    const total = firstNumber(
+
+        statistics?.total,
+
+        raw.test_images,
+
+        dataset.total,
+
+        dataset.test_images
+
+    );
+
+    const parasitized = firstNumber(
+
+        statistics?.parasitized,
+
+        distribution.Parasitized,
+
+        distribution.parasitized,
+
+        dataset.parasitized
+
+    );
+
+    const uninfected = firstNumber(
+
+        statistics?.uninfected,
+
+        distribution.Uninfected,
+
+        distribution.uninfected,
+
+        dataset.uninfected
+
+    );
+
+    setText(
+
+        "dataset-basis-value",
+
+        basis === "common"
+
+            ? "Common Test"
+
+            : "Original Test"
+
+    );
+
+    setText(
+
+        "test-image-count",
+
+        formatCount(total)
+
+    );
+
+    setText(
+
+        "parasitized-count",
+
+        formatCount(parasitized)
+
+    );
+
+    setText(
+
+        "uninfected-count",
+
+        formatCount(uninfected)
+
+    );
+
+    setText(
+
+        "training-image-count",
+
+        formatCount(
+
+            firstNumber(
+
+                raw.training_images,
+
+                configuration.trainingImages
+
+            )
+
+        )
+
+    );
+
+    setText(
+
+        "validation-image-count",
+
+        formatCount(
+
+            firstNumber(
+
+                raw.validation_images,
+
+                configuration.validationImages
+
+            )
+
+        )
+
+    );
+
+    const correct = firstNumber(
+
+        statistics?.correct,
+
+        raw.correct_predictions
+
+    );
+
+    const incorrect = firstNumber(
+
+        statistics?.incorrect,
+
+        raw.incorrect_predictions
+
+    );
+
+    setText(
+
+        "correct-predictions",
+
+        formatCount(correct)
+
+    );
+
+    setText(
+
+        "incorrect-predictions",
+
+        formatCount(incorrect)
+
+    );
+
+    renderPredictionDistribution(correct, incorrect);
+
+}
+
+
+/* ==========================================================
+   29. PREDICTION DISTRIBUTION
+========================================================== */
+
+function renderPredictionDistribution(correct, incorrect) {
+
+    const correctNumber = numericValue(correct);
+
+    const incorrectNumber = numericValue(incorrect);
+
+    let correctPercentage = null;
+
+    let incorrectPercentage = null;
+
+    if (
+
+        correctNumber !== null &&
+
+        incorrectNumber !== null &&
+
+        correctNumber >= 0 &&
+
+        incorrectNumber >= 0
+
+    ) {
+
+        const total = correctNumber + incorrectNumber;
+
+        if (total > 0) {
+
+            correctPercentage =
+
+                correctNumber / total * 100;
+
+            incorrectPercentage =
+
+                incorrectNumber / total * 100;
+
+        }
+
+    }
+
+    setText(
+
+        "correct-percentage",
+
+        formatMetric(correctPercentage)
+
+    );
+
+    setText(
+
+        "incorrect-percentage",
+
+        formatMetric(incorrectPercentage)
+
+    );
+
+    getElement("correct-distribution-bar").style.width =
+
+        (correctPercentage ?? 0) + "%";
+
+    getElement("incorrect-distribution-bar").style.width =
+
+        (incorrectPercentage ?? 0) + "%";
+
+}
+
+
+/* ==========================================================
+   30. CLASSIFICATION REPORT CALCULATION
+========================================================== */
+
+function calculateClassificationReport(matrix) {
+
+    const stats = getMatrixStatistics(matrix);
+
+    if (!stats || stats.total === 0) {
+
+        return null;
+
+    }
+
+    function classMetrics(tp, fp, fn, support) {
+
+        const precision =
+
+            safeDivide(tp, tp + fp) ?? 0;
+
+        const recall =
+
+            safeDivide(tp, tp + fn) ?? 0;
+
+        const f1 =
+
+            safeDivide(
+
+                2 * precision * recall,
+
+                precision + recall
+
+            ) ?? 0;
+
+        return {
+
+            precision: precision * 100,
+
+            recall: recall * 100,
+
+            f1_score: f1 * 100,
+
+            support
+
+        };
+
+    }
+
+    const parasitized = classMetrics(
+
+        stats.tp,
+
+        stats.fp,
+
+        stats.fn,
+
+        stats.parasitized
+
+    );
+
+    const uninfected = classMetrics(
+
+        stats.tn,
+
+        stats.fn,
+
+        stats.fp,
+
+        stats.uninfected
+
+    );
+
+    const macro = {};
+
+    const weighted = {};
+
+    for (const key of [
+
+        "precision",
+
+        "recall",
+
+        "f1_score"
+
+    ]) {
+
+        macro[key] =
+
+            (parasitized[key] + uninfected[key]) / 2;
+
+        weighted[key] =
+
+            (
+
+                parasitized[key] * parasitized.support +
+
+                uninfected[key] * uninfected.support
+
+            ) / stats.total;
+
+    }
+
+    macro.support = stats.total;
+
+    weighted.support = stats.total;
+
+    return {
+
+        Parasitized: parasitized,
+
+        Uninfected: uninfected,
+
+        "macro avg": macro,
+
+        "weighted avg": weighted,
+
+        metric_unit: "percentage"
+
+    };
+
+}
+
+
+/* ==========================================================
+   31. RENDER CLASSIFICATION REPORT
+========================================================== */
+
+function renderClassificationReport(report, matrix = null) {
+
+    const body = getElement("classification-report-body");
+
+    body.replaceChildren();
+
+    /*
+        Calculate class-wise metrics directly from the
+        confusion matrix when available.
+
+        This avoids inconsistent report key names and
+        percentage scales between evaluation scripts.
+    */
+
+    const calculatedReport =
+
+        calculateClassificationReport(matrix);
+
+    const data = calculatedReport || report;
+
+    if (!data || typeof data !== "object") {
+
+        const row = body.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 5;
+
+        cell.textContent =
+
+            "Classification report unavailable.";
+
         return;
+
     }
 
     const rows = [
-        ["Parasitized", report.Parasitized || report.parasitized],
-        ["Uninfected", report.Uninfected || report.uninfected],
-        ["Macro Average", report["macro avg"] || report.macro_avg],
-        ["Weighted Average", report["weighted avg"] || report.weighted_avg]
-    ];
 
-    body.innerHTML = rows.map(([label, item]) => {
-        if (!item) {
-            return `
-                <tr>
-                    <td>${label}</td>
-                    <td>—</td>
-                    <td>—</td>
-                    <td>—</td>
-                    <td>—</td>
-                </tr>
-            `;
-        }
+        [
 
-        return `
-            <tr>
-                <td>${label}</td>
-                <td>${formatMetric(item.precision)}</td>
-                <td>${formatMetric(item.recall)}</td>
-                <td>${formatMetric(item.f1_score ?? item["f1-score"])}</td>
-                <td>${item.support ?? "—"}</td>
-            </tr>
-        `;
-    }).join("");
-}
+            "Parasitized",
 
-function renderRocChart(rocData, aucValue) {
-    if (rocChart) {
-        rocChart.destroy();
-    }
+            data.Parasitized ||
 
-    const datasets = [];
+            data.parasitized ||
 
-    if (rocData &&
-        Array.isArray(rocData.fpr) &&
-        Array.isArray(rocData.tpr)) {
+            data["0"]
 
-        datasets.push({
-            label: `Model ROC (AUC ${formatMetric(aucValue)})`,
-            data: rocData.fpr.map((x, i) => ({
-                x: x,
-                y: rocData.tpr[i]
-            })),
-            borderWidth: 2,
-            pointRadius: 0,
-            showLine: true,
-            tension: 0
-        });
-
-    } else {
-        datasets.push({
-            label: "ROC data not available",
-            data: [],
-            showLine: true
-        });
-    }
-
-    datasets.push({
-        label: "Random Classifier",
-        data: [
-            {x: 0, y: 0},
-            {x: 1, y: 1}
         ],
-        borderDash: [6, 6],
-        borderWidth: 1,
-        pointRadius: 0,
-        showLine: true
-    });
 
-    rocChart = new Chart(
-        document.getElementById("rocChart"),
-        {
-            type: "scatter",
-            data: {datasets},
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: {
-                        type: "linear",
-                        min: 0,
-                        max: 1,
-                        title: {
-                            display: true,
-                            text: "False Positive Rate"
-                        }
-                    },
-                    y: {
-                        min: 0,
-                        max: 1,
-                        title: {
-                            display: true,
-                            text: "True Positive Rate"
-                        }
-                    }
-                }
-            }
-        }
-    );
-}
+        [
 
-function renderComparisonChart(data) {
-    if (comparisonChart) {
-        comparisonChart.destroy();
-    }
+            "Uninfected",
 
-    const models = ["ann", "cnn", "resnet18"];
-    const metrics = [
-        ["accuracy", "Accuracy"],
-        ["precision", "Precision"],
-        ["recall", "Recall"],
-        ["f1_score", "F1-Score"],
-        ["roc_auc", "ROC-AUC"]
+            data.Uninfected ||
+
+            data.uninfected ||
+
+            data["1"]
+
+        ],
+
+        [
+
+            "Macro Average",
+
+            data["macro avg"] ||
+
+            data.macro_avg ||
+
+            data.macro_average
+
+        ],
+
+        [
+
+            "Weighted Average",
+
+            data["weighted avg"] ||
+
+            data.weighted_avg ||
+
+            data.weighted_average
+
+        ]
+
     ];
 
-    const datasets = metrics.map(([key, label]) => ({
-        label,
-        data: models.map(model => Number(data[model]?.[key] ?? 0)),
-        borderWidth: 1
-    }));
+    let scale = "percentage";
 
-    comparisonChart = new Chart(
-        document.getElementById("comparisonChart"),
-        {
-            type: "bar",
-            data: {
-                labels: ["ANN", "Custom CNN", "ResNet18"],
-                datasets
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        min: 0,
-                        max: 100,
-                        title: {
-                            display: true,
-                            text: "Score (%)"
-                        }
-                    }
-                }
-            }
+    if (!calculatedReport) {
+
+        const unit = String(
+
+            data.metric_unit ??
+
+            data.metric_scale ??
+
+            ""
+
+        ).toLowerCase();
+
+        const recordedValues = rows.flatMap(
+
+            ([label, item]) => [
+
+                numericValue(item?.precision),
+
+                numericValue(item?.recall),
+
+                numericValue(
+
+                    item?.f1_score ??
+
+                    item?.["f1-score"]
+
+                )
+
+            ]
+
+        ).filter(value => value !== null);
+
+        if (
+
+            unit === "fraction" ||
+
+            unit === "ratio" ||
+
+            (
+
+                !unit &&
+
+                recordedValues.length > 0 &&
+
+                recordedValues.every(value =>
+
+                    value >= 0 && value <= 1
+
+                )
+
+            )
+
+        ) {
+
+            scale = "fraction";
+
         }
-    );
+
+    }
+
+    for (const [label, item] of rows) {
+
+        const row = body.insertRow();
+
+        if (
+
+            label === "Macro Average" ||
+
+            label === "Weighted Average"
+
+        ) {
+
+            row.className = "evaluation-average-row";
+
+        }
+
+        const values = [
+
+            label,
+
+            formatMetric(
+
+                normalizePercentage(
+
+                    item?.precision,
+
+                    scale
+
+                )
+
+            ),
+
+            formatMetric(
+
+                normalizePercentage(
+
+                    item?.recall,
+
+                    scale
+
+                )
+
+            ),
+
+            formatMetric(
+
+                normalizePercentage(
+
+                    item?.f1_score ??
+
+                    item?.["f1-score"],
+
+                    scale
+
+                )
+
+            ),
+
+            formatCount(item?.support)
+
+        ];
+
+        for (const value of values) {
+
+            const cell = row.insertCell();
+
+            cell.textContent = value;
+
+        }
+
+    }
+
 }
 
-async function loadEvaluation(model) {
-    const message = document.getElementById("evaluation-message");
 
-    message.textContent = "";
+/* ==========================================================
+   32. SAVED IMAGE HANDLING
+========================================================== */
 
-    document.getElementById("evaluation-model-name").textContent =
-        fallbackResults[model].name;
+function hideResultImage(imageId, placeholderId) {
 
-    document.getElementById("evaluation-status").textContent =
-        "Saved Results";
+    const image = getElement(imageId);
 
-    try {
-        const response = await fetch(
-            `/api/model-evaluation/${model}`
+    const placeholder = getElement(placeholderId);
+
+    image.onload = null;
+
+    image.onerror = null;
+
+    image.hidden = true;
+
+    image.removeAttribute("src");
+
+    placeholder.hidden = false;
+
+}
+
+
+function showResultImage(
+
+    imageId,
+
+    placeholderId,
+
+    url,
+
+    unavailableMessage,
+
+    requestId = null
+
+) {
+
+    const image = getElement(imageId);
+
+    const placeholder = getElement(placeholderId);
+
+    hideResultImage(imageId, placeholderId);
+
+    if (!url) {
+
+        placeholder.textContent = unavailableMessage;
+
+        return;
+
+    }
+
+    placeholder.textContent = "Loading saved chart...";
+
+    image.onload = function () {
+
+        if (
+
+            requestId !== null &&
+
+            requestId !== evaluationRequestId
+
+        ) {
+
+            return;
+
+        }
+
+        image.hidden = false;
+
+        placeholder.hidden = true;
+
+    };
+
+    image.onerror = function () {
+
+        if (
+
+            requestId !== null &&
+
+            requestId !== evaluationRequestId
+
+        ) {
+
+            return;
+
+        }
+
+        image.hidden = true;
+
+        placeholder.hidden = false;
+
+        placeholder.textContent = unavailableMessage;
+
+    };
+
+    image.src = url;
+
+}
+
+
+function evaluationImageURL(model, filename) {
+
+    return (
+
+        "/model-result-chart/evaluation/" +
+
+        encodeURIComponent(model) +
+
+        "/" +
+
+        encodeURIComponent(filename)
+
+    );
+
+}
+
+
+/* ==========================================================
+   33. CURVE DATA VALIDATION
+========================================================== */
+
+function getCurvePoints(xValues, yValues) {
+
+    if (
+
+        !Array.isArray(xValues) ||
+
+        !Array.isArray(yValues) ||
+
+        xValues.length !== yValues.length ||
+
+        xValues.length < 2
+
+    ) {
+
+        return [];
+
+    }
+
+    const points = [];
+
+    for (let i = 0; i < xValues.length; i++) {
+
+        const x = numericValue(xValues[i]);
+
+        const y = numericValue(yValues[i]);
+
+        if (
+
+            x === null ||
+
+            y === null ||
+
+            x < 0 ||
+
+            x > 1 ||
+
+            y < 0 ||
+
+            y > 1
+
+        ) {
+
+            return [];
+
+        }
+
+        points.push({x, y});
+
+    }
+
+    return points;
+
+}
+
+
+/* ==========================================================
+   34. RENDER ROC CURVE
+========================================================== */
+
+function renderRocChart(
+
+    rocData,
+
+    aucValue,
+
+    model,
+
+    basis,
+
+    requestId
+
+) {
+
+    if (rocChart) {
+
+        rocChart.destroy();
+
+        rocChart = null;
+
+    }
+
+    getElement("roc-canvas-container").hidden = true;
+
+    hideResultImage(
+
+        "roc-image",
+
+        "roc-placeholder"
+
+    );
+
+    const points = getCurvePoints(
+
+        rocData?.fpr,
+
+        rocData?.tpr
+
+    );
+
+    if (
+
+        points.length > 0 &&
+
+        typeof Chart !== "undefined"
+
+    ) {
+
+        getElement("roc-placeholder").hidden = true;
+
+        getElement("roc-canvas-container").hidden = false;
+
+        rocChart = new Chart(
+
+            getElement("rocChart"),
+
+            {
+
+                type: "scatter",
+
+                data: {
+
+                    datasets: [
+
+                        {
+
+                            label:
+
+                                "ROC Curve (AUC " +
+
+                                formatMetric(aucValue) +
+
+                                ")",
+
+                            data: points,
+
+                            borderColor:
+
+                                modelConfigurations[model].color,
+
+                            backgroundColor:
+
+                                modelConfigurations[model].color,
+
+                            borderWidth: 2.5,
+
+                            pointRadius: 0,
+
+                            showLine: true,
+
+                            tension: 0
+
+                        },
+
+                        {
+
+                            label: "Random Classifier",
+
+                            data: [
+
+                                {x: 0, y: 0},
+
+                                {x: 1, y: 1}
+
+                            ],
+
+                            borderColor: "#98a2b3",
+
+                            borderDash: [6, 6],
+
+                            borderWidth: 1.5,
+
+                            pointRadius: 0,
+
+                            showLine: true
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: false,
+
+                    scales: {
+
+                        x: {
+
+                            type: "linear",
+
+                            min: 0,
+
+                            max: 1,
+
+                            title: {
+
+                                display: true,
+
+                                text: "False Positive Rate"
+
+                            }
+
+                        },
+
+                        y: {
+
+                            min: 0,
+
+                            max: 1,
+
+                            title: {
+
+                                display: true,
+
+                                text: "True Positive Rate"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
         );
 
-        if (!response.ok) {
-            throw new Error("Evaluation API is not available.");
+        return;
+
+    }
+
+    /*
+        The original evaluation folder contains saved
+        ROC images. Do not use original-test images
+        as common-test results for legacy models.
+    */
+
+    const imageURL = basis === "original"
+
+        ? evaluationImageURL(model, "roc_curve.png")
+
+        : null;
+
+    showResultImage(
+
+        "roc-image",
+
+        "roc-placeholder",
+
+        imageURL,
+
+        "ROC curve unavailable for this evaluation dataset.",
+
+        requestId
+
+    );
+
+}
+
+
+/* ==========================================================
+   35. RENDER PRECISION-RECALL CURVE
+========================================================== */
+
+function renderPRChart(
+
+    prData,
+
+    averagePrecision,
+
+    model,
+
+    basis,
+
+    requestId
+
+) {
+
+    if (prChart) {
+
+        prChart.destroy();
+
+        prChart = null;
+
+    }
+
+    getElement("pr-canvas-container").hidden = true;
+
+    hideResultImage(
+
+        "pr-image",
+
+        "pr-placeholder"
+
+    );
+
+    const points = getCurvePoints(
+
+        prData?.recall,
+
+        prData?.precision
+
+    );
+
+    if (
+
+        points.length > 0 &&
+
+        typeof Chart !== "undefined"
+
+    ) {
+
+        getElement("pr-placeholder").hidden = true;
+
+        getElement("pr-canvas-container").hidden = false;
+
+        prChart = new Chart(
+
+            getElement("prChart"),
+
+            {
+
+                type: "scatter",
+
+                data: {
+
+                    datasets: [
+
+                        {
+
+                            label:
+
+                                "Precision-Recall (AP " +
+
+                                formatMetric(averagePrecision) +
+
+                                ")",
+
+                            data: points,
+
+                            borderColor:
+
+                                modelConfigurations[model].color,
+
+                            backgroundColor:
+
+                                modelConfigurations[model].color,
+
+                            borderWidth: 2.5,
+
+                            pointRadius: 0,
+
+                            showLine: true,
+
+                            tension: 0
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: false,
+
+                    scales: {
+
+                        x: {
+
+                            type: "linear",
+
+                            min: 0,
+
+                            max: 1,
+
+                            title: {
+
+                                display: true,
+
+                                text: "Recall"
+
+                            }
+
+                        },
+
+                        y: {
+
+                            min: 0,
+
+                            max: 1,
+
+                            title: {
+
+                                display: true,
+
+                                text: "Precision"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+        return;
+
+    }
+
+    const imageURL = basis === "original"
+
+        ? evaluationImageURL(model, "pr_curve.png")
+
+        : null;
+
+    showResultImage(
+
+        "pr-image",
+
+        "pr-placeholder",
+
+        imageURL,
+
+        "Precision-recall curve unavailable for this evaluation dataset.",
+
+        requestId
+
+    );
+
+}
+
+
+/* ==========================================================
+   36. INDIVIDUAL PERFORMANCE CHART
+========================================================== */
+
+function renderIndividualMetrics(metrics, model) {
+
+    const container =
+
+        getElement("individual-metrics-chart");
+
+    container.replaceChildren();
+
+    for (const [key, label] of metricDefinitions) {
+
+        const value = numericValue(metrics[key]);
+
+        const row = document.createElement("div");
+
+        row.className = "evaluation-horizontal-row";
+
+        const heading = document.createElement("div");
+
+        heading.className = "evaluation-horizontal-label";
+
+        const name = document.createElement("span");
+
+        name.textContent = label;
+
+        const score = document.createElement("strong");
+
+        score.textContent = formatMetric(value);
+
+        heading.append(name, score);
+
+        const track = document.createElement("div");
+
+        track.className = "evaluation-horizontal-track";
+
+        const fill = document.createElement("div");
+
+        fill.className = "evaluation-horizontal-fill";
+
+        fill.style.backgroundColor =
+
+            modelConfigurations[model].color;
+
+        fill.style.width =
+
+            Math.max(
+
+                0,
+
+                Math.min(100, value ?? 0)
+
+            ) + "%";
+
+        track.appendChild(fill);
+
+        row.append(heading, track);
+
+        container.appendChild(row);
+
+    }
+
+}
+
+
+/* ==========================================================
+   37. INFERENCE PERFORMANCE
+========================================================== */
+
+function renderInferencePerformance(raw, model) {
+
+    const configuration = modelConfigurations[model];
+
+    const inferenceTime = firstNumber(
+
+        raw.inference_time_seconds,
+
+        raw.total_inference_time_seconds
+
+    );
+
+    const averageTime = firstNumber(
+
+        raw.average_inference_time_ms
+
+    );
+
+    let speed = firstNumber(
+
+        raw.images_per_second
+
+    );
+
+    if (
+
+        speed === null &&
+
+        averageTime !== null &&
+
+        averageTime > 0
+
+    ) {
+
+        speed = 1000 / averageTime;
+
+    }
+
+    setText(
+
+        "inference-time-value",
+
+        formatDecimal(inferenceTime, 2, " s")
+
+    );
+
+    setText(
+
+        "average-inference-value",
+
+        formatDecimal(averageTime, 3, " ms")
+
+    );
+
+    setText(
+
+        "inference-speed-value",
+
+        formatDecimal(speed, 2, " images/s")
+
+    );
+
+    setText(
+
+        "evaluation-time-value",
+
+        formatDecimal(
+
+            raw.evaluation_time_seconds,
+
+            2,
+
+            " s"
+
+        )
+
+    );
+
+    setText(
+
+        "parameter-count-value",
+
+        formatCount(
+
+            firstNumber(
+
+                raw.total_parameters,
+
+                configuration.parameters
+
+            )
+
+        )
+
+    );
+
+    setText(
+
+        "checkpoint-size-value",
+
+        formatDecimal(
+
+            raw.model_size_mb,
+
+            2,
+
+            " MB"
+
+        )
+
+    );
+
+    const imageSize = firstNumber(
+
+        raw.image_size,
+
+        configuration.imageSize
+
+    );
+
+    setText(
+
+        "evaluation-image-size",
+
+        imageSize + " × " + imageSize
+
+    );
+
+    setText(
+
+        "evaluation-device",
+
+        raw.device
+
+            ? String(raw.device).toUpperCase()
+
+            : "—"
+
+    );
+
+}
+
+
+/* ==========================================================
+   38. SAMPLE PREDICTION IMAGES
+========================================================== */
+
+function renderSamplePredictions(model, basis, requestId) {
+
+    const original = basis === "original";
+
+    setText(
+
+        "sample-predictions-note",
+
+        original
+
+            ? "Saved sample predictions from the selected model's original test evaluation."
+
+            : "Individual sample prediction images are not generated by the common-test comparison script."
+
+    );
+
+    showResultImage(
+
+        "correct-predictions-image",
+
+        "correct-predictions-placeholder",
+
+        original
+
+            ? evaluationImageURL(
+
+                model,
+
+                "correct_predictions.png"
+
+            )
+
+            : null,
+
+        "Correct prediction images unavailable for this evaluation dataset.",
+
+        requestId
+
+    );
+
+    showResultImage(
+
+        "incorrect-predictions-image",
+
+        "incorrect-predictions-placeholder",
+
+        original
+
+            ? evaluationImageURL(
+
+                model,
+
+                "incorrect_predictions.png"
+
+            )
+
+            : null,
+
+        "Incorrect prediction images unavailable for this evaluation dataset.",
+
+        requestId
+
+    );
+
+}
+
+
+/* ==========================================================
+   39. CLEAR PREVIOUS EVALUATION RESULTS
+========================================================== */
+
+function clearEvaluation(model, basis) {
+
+    setMetricValues({});
+
+    renderConfusionMatrix(null);
+
+    renderClassificationReport(null);
+
+    renderDatasetInformation(
+
+        model,
+
+        basis,
+
+        {},
+
+        {},
+
+        null
+
+    );
+
+    renderInferencePerformance({}, model);
+
+    renderIndividualMetrics({}, model);
+
+    if (rocChart) {
+
+        rocChart.destroy();
+
+        rocChart = null;
+
+    }
+
+    if (prChart) {
+
+        prChart.destroy();
+
+        prChart = null;
+
+    }
+
+    getElement("roc-canvas-container").hidden = true;
+
+    getElement("pr-canvas-container").hidden = true;
+
+    hideResultImage(
+
+        "roc-image",
+
+        "roc-placeholder"
+
+    );
+
+    hideResultImage(
+
+        "pr-image",
+
+        "pr-placeholder"
+
+    );
+
+    hideResultImage(
+
+        "correct-predictions-image",
+
+        "correct-predictions-placeholder"
+
+    );
+
+    hideResultImage(
+
+        "incorrect-predictions-image",
+
+        "incorrect-predictions-placeholder"
+
+    );
+
+    setText(
+
+        "roc-placeholder",
+
+        "ROC curve not available."
+
+    );
+
+    setText(
+
+        "pr-placeholder",
+
+        "Precision-recall curve not available."
+
+    );
+
+    setText(
+
+        "correct-predictions-placeholder",
+
+        "Saved sample images are not available."
+
+    );
+
+    setText(
+
+        "incorrect-predictions-placeholder",
+
+        "Saved sample images are not available."
+
+    );
+
+    setText(
+
+        "sample-predictions-note",
+
+        "Sample prediction images are displayed when saved artifacts are available."
+
+    );
+
+}
+
+
+/* ==========================================================
+   40. LOAD SELECTED MODEL EVALUATION
+========================================================== */
+
+async function loadEvaluation() {
+
+    const model = getSelectedModel();
+
+    const basis = getSelectedBasis();
+
+    const configuration = modelConfigurations[model];
+
+    if (!configuration) {
+
+        return;
+
+    }
+
+    const requestId = ++evaluationRequestId;
+
+    setText("evaluation-message", "");
+
+    clearEvaluation(model, basis);
+
+    setText(
+
+        "evaluation-model-name",
+
+        configuration.name
+
+    );
+
+    setText(
+
+        "evaluation-model-description",
+
+        configuration.description
+
+    );
+
+    setStatus("Loading Results", "loading");
+
+    const expectedTestImages =
+
+        basis === "common"
+
+            ? 1376
+
+            : configuration.originalTestImages;
+
+    if (basis === "common") {
+
+        setText(
+
+            "evaluation-basis-note",
+
+            "Common test evaluation uses the same 1,376 images for all five models, enabling comparison on identical test samples."
+
+        );
+
+    } else {
+
+        setText(
+
+            "evaluation-basis-note",
+
+            "Original test evaluation uses the selected model's assigned test dataset of " +
+
+            formatCount(expectedTestImages) +
+
+            " images."
+
+        );
+
+    }
+
+    try {
+
+        const result = await fetchJSON(
+
+            "/api/model-evaluation/" +
+
+            encodeURIComponent(model) +
+
+            "?basis=" +
+
+            encodeURIComponent(basis)
+
+        );
+
+        if (requestId !== evaluationRequestId) {
+
+            return;
+
         }
 
-        const result = await response.json();
+        const additionalMetrics =
 
-        if (result.error) {
-            throw new Error(result.error);
+            basis === "common"
+
+                ? commonComparisonData?.models?.find(
+
+                    item => item.model_key === model
+
+                ) || {}
+
+                : {};
+
+        if (
+
+            basis === "common" &&
+
+            result.evaluation_basis &&
+
+            !String(result.evaluation_basis).includes("common")
+
+        ) {
+
+            throw new Error(
+
+                "The backend did not return common-test evaluation results."
+
+            );
+
         }
 
-        const metrics = result.metrics || fallbackResults[model];
+        if (
+
+            basis === "common" &&
+
+            result.available === false &&
+
+            Object.keys(additionalMetrics).length === 0
+
+        ) {
+
+            throw new Error(
+
+                "Common-test evaluation results have not been generated."
+
+            );
+
+        }
+
+        const extracted = extractMetrics(
+
+            result,
+
+            additionalMetrics
+
+        );
+
+        const metrics = extracted.metrics;
+
+        const raw = extracted.raw;
+
+        const matrix = validateMatrix(
+
+            result.confusion_matrix
+
+        ) || validateMatrix(
+
+            raw.confusion_matrix
+
+        );
+
+        const statistics = getMatrixStatistics(matrix);
+
+        const reportedTotal = firstNumber(
+
+            statistics?.total,
+
+            raw.test_images,
+
+            result.dataset?.total,
+
+            result.dataset?.test_images
+
+        );
+
+        if (
+
+            reportedTotal !== null &&
+
+            reportedTotal !== expectedTestImages
+
+        ) {
+
+            throw new Error(
+
+                "Evaluation dataset size does not match the selected test dataset."
+
+            );
+
+        }
+
+        if (statistics) {
+
+            if (metrics.sensitivity === null) {
+
+                metrics.sensitivity = statistics.sensitivity;
+
+            }
+
+            if (metrics.specificity === null) {
+
+                metrics.specificity = statistics.specificity;
+
+            }
+
+            if (metrics.accuracy === null) {
+
+                metrics.accuracy = percentageRatio(
+
+                    statistics.correct,
+
+                    statistics.total
+
+                );
+
+            }
+
+        }
+
+        const hasMetrics = metricDefinitions.some(
+
+            ([key]) => numericValue(metrics[key]) !== null
+
+        );
+
+        if (!hasMetrics && !statistics) {
+
+            throw new Error(
+
+                "No saved evaluation metrics are available for the selected model."
+
+            );
+
+        }
 
         setMetricValues(metrics);
 
-        renderConfusionMatrix(result.confusion_matrix);
-        renderClassificationReport(result.classification_report);
+        renderConfusionMatrix(matrix);
 
-        renderRocChart(result.roc_curve, metrics.roc_auc);
+        renderDatasetInformation(
 
-        if (result.dataset) {
-            document.getElementById("test-image-count").textContent =
-                result.dataset.total ?? "—";
+            model,
 
-            document.getElementById("parasitized-count").textContent =
-                result.dataset.parasitized ?? "—";
+            basis,
 
-            document.getElementById("uninfected-count").textContent =
-                result.dataset.uninfected ?? "—";
+            result,
+
+            raw,
+
+            statistics
+
+        );
+
+        renderClassificationReport(
+
+            result.classification_report ||
+
+            raw.classification_report,
+
+            matrix
+
+        );
+
+        renderIndividualMetrics(metrics, model);
+
+        renderInferencePerformance(raw, model);
+
+        const rocData =
+
+            result.roc_curve ||
+
+            raw.roc_curve ||
+
+            result.curves ||
+
+            null;
+
+        const prData =
+
+            result.pr_curve ||
+
+            result.precision_recall_curve ||
+
+            raw.pr_curve ||
+
+            result.curves ||
+
+            (
+
+                Array.isArray(rocData?.precision) &&
+
+                Array.isArray(rocData?.recall)
+
+                    ? rocData
+
+                    : null
+
+            );
+
+        renderRocChart(
+
+            rocData,
+
+            metrics.roc_auc,
+
+            model,
+
+            basis,
+
+            requestId
+
+        );
+
+        renderPRChart(
+
+            prData,
+
+            metrics.average_precision,
+
+            model,
+
+            basis,
+
+            requestId
+
+        );
+
+        renderSamplePredictions(
+
+            model,
+
+            basis,
+
+            requestId
+
+        );
+
+        setStatus(
+
+            result.available
+
+                ? "Evaluation Available"
+
+                : "Partial Results",
+
+            result.available
+
+                ? "success"
+
+                : "normal"
+
+        );
+
+        if (!result.available) {
+
+            setText(
+
+                "evaluation-message",
+
+                "Only partial evaluation results are available. Missing values are displayed as dashes."
+
+            );
+
         }
 
-        if (result.comparison) {
-            renderComparisonChart(result.comparison);
-        }
+        const url = new URL(window.location.href);
 
-        document.getElementById("evaluation-status").textContent =
-            result.available ? "Evaluation Available" : "Partial Results";
+        url.searchParams.set("model", model);
+
+        url.searchParams.set("basis", basis);
+
+        window.history.replaceState(
+
+            {},
+
+            "",
+
+            url
+
+        );
 
     } catch (error) {
 
-        // Display known saved metric values while the evaluation
-        // API and detailed evaluation artifacts are being integrated.
-        setMetricValues(fallbackResults[model]);
+        if (requestId !== evaluationRequestId) {
 
-        renderConfusionMatrix(null);
-        renderClassificationReport(null);
-        renderRocChart(null, fallbackResults[model].roc_auc);
-        renderComparisonChart(fallbackResults);
+            return;
 
-        message.textContent =
-            "Detailed evaluation artifacts are not connected yet. " +
-            "The displayed metric values are the currently configured " +
-            "evaluation summary values.";
+        }
 
-        document.getElementById("evaluation-status").textContent =
-            "Summary Metrics";
+        console.error(
+
+            "Evaluation loading error:",
+
+            error
+
+        );
+
+        clearEvaluation(model, basis);
+
+        setStatus("Results Unavailable", "error");
+
+        setText(
+
+            "evaluation-message",
+
+            "Unable to load evaluation results: " +
+
+            error.message
+
+        );
+
     }
+
 }
 
-renderComparisonChart(fallbackResults);
-loadEvaluation("ann");
+
+/* ==========================================================
+   41. FIVE MODEL COMPARISON TABLE
+========================================================== */
+
+function renderComparisonTable(models) {
+
+    const body =
+
+        getElement("evaluation-comparison-body");
+
+    body.replaceChildren();
+
+    if (!Array.isArray(models) || models.length === 0) {
+
+        const row = body.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 7;
+
+        cell.textContent =
+
+            "Common-test comparison results are unavailable.";
+
+        return;
+
+    }
+
+    const validAccuracies = models
+
+        .map(item => numericValue(item.accuracy))
+
+        .filter(value => value !== null);
+
+    const bestAccuracy = validAccuracies.length
+
+        ? Math.max(...validAccuracies)
+
+        : null;
+
+    for (const model of models) {
+
+        const row = body.insertRow();
+
+        const accuracy = numericValue(model.accuracy);
+
+        const best =
+
+            accuracy !== null &&
+
+            bestAccuracy !== null &&
+
+            Math.abs(accuracy - bestAccuracy) < 0.000001;
+
+        if (best) {
+
+            row.className = "evaluation-best-row";
+
+        }
+
+        const name =
+
+            modelConfigurations[model.model_key]?.shortName ||
+
+            model.model ||
+
+            "Unknown Model";
+
+        const values = [
+
+            name,
+
+            formatMetric(model.accuracy),
+
+            formatMetric(model.precision),
+
+            formatMetric(model.recall),
+
+            formatMetric(model.f1_score),
+
+            formatMetric(model.roc_auc),
+
+            formatCount(model.test_images)
+
+        ];
+
+        values.forEach((value, index) => {
+
+            const cell = row.insertCell();
+
+            cell.textContent = value;
+
+            if (index === 0) {
+
+                cell.className = "model-name";
+
+                if (best) {
+
+                    const badge =
+
+                        document.createElement("span");
+
+                    badge.className =
+
+                        "evaluation-best-badge";
+
+                    badge.textContent = "Best Accuracy";
+
+                    cell.appendChild(badge);
+
+                }
+
+            }
+
+        });
+
+    }
+
+}
+
+
+/* ==========================================================
+   42. FIVE MODEL COMPARISON CHART
+========================================================== */
+
+function renderComparisonChart(models) {
+
+    if (comparisonChart) {
+
+        comparisonChart.destroy();
+
+        comparisonChart = null;
+
+    }
+
+    getElement("comparison-canvas-container").hidden = true;
+
+    hideResultImage(
+
+        "comparison-image",
+
+        "comparison-placeholder"
+
+    );
+
+    if (!Array.isArray(models) || models.length === 0) {
+
+        setText(
+
+            "comparison-placeholder",
+
+            "Common-test comparison results are unavailable."
+
+        );
+
+        return;
+
+    }
+
+    if (typeof Chart === "undefined") {
+
+        showResultImage(
+
+            "comparison-image",
+
+            "comparison-placeholder",
+
+            "/five-model-chart/performance_comparison.png",
+
+            "Saved comparison chart unavailable."
+
+        );
+
+        return;
+
+    }
+
+    const labels = models.map(item =>
+
+        modelConfigurations[item.model_key]?.shortName ||
+
+        item.model ||
+
+        "Unknown Model"
+
+    );
+
+    const definitions = [
+
+        ["accuracy", "Accuracy", "#2563eb"],
+
+        ["precision", "Precision", "#16a34a"],
+
+        ["recall", "Recall", "#8b5cf6"],
+
+        ["f1_score", "F1-Score", "#ea580c"],
+
+        ["roc_auc", "ROC-AUC", "#0891b2"]
+
+    ];
+
+    const datasets = definitions.map(
+
+        ([key, label, color]) => ({
+
+            label,
+
+            data: models.map(
+
+                item => numericValue(item[key])
+
+            ),
+
+            backgroundColor: color + "CC",
+
+            borderColor: color,
+
+            borderWidth: 1,
+
+            borderRadius: 4
+
+        })
+
+    );
+
+    getElement("comparison-placeholder").hidden = true;
+
+    getElement("comparison-canvas-container").hidden = false;
+
+    comparisonChart = new Chart(
+
+        getElement("comparisonChart"),
+
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels,
+
+                datasets
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                animation: false,
+
+                interaction: {
+
+                    mode: "index",
+
+                    intersect: false
+
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        position: "top"
+
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        ticks: {
+
+                            maxRotation: 30,
+
+                            minRotation: 0
+
+                        }
+
+                    },
+
+                    y: {
+
+                        min: 0,
+
+                        max: 100,
+
+                        title: {
+
+                            display: true,
+
+                            text: "Performance Score (%)"
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+}
+
+
+/* ==========================================================
+   43. LOAD COMMON TEST COMPARISON
+========================================================== */
+
+async function loadCommonComparison() {
+
+    try {
+
+        const result = await fetchJSON(
+
+            "/api/model-comparison"
+
+        );
+
+        const comparison = result.comparison;
+
+        if (
+
+            !result.available ||
+
+            !comparison ||
+
+            !Array.isArray(comparison.models) ||
+
+            comparison.common_test_images !== 1376
+
+        ) {
+
+            throw new Error(
+
+                "Common-test comparison has not been generated."
+
+            );
+
+        }
+
+        const models = Object.keys(
+
+            modelConfigurations
+
+        ).map(key =>
+
+            comparison.models.find(
+
+                item => item.model_key === key
+
+            )
+
+        ).filter(Boolean);
+
+        if (
+
+            models.length !== 5 ||
+
+            models.some(
+
+                item => Number(item.test_images) !== 1376
+
+            )
+
+        ) {
+
+            throw new Error(
+
+                "The comparison does not contain five models evaluated on the common test dataset."
+
+            );
+
+        }
+
+        commonComparisonData = comparison;
+
+        renderComparisonTable(models);
+
+        renderComparisonChart(models);
+
+    } catch (error) {
+
+        console.error(
+
+            "Comparison loading error:",
+
+            error
+
+        );
+
+        commonComparisonData = null;
+
+        renderComparisonTable([]);
+
+        renderComparisonChart([]);
+
+        setText(
+
+            "comparison-placeholder",
+
+            error.message
+
+        );
+
+    }
+
+}
+
+
+/* ==========================================================
+   44. INITIALIZE PAGE
+========================================================== */
+
+async function initializeEvaluationPage() {
+
+    const params = new URLSearchParams(
+
+        window.location.search
+
+    );
+
+    const requestedModel = params.get("model");
+
+    const requestedBasis = params.get("basis");
+
+    if (
+
+        requestedModel &&
+
+        Object.prototype.hasOwnProperty.call(
+
+            modelConfigurations,
+
+            requestedModel
+
+        )
+
+    ) {
+
+        getElement("model-selector").value =
+
+            requestedModel;
+
+    }
+
+    if (
+
+        requestedBasis === "common" ||
+
+        requestedBasis === "original"
+
+    ) {
+
+        getElement("dataset-selector").value =
+
+            requestedBasis;
+
+    }
+
+    await loadCommonComparison();
+
+    await loadEvaluation();
+
+}
+
+
+initializeEvaluationPage();
+
 </script>
 
 </body>
+
 </html>

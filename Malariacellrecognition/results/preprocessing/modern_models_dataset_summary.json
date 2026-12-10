@@ -1,0 +1,49 @@
+{
+    "dataset": "Malaria Cell Images",
+    "models": [
+        "EfficientNet-B0",
+        "ConvNeXt-Tiny"
+    ],
+    "original_total_images": 27558,
+    "original_class_distribution": {
+        "Parasitized": 13779,
+        "Uninfected": 13779
+    },
+    "random_seed": 42,
+    "class_to_index": {
+        "Parasitized": 0,
+        "Uninfected": 1
+    },
+    "requested_percentages": {
+        "train": 10,
+        "validation": 5,
+        "test": 5
+    },
+    "total_selected_images": 5506,
+    "unused_images": 22052,
+    "missing_images": 0,
+    "data_leakage": {
+        "train_validation_overlap": 0,
+        "train_test_overlap": 0,
+        "validation_test_overlap": 0,
+        "total_overlap": 0
+    },
+    "train": {
+        "total_images": 2754,
+        "parasitized": 1377,
+        "uninfected": 1377,
+        "actual_percentage": 9.9935
+    },
+    "validation": {
+        "total_images": 1376,
+        "parasitized": 688,
+        "uninfected": 688,
+        "actual_percentage": 4.9931
+    },
+    "test": {
+        "total_images": 1376,
+        "parasitized": 688,
+        "uninfected": 688,
+        "actual_percentage": 4.9931
+    }
+}

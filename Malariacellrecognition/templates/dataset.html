@@ -1,24 +1,8 @@
-
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Dataset Exploration | MalariaAI</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="app-container">
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataset Exploration | MalariaAI</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body><div class="app-container">
+<aside class="sidebar">
 
         <div class="brand">
             <div class="brand-icon">M</div>
@@ -32,12 +16,12 @@
 
         <nav class="navigation">
 
-            <a href="/" class="nav-link">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
                 <span>▦</span> Dashboard
             </a>
 
             <a href="{{ url_for('dataset_exploration') }}"
-               class="nav-link active">
+               class="nav-link active" aria-current="page">
                 <span>▤</span> Dataset Exploration
             </a>
 
@@ -51,20 +35,26 @@
                 <span>◇</span> Model Architecture
             </a>
 
-            <a href="{{ url_for('model_training') }}" class="nav-link">
-    <span>▶</span> Model Training
-</a>
-<a href="{{ url_for('model_evaluation') }}" class="nav-link">
-    <span>▥</span> Model Evaluation
-</a>
+            <details class="training-nav-dropdown">
+                <summary class="nav-link"><span>▶</span> Model Training <span class="training-nav-arrow">⌄</span></summary>
+                <div class="model-training-submenu">
+                    {% for key, name in [('ann','ANN'), ('cnn','Custom CNN'), ('resnet18','ResNet18'), ('efficientnet','EfficientNet-B0'), ('convnext','ConvNeXt-Tiny')] %}
+                    <a class="model-subnav-link" href="{{ url_for('model_training', model=key) }}"><span class="model-subnav-dot {{ key }}-dot"></span>{{ name }}</a>
+                    {% endfor %}
+                </div>
+            </details>
+
+            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
+                <span>▥</span> Model Evaluation
+            </a>
 
             <a href="{{ url_for('model_comparison') }}" class="nav-link">
-    <span>▧</span> Model Comparison
-</a>
+                <span>▧</span> Model Comparison
+            </a>
 
-           <a href="{{ url_for('prediction') }}" class="nav-link">
-    <span>⌕</span> Prediction
-</a>
+            <a href="{{ url_for('prediction') }}" class="nav-link">
+                <span>⌕</span> Prediction
+            </a>
 
         </nav>
 
@@ -75,294 +65,14 @@
         </div>
 
     </aside>
-
-
-    <!-- MAIN CONTENT -->
-
-    <main class="main-content">
-
-        <header class="topbar">
-
-            <div>
-                <h1>Dataset Exploration</h1>
-                <p>Explore the malaria cell image dataset.</p>
-            </div>
-
-            <div class="system-status">
-                <span class="status-dot"></span>
-                Dataset Loaded
-            </div>
-
-        </header>
-
-
-        <section class="content">
-
-            <!-- DATASET OVERVIEW -->
-
-            <div class="section-heading">
-
-                <h2>Dataset Overview</h2>
-
-                <p>
-                    Statistical overview and visual exploration
-                    of the malaria cell image dataset.
-                </p>
-
-            </div>
-
-
-            <!-- STATISTICS -->
-
-            <div class="stats-grid">
-
-                <div class="stat-card">
-
-                    <div class="stat-icon blue">▤</div>
-
-                    <span class="stat-label">Total Images</span>
-
-                    <h2>{{ "{:,}".format(dataset.total_images|int) }}</h2>
-
-                    <span class="stat-description">
-                        Total valid images
-                    </span>
-
-                </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon red">●</div>
-
-                    <span class="stat-label">Parasitized Images</span>
-
-                    <h2>{{ "{:,}".format(dataset.parasitized|int) }}</h2>
-
-                    <span class="stat-description">
-                        Infected cell images
-                    </span>
-
-                </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon green">●</div>
-
-                    <span class="stat-label">Uninfected Images</span>
-
-                    <h2>{{ "{:,}".format(dataset.uninfected|int) }}</h2>
-
-                    <span class="stat-description">
-                        Non-infected cell images
-                    </span>
-
-                </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon purple">✓</div>
-
-                    <span class="stat-label">Corrupted Images</span>
-
-                    <h2>{{ dataset.corrupted }}</h2>
-
-                    <span class="stat-description">
-                        Invalid images found
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- CLASS DISTRIBUTION -->
-
-            <div class="section-heading dataset-section-heading">
-
-                <h2>Class Distribution</h2>
-
-                <p>
-                    Distribution of images across the two dataset classes.
-                </p>
-
-            </div>
-
-
-            <div class="dataset-chart-layout">
-
-                <div class="chart-card">
-
-                    <h3>Class Distribution Chart</h3>
-
-                    <img
-                        src="{{ url_for(
-                            'dataset_asset',
-                            filename='class_distribution.png'
-                        ) }}"
-                        alt="Malaria dataset class distribution chart"
-                    >
-
-                </div>
-
-
-                <div class="dataset-info-card">
-
-                    <h3>Class Information</h3>
-
-                    <div class="class-info-row">
-
-                        <span class="class-dot red-dot"></span>
-
-                        <div>
-                            <strong>Parasitized</strong>
-
-                            <p>
-                                {{ "{:,}".format(dataset.parasitized|int) }}
-                                images (50%)
-                            </p>
-                        </div>
-
-                    </div>
-
-
-                    <div class="class-info-row">
-
-                        <span class="class-dot green-dot"></span>
-
-                        <div>
-                            <strong>Uninfected</strong>
-
-                            <p>
-                                {{ "{:,}".format(dataset.uninfected|int) }}
-                                images (50%)
-                            </p>
-                        </div>
-
-                    </div>
-
-
-                    <div class="balance-message">
-
-                        <strong>Balanced Dataset</strong>
-
-                        <p>
-                            Both classes contain an equal number of
-                            images, providing a balanced class distribution.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- IMAGE PROPERTIES -->
-
-            <div class="section-heading dataset-section-heading">
-
-                <h2>Image Properties</h2>
-
-                <p>
-                    Basic dimensions and image characteristics
-                    identified during dataset exploration.
-                </p>
-
-            </div>
-
-
-            <div class="dataset-properties-grid">
-
-                <div class="property-card">
-                    <span>Image Format</span>
-                    <h3>{{ dataset.image_format }}</h3>
-                </div>
-
-                <div class="property-card">
-                    <span>Color Mode</span>
-                    <h3>{{ dataset.image_mode }}</h3>
-                </div>
-
-                <div class="property-card">
-                    <span>Average Width</span>
-                    <h3>{{ dataset.average_width }} px</h3>
-                </div>
-
-                <div class="property-card">
-                    <span>Average Height</span>
-                    <h3>{{ dataset.average_height }} px</h3>
-                </div>
-
-                <div class="property-card">
-                    <span>Minimum Width</span>
-                    <h3>{{ dataset.minimum_width }} px</h3>
-                </div>
-
-                <div class="property-card">
-                    <span>Maximum Width</span>
-                    <h3>{{ dataset.maximum_width }} px</h3>
-                </div>
-
-                <div class="property-card">
-                    <span>Minimum Height</span>
-                    <h3>{{ dataset.minimum_height }} px</h3>
-                </div>
-
-                <div class="property-card">
-                    <span>Maximum Height</span>
-                    <h3>{{ dataset.maximum_height }} px</h3>
-                </div>
-
-            </div>
-
-
-            <!-- SAMPLE IMAGES -->
-
-            <div class="section-heading dataset-section-heading">
-
-                <h2>Sample Dataset Images</h2>
-
-                <p>
-                    Example cell images from the Parasitized
-                    and Uninfected classes.
-                </p>
-
-            </div>
-
-
-            <div class="chart-card sample-image-card">
-
-                <h3>Sample Images from Both Classes</h3>
-
-                <img
-                    src="{{ url_for(
-                        'dataset_asset',
-                        filename='sample_images.png'
-                    ) }}"
-                    alt="Sample malaria cell images"
-                >
-
-            </div>
-
-
-            <!-- FOOTER -->
-
-            <footer class="footer">
-
-                <p>Malaria Cell Image Recognition System</p>
-
-                <span>Educational Deep Learning Project</span>
-
-            </footer>
-
-        </section>
-
-    </main>
-
-</div>
-
-</body>
-</html>
+<main class="main-content"><header class="topbar"><div><h1>Dataset Exploration</h1><p>Explore the malaria cell image dataset.</p></div><div class="system-status"><span class="status-dot"></span>Dataset overview</div></header><section class="content">
+<div class="section-heading"><h2>Dataset Overview</h2><p>Statistical overview and visual exploration of the malaria cell image dataset.</p></div>
+<div class="stats-grid">{% for label,key,color,icon,desc in [('Total Images','total_images','blue','▤','Total valid images'),('Parasitized Images','parasitized','red','●','Infected cell images'),('Uninfected Images','uninfected','green','●','Non-infected cell images'),('Corrupted Images','corrupted_images','purple','✓','Invalid images found')] %}<div class="stat-card"><div class="stat-icon {{ color }}">{{ icon }}</div><span class="stat-label">{{ label }}</span><h2>{{ '{:,}'.format(dataset[key]|int) if dataset[key] is defined and dataset[key] is not none else 'Not available' }}</h2><span class="stat-description">{{ desc }}</span></div>{% endfor %}</div>
+<div class="section-heading dataset-section-heading"><h2>Class Distribution</h2><p>Distribution across the two dataset classes.</p></div>
+<div class="dataset-chart-layout"><div class="chart-card"><h3>Class Distribution Chart</h3><img src="{{ url_for('dataset_asset', filename='class_distribution.png') }}" alt="Malaria dataset class distribution chart"></div><div class="dataset-info-card"><h3>Class Information</h3>{% for name,key,color in [('Parasitized','parasitized','red'),('Uninfected','uninfected','green')] %}<div class="class-info-row"><span class="class-dot {{ color }}-dot"></span><div><strong>{{ name }}</strong><p>{{ '{:,}'.format(dataset[key]|int) if dataset[key] is defined and dataset[key] is not none else 'Not available' }} images ({{ '%.1f'|format(100*(dataset[key]|int)/(dataset.total_images|int or 1)) }}%)</p></div></div>{% endfor %}<div class="balance-message"><strong>{{ 'Balanced Dataset' if dataset.parasitized == dataset.uninfected else 'Class Distribution' }}</strong><p>Class counts are shown above.</p></div></div></div>
+<div class="section-heading dataset-section-heading"><h2>Image Properties</h2><p>Basic dimensions and image characteristics.</p></div><div class="dataset-properties-grid">{% for label,key,unit in [('Image Format','image_format',''),('Color Mode','image_mode',''),('Average Width','avg_width',' px'),('Average Height','avg_height',' px'),('Minimum Width','min_width',' px'),('Maximum Width','max_width',' px'),('Minimum Height','min_height',' px'),('Maximum Height','max_height',' px')] %}<div class="property-card"><span>{{ label }}</span><h3>{{ dataset[key] ~ unit if dataset[key] is defined and dataset[key] is not none else 'Not available' }}</h3></div>{% endfor %}</div>
+<div class="section-heading dataset-section-heading"><h2>Sample Dataset Images</h2><p>Examples from both classes.</p></div><div class="chart-card sample-image-card"><h3>Sample Images from Both Classes</h3><img src="{{ url_for('dataset_asset', filename='sample_images.png') }}" alt="Sample malaria cell images"></div>
+<div class="section-heading dataset-section-heading"><h2>Dataset Utilization</h2><p>Two training configurations use the same source dataset.</p></div>
+<div class="s124-table"><table><thead><tr><th>Partition</th><th>ANN / CNN / ResNet18</th><th>EfficientNet / ConvNeXt</th></tr></thead><tbody>
+{% for label, original, modern in [('Training','19,290 (70%)','2,754 (~10%)'),('Validation','4,134 (15%)','1,376 (~5%)'),('Testing','4,134 (15%)','1,376 (~5%)'),('Unused','0','22,052 (~80%)')] %}<tr><td>{{ label }}</td><td>{{ original }}</td><td>{{ modern }}</td></tr>{% endfor %}</tbody></table></div><p class="s124-note">Configured project splits. The reduced subsets are sampled from the corresponding original partitions, not independently re-split. All five models can be compared on the shared 1,376-image test subset. Patient-level independence has not been verified.</p>
+<footer class="footer"><p>Malaria Cell Image Recognition System</p><span>Educational Deep Learning Project</span></footer></section></main></div></body></html>

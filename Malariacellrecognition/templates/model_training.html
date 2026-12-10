@@ -97,10 +97,8 @@
             <a href="{{ url_for('model_architecture') }}" class="nav-link">
                 <span>◇</span> Model Architecture
             </a>
-            <a href="{{ url_for('model_training') }}"
-               class="nav-link active" aria-current="page">
-                <span>▶</span> Model Training
-            </a>
+            <details class="training-nav-dropdown" open>
+                <summary class="nav-link active"><span>▶</span> Model Training <span class="training-nav-arrow">⌄</span></summary>
 
             <div class="model-training-submenu" aria-label="Select a model training history">
                 <button type="button"
@@ -124,7 +122,19 @@
                     <span class="model-subnav-dot resnet-dot"></span>
                     ResNet18
                 </button>
+
+                <button type="button" class="model-subnav-link" data-model="efficientnet" onclick="selectModel('efficientnet')">
+                    <span class="model-subnav-dot efficientnet-dot"></span>
+                    EfficientNet-B0
+                </button>
+
+                <button type="button" class="model-subnav-link" data-model="convnext" onclick="selectModel('convnext')">
+                    <span class="model-subnav-dot convnext-dot"></span>
+                    ConvNeXt-Tiny
+                </button>
             </div>
+
+            </details>
 
             <a href="{{ url_for('model_evaluation') }}" class="nav-link">
     <span>▥</span> Model Evaluation
@@ -162,7 +172,7 @@
                 <h2>Training Overview</h2>
                 <p>
                     Review the saved training results for ANN, Custom CNN
-                    and ResNet18. Opening this page does not start training.
+                    ResNet18, EfficientNet-B0 and ConvNeXt-Tiny. Opening this page does not start training.
                 </p>
             </div>
 
@@ -175,13 +185,13 @@
 
             <div class="training-model-grid">
 
-                <div class="training-model-card">
+                <div class="training-model-card" data-model="ann">
                     <div class="training-model-icon ann-icon">A</div>
                     <h3>Artificial Neural Network</h3>
                     <p>Fully connected baseline model</p>
                     <div class="training-card-metric">
                         <span>Best validation accuracy</span>
-                        <strong id="ann-accuracy">70.46%</strong>
+                        <strong id="ann-accuracy">Loading...</strong>
                     </div>
                     <button class="training-button"
                             onclick="selectModel('ann')">
@@ -189,13 +199,13 @@
                     </button>
                 </div>
 
-                <div class="training-model-card">
+                <div class="training-model-card" data-model="cnn">
                     <div class="training-model-icon cnn-icon">C</div>
                     <h3>Custom CNN</h3>
                     <p>Convolutional neural network</p>
                     <div class="training-card-metric">
                         <span>Best validation accuracy</span>
-                        <strong id="cnn-accuracy">95.31%</strong>
+                        <strong id="cnn-accuracy">Loading...</strong>
                     </div>
                     <button class="training-button"
                             onclick="selectModel('cnn')">
@@ -203,13 +213,13 @@
                     </button>
                 </div>
 
-                <div class="training-model-card">
+                <div class="training-model-card" data-model="resnet18">
                     <div class="training-model-icon resnet-icon">R</div>
                     <h3>ResNet18</h3>
                     <p>Pretrained transfer learning model</p>
                     <div class="training-card-metric">
                         <span>Best validation accuracy</span>
-                        <strong id="resnet18-accuracy">95.89%</strong>
+                        <strong id="resnet18-accuracy">Loading...</strong>
                     </div>
                     <button class="training-button"
                             onclick="selectModel('resnet18')">
@@ -217,6 +227,28 @@
                     </button>
                 </div>
 
+
+                <div class="training-model-card" data-model="efficientnet">
+                    <div class="training-model-icon efficientnet-icon">E</div>
+                    <h3>EfficientNet-B0</h3>
+                    <p>Pretrained efficient convolutional network</p>
+                    <div class="training-card-metric">
+                        <span>Best validation accuracy</span>
+                        <strong id="efficientnet-accuracy">Loading...</strong>
+                    </div>
+                    <button class="training-button" onclick="selectModel('efficientnet')">View EfficientNet-B0 History</button>
+                </div>
+
+                <div class="training-model-card" data-model="convnext">
+                    <div class="training-model-icon convnext-icon">N</div>
+                    <h3>ConvNeXt-Tiny</h3>
+                    <p>Pretrained modern convolutional network</p>
+                    <div class="training-card-metric">
+                        <span>Best validation accuracy</span>
+                        <strong id="convnext-accuracy">Loading...</strong>
+                    </div>
+                    <button class="training-button" onclick="selectModel('convnext')">View ConvNeXt-Tiny History</button>
+                </div>
             </div>
 
             <div class="section-heading training-section-heading">
@@ -267,16 +299,23 @@
                     <span>Training Phase</span>
                     <strong id="training-phase">Standard training</strong>
                 </div>
+
+                <div class="training-status-card modern-training-config" hidden><span>Target Validation Accuracy</span><strong id="target-accuracy">—</strong></div>
+                <div class="training-status-card modern-training-config" hidden><span>Minimum Epochs</span><strong id="minimum-epochs">—</strong></div>
+                <div class="training-status-card modern-training-config" hidden><span>Maximum Epochs</span><strong id="maximum-epochs">—</strong></div>
+                <div class="training-status-card modern-training-config" hidden><span>Target Achieved</span><strong id="target-achieved">—</strong></div>
             </div>
 
             <div class="training-chart-grid">
                 <div class="chart-card training-chart-card">
                     <h3>Training and Validation Accuracy</h3>
                     <canvas id="accuracyChart"></canvas>
+                    <p class="chart-fallback" hidden>Chart.js unavailable. See the epoch table below.</p>
                 </div>
                 <div class="chart-card training-chart-card">
                     <h3>Training and Validation Loss</h3>
                     <canvas id="lossChart"></canvas>
+                    <p class="chart-fallback" hidden>Chart.js unavailable. See the epoch table below.</p>
                 </div>
             </div>
 
@@ -365,11 +404,14 @@ let accuracyChart = null;
 let lossChart = null;
 let statusTimer = null;
 let trainingRunning = false;
+let historyRequest = 0;
 
 const modelNames = {
     ann: "ANN",
     cnn: "Custom CNN",
-    resnet18: "ResNet18"
+    resnet18: "ResNet18",
+    efficientnet: "EfficientNet-B0",
+    convnext: "ConvNeXt-Tiny"
 };
 
 function selectModel(model) {
@@ -378,6 +420,7 @@ function selectModel(model) {
     }
 
     selectedModel = model;
+    document.querySelectorAll(".modern-training-config").forEach(el => el.hidden = !["efficientnet", "convnext"].includes(model));
 
     // Highlight the selected model in the sidebar submenu.
     document.querySelectorAll(".model-subnav-link").forEach(button => {
@@ -393,9 +436,12 @@ function selectModel(model) {
 
     // Keep the selected model card in sync with the sidebar selection.
     document.querySelectorAll(".training-model-card").forEach(card => {
-        card.classList.remove("selected");
+        card.classList.toggle("selected", card.dataset.model === model);
     });
 
+    const url = new URL(window.location.href);
+    url.searchParams.set("model", model);
+    history.replaceState(null, "", url);
     loadTrainingHistory(model);
 
     // On smaller screens, bring the selected model details into view.
@@ -419,7 +465,10 @@ function displayValue(value) {
 }
 
 async function loadTrainingHistory(model) {
+    const requestId = ++historyRequest;
     selectedModel = model;
+    destroyCharts();
+    document.querySelectorAll(".training-status-card strong").forEach(el => el.textContent = "—");
 
     const title = document.getElementById("selected-model-title");
     const description = document.getElementById("selected-model-description");
@@ -443,13 +492,20 @@ async function loadTrainingHistory(model) {
             throw new Error(result.error || "Unable to load training history.");
         }
 
+        if (requestId !== historyRequest) return;
         const config = result.config || {};
+        const modern = ["efficientnet", "convnext"].includes(model);
+        document.querySelectorAll(".modern-training-config").forEach(el => el.hidden = !modern);
+        document.getElementById("target-accuracy").textContent = config.target_accuracy == null ? "Not recorded" : config.target_accuracy + "%";
+        document.getElementById("minimum-epochs").textContent = displayValue(config.min_epochs);
+        document.getElementById("maximum-epochs").textContent = displayValue(config.max_epochs);
+        document.getElementById("target-achieved").textContent = config.target_achieved == null ? "Not recorded" : config.target_achieved ? "Yes" : "No";
         const epochs = Array.isArray(result.epochs)
             ? result.epochs
             : (Array.isArray(result.history) ? result.history : []);
 
         document.getElementById("total-epochs").textContent =
-            config.epochs ?? epochs.length;
+            epochs.length;
 
         document.getElementById("image-size").textContent =
             config.image_size
@@ -460,7 +516,7 @@ async function loadTrainingHistory(model) {
             displayValue(config.batch_size);
 
         document.getElementById("learning-rate").textContent =
-            config.learning_rate ?? "Not recorded";
+            displayValue(Array.isArray(config.learning_rate) ? config.learning_rate[0] : config.learning_rate);
 
         document.getElementById("optimizer").textContent =
             displayValue(config.optimizer);
@@ -482,13 +538,13 @@ async function loadTrainingHistory(model) {
         }
 
         const validEpochs = epochs.filter(item =>
-            Number.isFinite(Number(item.validation_accuracy))
+            item.validation_accuracy != null && Number.isFinite(Number(item.validation_accuracy))
         );
 
         const bestEpoch = validEpochs.length
             ? validEpochs.reduce((best, current) =>
                 Number(current.validation_accuracy) >
-                Number(best.validation_accuracy) ? current : best
+                Number(best.validation_accuracy) || (Number(current.validation_accuracy) === Number(best.validation_accuracy) && current.validation_loss != null && (best.validation_loss == null || Number(current.validation_loss) < Number(best.validation_loss))) ? current : best
             )
             : null;
 
@@ -517,9 +573,11 @@ async function loadTrainingHistory(model) {
                 : "—";
         }
 
-        renderCharts(epochs);
         renderEpochTable(epochs);
+        if (typeof Chart !== "undefined") renderCharts(epochs);
+        else document.querySelectorAll(".chart-fallback").forEach(el => el.hidden = false);
     } catch (error) {
+        if (requestId !== historyRequest) return;
         tableBody.innerHTML =
             `<tr><td colspan="7">${escapeHtml(error.message)}</td></tr>`;
         document.getElementById("best-validation-accuracy").textContent = "—";
@@ -749,6 +807,12 @@ async function updateTrainingStatus() {
         document.getElementById("process-badge").textContent =
             (result.status || "idle").toUpperCase();
 
+        if (!response.ok) throw new Error(result.error || "Status unavailable");
+        const wasRunning = trainingRunning;
+        trainingRunning = result.status === "running";
+        document.getElementById("start-training-button").disabled = trainingRunning;
+        document.getElementById("stop-training-button").disabled = !trainingRunning;
+        if (trainingRunning && !statusTimer) statusTimer = setInterval(updateTrainingStatus, 2000);
         if (result.status !== "running") {
             trainingRunning = false;
             clearInterval(statusTimer);
@@ -757,7 +821,7 @@ async function updateTrainingStatus() {
             document.getElementById("start-training-button").disabled = false;
             document.getElementById("stop-training-button").disabled = true;
 
-            if (result.status === "completed") {
+            if (wasRunning && result.status === "completed") {
                 await loadTrainingHistory(selectedModel);
             }
         }
@@ -767,8 +831,21 @@ async function updateTrainingStatus() {
     }
 }
 
-selectModel("ann");
+selectModel(new URLSearchParams(window.location.search).get("model") || "ann");
 updateTrainingStatus();
+async function loadOverviewAccuracies() {
+    await Promise.all(Object.keys(modelNames).map(async model => {
+        const element = document.getElementById(`${model}-accuracy`);
+        try {
+            const response = await fetch(`/api/model-training/history/${model}`);
+            const data = await response.json();
+            if (!response.ok || data.success === false) throw new Error("Unavailable");
+            const values = (data.epochs || []).map(e => e.validation_accuracy).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+            element.textContent = values.length ? Math.max(...values).toFixed(2) + "%" : "Not recorded";
+        } catch (error) { element.textContent = "Unavailable"; }
+    }));
+}
+loadOverviewAccuracies();
 </script>
 </body>
 </html>

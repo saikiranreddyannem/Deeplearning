@@ -51,9 +51,14 @@
                 <span>◇</span> Model Architecture
             </a>
 
-            <a href="{{ url_for('model_training') }}" class="nav-link">
-                <span>▶</span> Model Training
-            </a>
+            <details class="training-nav-dropdown">
+                <summary class="nav-link"><span>▶</span> Model Training <span class="training-nav-arrow">⌄</span></summary>
+                <div class="model-training-submenu">
+                    {% for key, name in [('ann','ANN'), ('cnn','Custom CNN'), ('resnet18','ResNet18'), ('efficientnet','EfficientNet-B0'), ('convnext','ConvNeXt-Tiny')] %}
+                    <a class="model-subnav-link" href="{{ url_for('model_training', model=key) }}"><span class="model-subnav-dot {{ key }}-dot"></span>{{ name }}</a>
+                    {% endfor %}
+                </div>
+            </details>
 
             <a href="{{ url_for('model_evaluation') }}" class="nav-link">
                 <span>▥</span> Model Evaluation
@@ -136,7 +141,7 @@
                         techniques to identify whether a red blood cell
                         image is parasitized (infected) or uninfected.
                         The system processes microscopic cell images and
-                        uses trained ANN, CNN and ResNet18 models to
+                        uses trained ANN, CNN, ResNet18, EfficientNet-B0 and ConvNeXt-Tiny models to
                         predict the corresponding class.
                     </p>
 
@@ -206,8 +211,8 @@
                     <h3>Deep Learning Models</h3>
 
                     <p>
-                        Implement and train ANN, CNN and ResNet18
-                        models for malaria cell image classification.
+                        Implement and train five architectures, including
+                        EfficientNet-B0 and ConvNeXt-Tiny, for malaria cell image classification.
                     </p>
 
                 </div>
@@ -361,6 +366,16 @@
 
                 </div>
 
+                <div class="quick-link-card">
+                    <span class="quick-link-icon blue">EB0</span>
+                    <h3>EfficientNet-B0</h3>
+                    <p>Efficient convolutional architecture using pretrained features and optional partial fine-tuning.</p>
+                </div>
+                <div class="quick-link-card">
+                    <span class="quick-link-icon green">CNX</span>
+                    <h3>ConvNeXt-Tiny</h3>
+                    <p>Modern convolutional architecture using depthwise convolutions, LayerNorm and GELU.</p>
+                </div>
             </div>
 
 
@@ -417,7 +432,7 @@
 
                     <p>
                         The preprocessed image is passed to the
-                        selected trained ANN, CNN or ResNet18 model
+                        selected trained model from the five architectures
                         for classification.
                     </p>
 
@@ -508,10 +523,10 @@
 
                     <span class="stat-label">Implemented Models</span>
 
-                    <h2>3</h2>
+                    <h2>{{ models|length }}</h2>
 
                     <span class="stat-description">
-                        ANN, CNN and ResNet18
+                        ANN, CNN, ResNet18, EfficientNet-B0 and ConvNeXt-Tiny
                     </span>
 
                 </div>
@@ -519,19 +534,35 @@
             </div>
 
 
+            <div class="section-heading performance-heading">
+                <h2>Dataset Utilization</h2>
+                <p>Original and reduced training configurations.</p>
+            </div>
+            <div class="table-container dashboard-table-scroll">
+                <table>
+                    <thead><tr><th>Configuration</th><th>Training</th><th>Validation</th><th>Testing</th></tr></thead>
+                    <tbody>
+                        <tr><td>ANN, CNN, ResNet18 (70/15/15)</td><td>19,290</td><td>4,134</td><td>4,134</td></tr>
+                        {% if modern_preprocessing and modern_preprocessing.train is defined %}
+                        <tr><td>EfficientNet-B0, ConvNeXt-Tiny (10/5/5 approx.)</td>
+                        {% for split in ['train','validation','test'] %}<td>{{ '{:,}'.format(modern_preprocessing.get(split, {}).get('total_images', 0)|int) }}</td>{% endfor %}</tr>
+                        {% else %}<tr><td>EfficientNet-B0, ConvNeXt-Tiny</td><td colspan="3">Subset summary unavailable</td></tr>{% endif %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="dashboard-note">Training sizes and strategies differ. Common-test results compare trained systems, not architecture alone.</p>
             <!-- BEST MODEL -->
 
             <div class="best-model-card">
 
                 <div class="best-model-info">
 
-                    <span class="eyebrow">BEST PERFORMING MODEL</span>
+                    <span class="eyebrow">{% if comparison_basis == "common_test" %}BEST COMMON-TEST MODEL{% else %}BEST ORIGINAL THREE-MODEL RESULT{% endif %}</span>
 
                     <h2>{{ best_model_name|upper }}</h2>
 
                     <p>
-                        Best accuracy among the evaluated models
-                        on the test dataset.
+                        {% if comparison_basis == "common_test" %}Highest accuracy on the shared 1,376-image test subset.{% else %}Ranking limited to ANN, CNN and ResNet18 until the common-test comparison is available.{% endif %}
                     </p>
 
                 </div>
@@ -540,7 +571,7 @@
 
                     <span>Test Accuracy</span>
 
-                    <h1>{{ "%.2f"|format(best_model_accuracy) }}%</h1>
+                    <h1>{{ "%.2f%%"|format(best_model_accuracy) if best_model_accuracy is number else "Unavailable" }}</h1>
 
                 </div>
 
@@ -554,7 +585,7 @@
                 <h2>Model Performance</h2>
 
                 <p>
-                    Test-set evaluation metrics for each implemented model.
+                    {% if comparison_basis == "common_test" %}All five models evaluated on the same 1,376 images.{% else %}Original evaluations use different test-set sizes; do not rank all five using this table.{% endif %}
                 </p>
 
             </div>
@@ -567,6 +598,7 @@
                     <thead>
                         <tr>
                             <th>Model</th>
+                            <th>Test images</th>
                             <th>Accuracy</th>
                             <th>Precision</th>
                             <th>Recall</th>
@@ -584,15 +616,16 @@
                                 {{ model.name }}
                             </td>
 
-                            <td>{{ "%.2f"|format(model.accuracy) }}%</td>
+                            <td>{{ model.test_images if model.test_images is number else "—" }}</td>
+                            <td>{{ "%.2f%%"|format(model.accuracy) if model.accuracy is number else "—" }}</td>
 
-                            <td>{{ "%.2f"|format(model.precision) }}%</td>
+                            <td>{{ "%.2f%%"|format(model.precision) if model.precision is number else "—" }}</td>
 
-                            <td>{{ "%.2f"|format(model.recall) }}%</td>
+                            <td>{{ "%.2f%%"|format(model.recall) if model.recall is number else "—" }}</td>
 
-                            <td>{{ "%.2f"|format(model.f1_score) }}%</td>
+                            <td>{{ "%.2f%%"|format(model.f1_score) if model.f1_score is number else "—" }}</td>
 
-                            <td>{{ "%.2f"|format(model.roc_auc) }}%</td>
+                            <td>{{ "%.2f%%"|format(model.roc_auc) if model.roc_auc is number else "—" }}</td>
                         </tr>
 
                         {% endfor %}
@@ -604,6 +637,15 @@
             </div>
 
 
+            {% if comparison_basis == 'common_test' and comparison_summary %}
+            <div class="section-heading charts-heading"><h2>Five-Model Comparison</h2><p>Saved graphs from the common-test evaluation.</p></div>
+            <div class="dashboard-comparison-grid">
+                {% for filename, title in [('accuracy_comparison.png','Accuracy'),('performance_comparison.png','Classification metrics'),('roc_curve_comparison.png','ROC curves'),('inference_time_comparison.png','CPU inference time')] %}
+                <figure class="dashboard-comparison-card"><h3>{{ title }}</h3><img loading="lazy" src="{{ url_for('five_model_chart', filename=filename) }}" alt="{{ title }} comparison" onerror="this.hidden=true; this.nextElementSibling.hidden=false"><p hidden>Graph unavailable.</p></figure>
+                {% endfor %}
+            </div>
+            {% else %}<p class="dashboard-note">Run compare_all_models.py to enable the shared-test comparison graphs.</p>{% endif %}
+            <p class="dashboard-note">Educational image classification prototype. Patient-level independence and clinical performance have not been established.</p>
             <!-- QUICK NAVIGATION -->
 
             <div class="section-heading charts-heading">
@@ -654,7 +696,7 @@
 
                     <h3>Model Architecture</h3>
 
-                    <p>Explore ANN, CNN and ResNet18 architectures.</p>
+                    <p>Explore all five deep learning architectures.</p>
 
                     <span class="quick-link-action">View Architectures →</span>
 

@@ -1,0 +1,100 @@
+{
+    "models": [
+        "EfficientNet-B0",
+        "ConvNeXt-Tiny"
+    ],
+    "image_size": 128,
+    "batch_size": 16,
+    "num_workers": 0,
+    "random_seed": 42,
+    "class_to_index": {
+        "Parasitized": 0,
+        "Uninfected": 1
+    },
+    "normalization": {
+        "type": "ImageNet",
+        "mean": [
+            0.485,
+            0.456,
+            0.406
+        ],
+        "std": [
+            0.229,
+            0.224,
+            0.225
+        ]
+    },
+    "training_augmentation": {
+        "horizontal_flip": true,
+        "vertical_flip": true,
+        "random_rotation": 15
+    },
+    "feature_extraction_augmentation": false,
+    "feature_extraction_deterministic": true,
+    "train": {
+        "total_images": 2754,
+        "total_batches": 173,
+        "image_batch_shape": [
+            16,
+            3,
+            128,
+            128
+        ],
+        "label_batch_shape": [
+            16
+        ],
+        "image_dtype": "torch.float32",
+        "label_dtype": "torch.int64",
+        "class_distribution": {
+            "Parasitized": 1377,
+            "Uninfected": 1377
+        },
+        "minimum_pixel_value": -2.1179,
+        "maximum_pixel_value": 1.9064,
+        "verification": "passed"
+    },
+    "validation": {
+        "total_images": 1376,
+        "total_batches": 86,
+        "image_batch_shape": [
+            16,
+            3,
+            128,
+            128
+        ],
+        "label_batch_shape": [
+            16
+        ],
+        "image_dtype": "torch.float32",
+        "label_dtype": "torch.int64",
+        "class_distribution": {
+            "Parasitized": 688,
+            "Uninfected": 688
+        },
+        "minimum_pixel_value": -2.1179,
+        "maximum_pixel_value": 1.855,
+        "verification": "passed"
+    },
+    "test": {
+        "total_images": 1376,
+        "total_batches": 86,
+        "image_batch_shape": [
+            16,
+            3,
+            128,
+            128
+        ],
+        "label_batch_shape": [
+            16
+        ],
+        "image_dtype": "torch.float32",
+        "label_dtype": "torch.int64",
+        "class_distribution": {
+            "Parasitized": 688,
+            "Uninfected": 688
+        },
+        "minimum_pixel_value": -2.1179,
+        "maximum_pixel_value": 1.9235,
+        "verification": "passed"
+    }
+}

@@ -1,0 +1,22 @@
+{
+    "model": "EfficientNet-B0",
+    "test_images": 1376,
+    "accuracy": 94.76744186046511,
+    "precision": 94.77690155606831,
+    "recall": 94.76744186046511,
+    "f1_score": 94.76716548458862,
+    "sensitivity": 94.04069767441861,
+    "specificity": 95.49418604651163,
+    "roc_auc": 98.54566657652785,
+    "average_precision": 98.45815825575698,
+    "test_loss": 0.15251704251263723,
+    "target_test_accuracy": 90.0,
+    "target_test_accuracy_achieved": true,
+    "correct_predictions": 1304,
+    "incorrect_predictions": 72,
+    "best_epoch": 10,
+    "best_validation_accuracy": 94.25872093023256,
+    "evaluation_time_seconds": 19.054544199985685,
+    "average_inference_time_ms": 10.040795784884404,
+    "checkpoint": "models\\efficientnet\\best_model.pth"
+}

@@ -1,0 +1,95 @@
+{
+    "accuracy": 94.76744186046511,
+    "precision": 94.77690155606832,
+    "recall": 94.76744186046511,
+    "f1_score": 94.76716548458863,
+    "sensitivity": 94.04069767441861,
+    "specificity": 95.49418604651163,
+    "confusion_matrix": [
+        [
+            647,
+            41
+        ],
+        [
+            31,
+            657
+        ]
+    ],
+    "true_positive": 647,
+    "false_negative": 41,
+    "false_positive": 31,
+    "true_negative": 657,
+    "correct_predictions": 1304,
+    "incorrect_predictions": 72,
+    "classification_report": {
+        "Parasitized": {
+            "precision": 95.42772861356931,
+            "recall": 94.04069767441861,
+            "f1_score": 94.72913616398243,
+            "specificity": 95.49418604651163,
+            "support": 688
+        },
+        "Uninfected": {
+            "precision": 94.12607449856733,
+            "recall": 95.49418604651163,
+            "f1_score": 94.80519480519482,
+            "specificity": 94.04069767441861,
+            "support": 688
+        }
+    },
+    "weighted_average": {
+        "precision": 94.77690155606832,
+        "recall": 94.76744186046511,
+        "f1_score": 94.76716548458863
+    },
+    "macro_average": {
+        "precision": 94.77690155606832,
+        "recall": 94.76744186046511,
+        "f1_score": 94.76716548458862
+    },
+    "model_key": "efficientnet",
+    "model": "EfficientNet-B0",
+    "device": "cpu",
+    "image_size": 128,
+    "batch_size": 16,
+    "total_parameters": 4010110,
+    "model_size_mb": 15.578728675842285,
+    "training_images": 2754,
+    "validation_images": 1376,
+    "original_test_images": 1376,
+    "test_images": 1376,
+    "class_distribution": {
+        "Parasitized": 688,
+        "Uninfected": 688
+    },
+    "training_percentage": 9.99346832135859,
+    "test_loss": 0.15251704251263723,
+    "roc_auc": 98.54566657652785,
+    "average_precision": 98.45815825575698,
+    "inference_time_seconds": 13.928225099865813,
+    "average_inference_time_ms": 10.122256613274573,
+    "images_per_second": 98.79220002075186,
+    "evaluation_time_seconds": 17.30855189997237,
+    "target_accuracy": 90.0,
+    "target_achieved": true,
+    "metric_unit": "percentage",
+    "positive_class": "Parasitized",
+    "averaging_method": "weighted",
+    "evaluation_dataset": "common_test_subset",
+    "evaluated_at": "2026-12-11T01:14:29.210323",
+    "epochs_completed": 10,
+    "best_validation_accuracy": 94.25872093023256,
+    "training_time_seconds": 53.475781400018604,
+    "training_time_minutes": 0.8912630233336434,
+    "training_time_source": "recorded_total",
+    "best_epoch": 10,
+    "original_evaluation": {
+        "accuracy": 94.76744186046511,
+        "precision": 94.77690155606831,
+        "recall": 94.76744186046511,
+        "f1_score": 94.76716548458862,
+        "roc_auc": 98.54566657652785,
+        "metric_unit": "verify_original_file",
+        "source_file": "results\\evaluation\\efficientnet\\metrics.json"
+    }
+}
