@@ -4,82 +4,252 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}Deep Learning Lab{% endblock %}</title>
 
+    <!-- Main Application Stylesheet -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
+    <!-- Page-Specific Stylesheets -->
     {% block extra_css %}{% endblock %}
+
 </head>
 
 <body>
 
     <div class="app-container">
 
-        <!-- SIDEBAR -->
+        <!-- ============================================= -->
+        <!-- SIDEBAR                                       -->
+        <!-- ============================================= -->
+
         <aside class="sidebar">
 
+            <!-- APPLICATION BRAND -->
+
             <div class="brand">
+
                 <div class="brand-icon">DL</div>
 
                 <div>
                     <h2>Deep Learning</h2>
                     <p>Interactive Lab</p>
                 </div>
+
             </div>
 
+
+            <!-- ========================================= -->
+            <!-- SIDEBAR NAVIGATION                        -->
+            <!-- ========================================= -->
+
             <nav class="navigation">
+
+                <!-- MAIN MENU -->
 
                 <p class="nav-heading">MAIN MENU</p>
 
                 <a href="{{ url_for('home') }}"
-                   class="nav-link">
+                   class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+
                     Dashboard
+
                 </a>
 
                 <a href="{{ url_for('programs') }}"
-                   class="nav-link">
+                   class="nav-link {% if request.endpoint == 'programs' %}active{% endif %}">
+
                     All Programs
+
                 </a>
+
+
+                <!-- ===================================== -->
+                <!-- CLASSIFICATION PROGRAMS               -->
+                <!-- ===================================== -->
 
                 <p class="nav-heading">PROGRAM CATEGORIES</p>
 
-                <a href="{{ url_for('programs') }}"
-                   class="nav-link">
+                <a href="{{ url_for('programs') }}#perceptron"
+                   class="nav-link {% if program_id is defined and program_id.startswith('perceptron_') %}active{% endif %}">
+
                     Perceptron
+
                 </a>
 
-                <a href="{{ url_for('programs') }}"
-                   class="nav-link">
+                <a href="{{ url_for('programs') }}#mlp"
+                   class="nav-link {% if program_id is defined and program_id.startswith('mlp_') %}active{% endif %}">
+
                     Multilayer Perceptron
+
+                </a>
+
+
+                <!-- ===================================== -->
+                <!-- SEQUENCE MODELLING DROPDOWN           -->
+                <!-- ===================================== -->
+
+                <details
+                    class="nav-dropdown"
+                    {% if request.endpoint == 'sequence_model' %}open{% endif %}>
+
+                    <summary class="nav-link dropdown-toggle
+                        {% if request.endpoint == 'sequence_model' %}active{% endif %}">
+
+                        <span>Sequence Modelling</span>
+
+                        <span class="dropdown-arrow"
+                              aria-hidden="true">
+                            &#9662;
+                        </span>
+
+                    </summary>
+
+
+                    <!-- DROPDOWN MODEL LINKS -->
+
+                    <div class="dropdown-menu">
+
+                        <!-- RNN -->
+
+                        <a href="{{ url_for('sequence_model', model_id='rnn') }}"
+                           class="nav-sublink
+                           {% if request.endpoint == 'sequence_model' and model_id == 'rnn' %}active{% endif %}">
+
+                            <span class="model-dot rnn-dot"></span>
+
+                            <span>RNN</span>
+
+                        </a>
+
+
+                        <!-- LSTM -->
+
+                        <a href="{{ url_for('sequence_model', model_id='lstm') }}"
+                           class="nav-sublink
+                           {% if request.endpoint == 'sequence_model' and model_id == 'lstm' %}active{% endif %}">
+
+                            <span class="model-dot lstm-dot"></span>
+
+                            <span>LSTM</span>
+
+                        </a>
+
+
+                        <!-- GRU -->
+
+                        <a href="{{ url_for('sequence_model', model_id='gru') }}"
+                           class="nav-sublink
+                           {% if request.endpoint == 'sequence_model' and model_id == 'gru' %}active{% endif %}">
+
+                            <span class="model-dot gru-dot"></span>
+
+                            <span>GRU</span>
+
+                        </a>
+
+                    </div>
+
+                </details>
+
+
+                <!-- ===================================== -->
+                <!-- MODEL EVALUATION                      -->
+                <!-- ===================================== -->
+
+                <p class="nav-heading">MODEL EVALUATION</p>
+
+                <a href="{{ url_for('sequence_comparison') }}"
+                   class="nav-link
+                   {% if request.endpoint == 'sequence_comparison' %}active{% endif %}">
+
+                    Model Comparison
+
                 </a>
 
             </nav>
 
+
+            <!-- ========================================= -->
+            <!-- SIDEBAR FOOTER                            -->
+            <!-- ========================================= -->
+
             <div class="sidebar-footer">
+
                 <p>Deep Learning Mini Project</p>
-                <span>NumPy · Python · Flask</span>
+
+                <span>Python · NumPy · PyTorch · Flask</span>
+
+                <div class="sidebar-program-count">
+
+                    {{ total_sequence_models | default(3) + 5 }}
+                    Deep Learning Programs
+
+                </div>
+
             </div>
 
         </aside>
 
 
-        <!-- MAIN CONTENT -->
+        <!-- ============================================= -->
+        <!-- MAIN CONTENT                                  -->
+        <!-- ============================================= -->
+
         <main class="main-content">
 
+
+            <!-- TOPBAR -->
+
             <header class="topbar">
+
                 <div>
-                    <h3>{% block page_heading %}Dashboard{% endblock %}</h3>
-                    <p>Explore neural networks and logic gates</p>
+
+                    <h3>
+                        {% block page_heading %}
+                            Dashboard
+                        {% endblock %}
+                    </h3>
+
+                    <p>
+                        {% block page_subheading %}
+                            Explore neural networks, logic gates
+                            and sequence modelling
+                        {% endblock %}
+                    </p>
+
                 </div>
 
                 <div class="topbar-label">
-                    Python + NumPy
+
+                    {% if request.endpoint in
+                        ['sequence_model', 'sequence_comparison'] %}
+
+                        Python + PyTorch
+
+                    {% elif request.endpoint in
+                        ['program_detail', 'run_program'] %}
+
+                        Python + NumPy
+
+                    {% else %}
+
+                        NumPy + PyTorch
+
+                    {% endif %}
+
                 </div>
+
             </header>
 
+
+            <!-- ========================================= -->
+            <!-- DYNAMIC PAGE CONTENT                      -->
+            <!-- ========================================= -->
 
             <section class="page-content">
 
@@ -92,4 +262,5 @@
     </div>
 
 </body>
+
 </html>

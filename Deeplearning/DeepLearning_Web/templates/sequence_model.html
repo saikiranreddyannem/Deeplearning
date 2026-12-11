@@ -1,0 +1,2051 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{{ model_info.short_name }} | Deep Learning Lab
+{% endblock %}
+
+{% block page_heading %}
+{{ model_info.short_name }} Model
+{% endblock %}
+
+{% block page_subheading %}
+Sequence modelling and seven-day temperature forecasting
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/sequence.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="sequence-page sequence-theme-{{ model_id }}">
+
+    <!-- =================================================
+         1. MODEL NAVIGATION
+         ================================================= -->
+
+    <div class="seq-navigation">
+
+        <div class="seq-breadcrumb">
+            <a href="{{ url_for('home') }}">Dashboard</a>
+            <span>/</span>
+
+            <a href="{{ url_for('programs') }}#sequence-modelling">
+                Sequence Modelling
+            </a>
+
+            <span>/</span>
+            <strong>{{ model_info.short_name }}</strong>
+        </div>
+
+        <div class="seq-model-tabs">
+
+            {% for id, info in sequence_navigation.items() %}
+
+            <a href="{{ url_for('sequence_model', model_id=id) }}"
+               class="seq-model-tab {% if model_id == id %}active{% endif %}">
+                {{ info.short_name }}
+            </a>
+
+            {% endfor %}
+
+            <a href="{{ url_for('sequence_comparison') }}"
+               class="seq-comparison-tab">
+                Compare Models
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         2. MODEL INTRODUCTION
+         ================================================= -->
+
+    <section class="seq-hero">
+
+        <div class="seq-hero-content">
+
+            <p class="seq-eyebrow">
+                SEQUENCE MODELLING
+            </p>
+
+            <h1>{{ model_info.name }}</h1>
+
+            <p>{{ model_info.description }}</p>
+
+            <div class="seq-hero-tags">
+
+                <span>PyTorch</span>
+                <span>{{ model_info.difficulty }}</span>
+                <span>Time-Series Forecasting</span>
+                <span>Direct Multi-Step Prediction</span>
+
+            </div>
+
+        </div>
+
+        <div class="seq-hero-symbol">
+            {{ model_info.short_name }}
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         3. ERROR AND MISSING RESULTS HANDLING
+         ================================================= -->
+
+    {% if error_message or not results %}
+
+    <section class="seq-error-card">
+
+        <div class="seq-error-icon">!</div>
+
+        <h2>Model Results Unavailable</h2>
+
+        <p>
+            {{ error_message or
+               'The saved model results could not be loaded.' }}
+        </p>
+
+        <p>
+            Execute the corresponding Python training program
+            from the Deeplearning directory.
+        </p>
+
+        <pre>python Sequence_Modelling/{{ model_info.file }}</pre>
+
+        <p>
+            After the program finishes generating its results,
+            refresh this webpage.
+        </p>
+
+        <a href="{{ url_for('programs') }}"
+           class="seq-button">
+            Return to All Programs
+        </a>
+
+    </section>
+
+    {% else %}
+
+
+    <!-- =================================================
+         4. PERFORMANCE OVERVIEW
+         ================================================= -->
+
+    <div class="seq-section-heading">
+
+        <div>
+            <h2>Model Performance Overview</h2>
+            <p>
+                Evaluation metrics calculated across all test
+                windows and seven forecast horizons.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="seq-metric-grid">
+
+        <article class="seq-metric-card">
+
+            <span>Mean Absolute Error</span>
+
+            <strong>
+                {{ metrics.mae | format_number(4) }}
+            </strong>
+
+            <small>MAE · °C · Lower is better</small>
+
+        </article>
+
+        <article class="seq-metric-card">
+
+            <span>Mean Squared Error</span>
+
+            <strong>
+                {{ metrics.mse | format_number(4) }}
+            </strong>
+
+            <small>MSE · °C² · Lower is better</small>
+
+        </article>
+
+        <article class="seq-metric-card">
+
+            <span>Root Mean Squared Error</span>
+
+            <strong>
+                {{ metrics.rmse | format_number(4) }}
+            </strong>
+
+            <small>RMSE · °C · Lower is better</small>
+
+        </article>
+
+        <article class="seq-metric-card">
+
+            <span>Coefficient of Determination</span>
+
+            <strong>
+                {{ metrics.r2 | format_number(4) }}
+            </strong>
+
+            <small>R² · Unitless · Higher is better</small>
+
+        </article>
+
+    </div>
+
+
+    <!-- ADDITIONAL MODEL STATISTICS -->
+
+    <div class="seq-summary-grid">
+
+        <article class="seq-summary-card">
+
+            <span>Total Parameters</span>
+
+            <strong>
+                {{ results.total_parameters | format_integer }}
+            </strong>
+
+        </article>
+
+        <article class="seq-summary-card">
+
+            <span>Training Duration</span>
+
+            <strong>
+                {{ results.training_time | format_duration }}
+            </strong>
+
+        </article>
+
+        <article class="seq-summary-card">
+
+            <span>Training Epochs</span>
+
+            <strong>{{ configuration.epochs }}</strong>
+
+        </article>
+
+        <article class="seq-summary-card">
+
+            <span>Final Training Loss</span>
+
+            <strong>
+                {{ final_training_loss | format_number(6) }}
+            </strong>
+
+        </article>
+
+    </div>
+
+
+    <!-- =================================================
+         5. PAGE SECTION NAVIGATION
+         ================================================= -->
+
+    <nav class="seq-section-navigation"
+         aria-label="Model result sections">
+
+        <a href="#forecast">Forecast</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#configuration">Configuration</a>
+        <a href="#training">Training</a>
+        <a href="#evaluation">Evaluation</a>
+        <a href="#baseline">Baseline</a>
+        <a href="#horizon">Horizon Errors</a>
+        <a href="#predictions">Test Predictions</a>
+        <a href="#characteristics">Characteristics</a>
+
+    </nav>
+
+
+    <!-- =================================================
+         6. SEVEN-DAY TEMPERATURE FORECAST
+         ================================================= -->
+
+    <section class="seq-section" id="forecast">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Seven-Day Temperature Forecast</h2>
+
+                <p>
+                    Predictions generated from the final
+                    {{ configuration.sequence_length }}
+                    consecutive historical observations.
+                </p>
+
+            </div>
+
+            <span class="seq-section-tag">
+                {{ configuration.forecast_horizon }}-Day Forecast
+            </span>
+
+        </div>
+
+        <div class="seq-information-note">
+
+            <strong>Historical Forecast Period</strong>
+
+            <p>
+                The dataset ends on
+                {{ dataset.end_date | format_date }}.
+                These predictions represent the seven days
+                following the final recorded observation.
+                They are not current weather forecasts.
+            </p>
+
+        </div>
+
+
+        <!-- FORECAST CARDS -->
+
+        <div class="seq-forecast-grid">
+
+            {% for prediction in forecast %}
+
+            <article class="seq-forecast-card">
+
+                <span class="seq-forecast-day">
+                    Day {{ prediction.day }}
+                </span>
+
+                <span class="seq-forecast-date">
+                    {{ prediction.date | format_date }}
+                </span>
+
+                <svg class="seq-temperature-icon"
+                     viewBox="0 0 24 40"
+                     aria-hidden="true">
+
+                    <path d="M8 23 V7 A4 4 0 0 1 16 7 V23
+                             A9 9 0 1 1 8 23 Z"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"/>
+
+                    <path d="M12 12 V29"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round"/>
+
+                    <circle cx="12" cy="30" r="4"
+                            fill="currentColor"/>
+
+                </svg>
+
+                <strong>
+                    {{ prediction.temperature | format_number(2) }}°C
+                </strong>
+
+                <small>Predicted Minimum</small>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- FORECAST SUMMARY -->
+
+        {% if forecast_statistics %}
+
+        <div class="seq-summary-grid seq-forecast-summary">
+
+            <article class="seq-summary-card">
+
+                <span>Minimum Forecast</span>
+
+                <strong>
+                    {{ forecast_statistics.minimum
+                       | format_number(2) }}°C
+                </strong>
+
+                <small>
+                    {{ forecast_statistics.minimum_date
+                       | format_date }}
+                </small>
+
+            </article>
+
+            <article class="seq-summary-card">
+
+                <span>Maximum Forecast</span>
+
+                <strong>
+                    {{ forecast_statistics.maximum
+                       | format_number(2) }}°C
+                </strong>
+
+                <small>
+                    {{ forecast_statistics.maximum_date
+                       | format_date }}
+                </small>
+
+            </article>
+
+            <article class="seq-summary-card">
+
+                <span>Average Forecast</span>
+
+                <strong>
+                    {{ forecast_statistics.average
+                       | format_number(2) }}°C
+                </strong>
+
+            </article>
+
+            <article class="seq-summary-card">
+
+                <span>Forecast Duration</span>
+
+                <strong>
+                    {{ forecast_statistics.total_days }} Days
+                </strong>
+
+            </article>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- FORECAST GRAPH -->
+
+        {% set graph = graphs.get('seven_day_forecast') %}
+
+        <article class="seq-graph-card">
+
+            <div class="seq-card-heading">
+
+                <h3>Seven-Day Forecast Graph</h3>
+
+                <p>
+                    Predicted daily minimum temperatures
+                    over the forecast period.
+                </p>
+
+            </div>
+
+            {% if graph and graph.exists %}
+
+            <a href="{{ url_for('static', filename=graph.path) }}"
+               target="_blank"
+               rel="noopener">
+
+                <img src="{{ url_for('static', filename=graph.path) }}"
+                     alt="{{ model_info.short_name }} seven-day temperature forecast"
+                     loading="lazy">
+
+            </a>
+
+            {% else %}
+
+            <div class="seq-graph-placeholder">
+                Forecast graph is unavailable.
+            </div>
+
+            {% endif %}
+
+        </article>
+
+
+        <!-- FORECAST TABLE -->
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+
+                <h3>Forecast Results Table</h3>
+
+                <p>
+                    Individual predicted temperatures
+                    for the seven forecast days.
+                </p>
+
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+                        <tr>
+                            <th>Forecast Day</th>
+                            <th>Date</th>
+                            <th>Predicted Minimum Temperature</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for prediction in forecast %}
+
+                        <tr>
+
+                            <td>Day {{ prediction.day }}</td>
+
+                            <td>
+                                {{ prediction.date | format_date }}
+                            </td>
+
+                            <td class="seq-value">
+                                {{ prediction.temperature
+                                   | format_number(4) }} °C
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         7. MODEL INTRODUCTION AND OBJECTIVE
+         ================================================= -->
+
+    <section class="seq-section" id="architecture">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Model Architecture</h2>
+                <p>
+                    Understand the internal structure
+                    of {{ model_info.short_name }}.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="seq-two-column">
+
+            <article class="seq-panel">
+
+                <h3>Model Objective</h3>
+
+                <p>{{ model_info.objective }}</p>
+
+            </article>
+
+            <article class="seq-panel">
+
+                <h3>Underlying Concept</h3>
+
+                <p>{{ model_info.concept }}</p>
+
+            </article>
+
+        </div>
+
+
+        <!-- ARCHITECTURE FLOW DIAGRAM -->
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+
+                <h3>Network Architecture Flow</h3>
+
+                <p>{{ model_info.architecture }}</p>
+
+            </div>
+
+            <div class="seq-architecture-flow">
+
+                <div class="seq-architecture-block">
+
+                    <span>01</span>
+
+                    <h4>Input Sequence</h4>
+
+                    <strong>
+                        {{ configuration.sequence_length }}
+                        × {{ configuration.input_size }}
+                    </strong>
+
+                    <small>Historical observations</small>
+
+                </div>
+
+                <div class="seq-flow-arrow">&rarr;</div>
+
+                <div class="seq-architecture-block seq-recurrent-block">
+
+                    <span>02</span>
+
+                    <h4>{{ model_info.short_name }} Layer</h4>
+
+                    <strong>
+                        {{ configuration.hidden_size }} Units
+                    </strong>
+
+                    <small>
+                        {{ configuration.num_layers }}
+                        Recurrent Layer(s)
+                    </small>
+
+                </div>
+
+                <div class="seq-flow-arrow">&rarr;</div>
+
+                <div class="seq-architecture-block">
+
+                    <span>03</span>
+
+                    <h4>Final Hidden State</h4>
+
+                    <strong>
+                        {{ configuration.hidden_size }}
+                    </strong>
+
+                    <small>Sequence representation</small>
+
+                </div>
+
+                <div class="seq-flow-arrow">&rarr;</div>
+
+                <div class="seq-architecture-block">
+
+                    <span>04</span>
+
+                    <h4>Fully Connected Layer</h4>
+
+                    <strong>
+                        {{ configuration.hidden_size }}
+                        &rarr;
+                        {{ configuration.output_size }}
+                    </strong>
+
+                    <small>Linear transformation</small>
+
+                </div>
+
+                <div class="seq-flow-arrow">&rarr;</div>
+
+                <div class="seq-architecture-block seq-output-block">
+
+                    <span>05</span>
+
+                    <h4>Temperature Forecast</h4>
+
+                    <strong>
+                        {{ configuration.forecast_horizon }}
+                        Outputs
+                    </strong>
+
+                    <small>Daily minimum temperatures</small>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- LAYER INFORMATION -->
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+                <h3>Layer-Wise Architecture</h3>
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+                        <tr>
+                            <th>Layer</th>
+                            <th>Tensor Shape</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for layer in model_info.architecture_layers %}
+
+                        <tr>
+
+                            <td>{{ layer.name }}</td>
+
+                            <td>
+                                <code>{{ layer.shape }}</code>
+                            </td>
+
+                            <td>{{ layer.description }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- ARCHITECTURE CHARACTERISTICS -->
+
+        <div class="seq-two-column">
+
+            <article class="seq-panel">
+
+                <h3>Architecture Characteristics</h3>
+
+                <div class="seq-detail-list">
+
+                    <div>
+                        <span>Network Type</span>
+                        <strong>{{ model_info.name }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Hidden State</span>
+                        <strong>{{ model_info.hidden_state }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Cell State</span>
+                        <strong>{{ model_info.cell_state }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Gating Mechanism</span>
+                        <strong>{{ model_info.gates }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Activation Functions</span>
+                        <strong>{{ model_info.activation }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Learning Method</span>
+                        <strong>{{ model_info.learning_method }}</strong>
+                    </div>
+
+                </div>
+
+            </article>
+
+            <article class="seq-panel">
+
+                <h3>PyTorch Model Structure</h3>
+
+                <pre class="seq-code-block">{{ results.architecture }}</pre>
+
+                <div class="seq-parameter-summary">
+
+                    <span>Total Trainable Parameters</span>
+
+                    <strong>
+                        {{ results.total_parameters | format_integer }}
+                    </strong>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         8. DATASET INFORMATION
+         ================================================= -->
+
+    <section class="seq-section" id="dataset">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Dataset Information</h2>
+                <p>
+                    Historical daily minimum temperature
+                    observations used for training and evaluation.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="seq-summary-grid">
+
+            <article class="seq-summary-card">
+                <span>Total Records</span>
+                <strong>
+                    {{ dataset.total_records | format_integer }}
+                </strong>
+            </article>
+
+            <article class="seq-summary-card">
+                <span>Training Records</span>
+                <strong>
+                    {{ dataset.training_records | format_integer }}
+                </strong>
+            </article>
+
+            <article class="seq-summary-card">
+                <span>Testing Records</span>
+                <strong>
+                    {{ dataset.testing_records | format_integer }}
+                </strong>
+            </article>
+
+            <article class="seq-summary-card">
+                <span>Missing Dates</span>
+                <strong>{{ dataset.missing_dates_count }}</strong>
+            </article>
+
+        </div>
+
+
+        <div class="seq-two-column">
+
+            <article class="seq-panel">
+
+                <h3>Dataset Overview</h3>
+
+                <div class="seq-detail-list">
+
+                    <div>
+                        <span>Dataset Name</span>
+                        <strong>{{ dataset.name }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Dataset File</span>
+                        <strong>{{ dataset.filename }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Start Date</span>
+                        <strong>
+                            {{ dataset.start_date | format_date }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>End Date</span>
+                        <strong>
+                            {{ dataset.end_date | format_date }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Minimum Temperature</span>
+                        <strong>
+                            {{ dataset.minimum_temperature
+                               | format_number(2) }} °C
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Maximum Temperature</span>
+                        <strong>
+                            {{ dataset.maximum_temperature
+                               | format_number(2) }} °C
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Average Temperature</span>
+                        <strong>
+                            {{ dataset.average_temperature
+                               | format_number(2) }} °C
+                        </strong>
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <article class="seq-panel">
+
+                <h3>Training and Testing Split</h3>
+
+                <div class="seq-split-bar">
+
+                    <div class="seq-train-split"
+                         style="width: {{ configuration.train_ratio * 100 }}%">
+
+                        {{ (configuration.train_ratio * 100) | int }}%
+
+                    </div>
+
+                    <div class="seq-test-split"
+                         style="width: {{ configuration.test_ratio * 100 }}%">
+
+                        {{ (configuration.test_ratio * 100) | int }}%
+
+                    </div>
+
+                </div>
+
+                <div class="seq-split-legend">
+
+                    <span>
+                        <i class="seq-train-dot"></i>
+                        Training
+                    </span>
+
+                    <span>
+                        <i class="seq-test-dot"></i>
+                        Testing
+                    </span>
+
+                </div>
+
+                <div class="seq-detail-list">
+
+                    <div>
+                        <span>Training Period</span>
+                        <strong>
+                            {{ dataset.training_start_date | format_date }}
+                            –
+                            {{ dataset.training_end_date | format_date }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Testing Period</span>
+                        <strong>
+                            {{ dataset.testing_start_date | format_date }}
+                            –
+                            {{ dataset.testing_end_date | format_date }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Training Sequences</span>
+                        <strong>
+                            {{ dataset.training_sequences
+                               | format_integer }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Testing Sequences</span>
+                        <strong>
+                            {{ dataset.testing_sequences
+                               | format_integer }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Excluded Gap Windows</span>
+                        <strong>
+                            {{ dataset.excluded_gap_windows }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Excluded Boundary Windows</span>
+                        <strong>
+                            {{ dataset.excluded_boundary_windows }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- HISTORICAL TEMPERATURE GRAPH -->
+
+        {% set graph = graphs.get('historical_temperature') %}
+
+        <article class="seq-graph-card">
+
+            <div class="seq-card-heading">
+
+                <h3>Historical Temperature Distribution</h3>
+
+                <p>
+                    Daily minimum temperature observations
+                    across the complete historical dataset.
+                </p>
+
+            </div>
+
+            {% if graph and graph.exists %}
+
+            <a href="{{ url_for('static', filename=graph.path) }}"
+               target="_blank"
+               rel="noopener">
+
+                <img src="{{ url_for('static', filename=graph.path) }}"
+                     alt="Historical daily minimum temperature observations"
+                     loading="lazy">
+
+            </a>
+
+            {% else %}
+
+            <div class="seq-graph-placeholder">
+                Historical temperature graph is unavailable.
+            </div>
+
+            {% endif %}
+
+        </article>
+
+
+        {% if dataset.missing_dates %}
+
+        <div class="seq-information-note">
+
+            <strong>Missing Date Handling</strong>
+
+            <p>
+                The following dates are missing from the dataset:
+                {{ dataset.missing_dates | join(', ') }}.
+                Sequence windows crossing these gaps were excluded
+                to preserve consecutive daily observations.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =================================================
+         9. TRAINING CONFIGURATION
+         ================================================= -->
+
+    <section class="seq-section" id="configuration">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Training Configuration</h2>
+                <p>
+                    Hyperparameters used to train the selected model.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="seq-config-grid">
+
+            {% set config_items = [
+                ('Input Features', configuration.input_size),
+                ('Sequence Length', configuration.sequence_length ~ ' Days'),
+                ('Forecast Horizon', configuration.forecast_horizon ~ ' Days'),
+                ('Hidden Units', configuration.hidden_size),
+                ('Recurrent Layers', configuration.num_layers),
+                ('Output Size', configuration.output_size),
+                ('Training Epochs', configuration.epochs),
+                ('Batch Size', configuration.batch_size),
+                ('Learning Rate', configuration.learning_rate),
+                ('Optimizer', configuration.optimizer),
+                ('Activation', configuration.activation),
+                ('Loss Function', configuration.loss_function),
+                ('Normalization', configuration.normalization),
+                ('Random Seed', configuration.seed),
+                ('Device', configuration.device | upper),
+                ('Forecasting Method', configuration.forecasting_method)
+            ] %}
+
+            {% for label, value in config_items %}
+
+            <article class="seq-config-card">
+
+                <span>{{ label }}</span>
+
+                <strong>{{ value }}</strong>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="seq-information-note">
+
+            <strong>Training Methodology</strong>
+
+            <p>
+                Min-Max normalization is fitted using only
+                the training observations. The models use
+                Mean Squared Error and Adam optimization.
+                The test observations are reserved for evaluation
+                and are not used to update model parameters.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         10. MODEL TRAINING RESULTS
+         ================================================= -->
+
+    <section class="seq-section" id="training">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Model Training Results</h2>
+                <p>
+                    Analyze training loss across all epochs.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="seq-summary-grid">
+
+            <article class="seq-summary-card">
+                <span>Initial Training Loss</span>
+                <strong>
+                    {{ initial_training_loss | format_number(6) }}
+                </strong>
+            </article>
+
+            <article class="seq-summary-card">
+                <span>Final Training Loss</span>
+                <strong>
+                    {{ final_training_loss | format_number(6) }}
+                </strong>
+            </article>
+
+            <article class="seq-summary-card">
+                <span>Minimum Training Loss</span>
+                <strong>
+                    {{ minimum_training_loss | format_number(6) }}
+                </strong>
+            </article>
+
+            <article class="seq-summary-card">
+
+                <span>Loss Reduction</span>
+
+                <strong>
+
+                    {% if initial_training_loss
+                          and initial_training_loss > 0
+                          and final_training_loss is not none %}
+
+                        {{
+                            (
+                                (initial_training_loss - final_training_loss)
+                                / initial_training_loss * 100
+                            ) | format_number(2)
+                        }}%
+
+                    {% else %}
+
+                        N/A
+
+                    {% endif %}
+
+                </strong>
+
+            </article>
+
+        </div>
+
+
+        <!-- TRAINING LOSS GRAPH -->
+
+        {% set graph = graphs.get('training_loss') %}
+
+        <article class="seq-graph-card">
+
+            <div class="seq-card-heading">
+
+                <h3>Training Loss Curve</h3>
+
+                <p>
+                    Mean Squared Error on normalized training
+                    values across all training epochs.
+                </p>
+
+            </div>
+
+            {% if graph and graph.exists %}
+
+            <a href="{{ url_for('static', filename=graph.path) }}"
+               target="_blank"
+               rel="noopener">
+
+                <img src="{{ url_for('static', filename=graph.path) }}"
+                     alt="{{ model_info.short_name }} training loss curve"
+                     loading="lazy">
+
+            </a>
+
+            {% else %}
+
+            <div class="seq-graph-placeholder">
+                Training loss graph is unavailable.
+            </div>
+
+            {% endif %}
+
+        </article>
+
+
+        <!-- EPOCH-WISE TRAINING HISTORY -->
+
+        <article class="seq-panel">
+
+            <details class="seq-expandable">
+
+                <summary>
+
+                    <div>
+                        <h3>Epoch-Wise Training History</h3>
+                        <p>
+                            View loss values for all
+                            {{ training_history | length }} epochs.
+                        </p>
+                    </div>
+
+                    <span class="seq-expand-icon">&#9662;</span>
+
+                </summary>
+
+                <div class="seq-table-wrapper seq-scroll-table">
+
+                    <table class="seq-table">
+
+                        <thead>
+                            <tr>
+                                <th>Epoch</th>
+                                <th>Training Loss</th>
+                                <th>Change from Previous Epoch</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in training_history %}
+
+                            <tr>
+
+                                <td>
+                                    {{ row.epoch }} /
+                                    {{ configuration.epochs }}
+                                </td>
+
+                                <td>
+                                    {{ row.loss | format_number(6) }}
+                                </td>
+
+                                <td>
+
+                                    {% if loop.first %}
+
+                                        —
+
+                                    {% else %}
+
+                                        {% set difference =
+                                            row.loss -
+                                            training_history[
+                                                loop.index0 - 1
+                                            ].loss
+                                        %}
+
+                                        <span class="
+                                            {% if difference < 0 %}
+                                                seq-positive
+                                            {% elif difference > 0 %}
+                                                seq-negative
+                                            {% endif %}">
+
+                                            {% if difference > 0 %}+{% endif %}
+                                            {{ difference | format_number(6) }}
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </details>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         11. MODEL EVALUATION
+         ================================================= -->
+
+    <section class="seq-section" id="evaluation">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Model Evaluation</h2>
+                <p>
+                    Evaluate forecasting performance on
+                    the chronological test dataset.
+                </p>
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+                <h3>Evaluation Metrics</h3>
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                            <th>Interpretation</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>MAE</td>
+                            <td class="seq-value">
+                                {{ metrics.mae | format_number(4) }} °C
+                            </td>
+                            <td>Average absolute forecasting error.</td>
+                        </tr>
+
+                        <tr>
+                            <td>MSE</td>
+                            <td class="seq-value">
+                                {{ metrics.mse | format_number(4) }} °C²
+                            </td>
+                            <td>Average squared forecasting error.</td>
+                        </tr>
+
+                        <tr>
+                            <td>RMSE</td>
+                            <td class="seq-value">
+                                {{ metrics.rmse | format_number(4) }} °C
+                            </td>
+                            <td>
+                                Square root of MSE, expressed
+                                in the original temperature unit.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>R² Score</td>
+                            <td class="seq-value">
+                                {{ metrics.r2 | format_number(4) }}
+                            </td>
+                            <td>
+                                Performance relative to predicting
+                                the mean of the evaluated targets.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- EVALUATION GRAPHS -->
+
+        <div class="seq-two-column">
+
+            {% set evaluation_graphs = [
+                (
+                    'actual_vs_predicted',
+                    'Actual vs Predicted Temperatures',
+                    'Day-one forecasts compared with actual test observations.'
+                ),
+                (
+                    'prediction_error',
+                    'Temperature Prediction Error',
+                    'Day-one forecasting residuals: actual minus predicted.'
+                )
+            ] %}
+
+            {% for graph_key, graph_title, description in evaluation_graphs %}
+
+                {% set graph = graphs.get(graph_key) %}
+
+                <article class="seq-graph-card">
+
+                    <div class="seq-card-heading">
+
+                        <h3>{{ graph_title }}</h3>
+
+                        <p>{{ description }}</p>
+
+                    </div>
+
+                    {% if graph and graph.exists %}
+
+                    <a href="{{ url_for('static', filename=graph.path) }}"
+                       target="_blank"
+                       rel="noopener">
+
+                        <img src="{{ url_for('static', filename=graph.path) }}"
+                             alt="{{ graph_title }}"
+                             loading="lazy">
+
+                    </a>
+
+                    {% else %}
+
+                    <div class="seq-graph-placeholder">
+                        Graph is unavailable.
+                    </div>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="seq-information-note">
+
+            <strong>Evaluation Method</strong>
+
+            <p>
+                The overall metrics include all seven forecast
+                horizons across the valid test windows.
+                The actual-versus-predicted and residual graphs
+                display only the first forecast horizon for
+                clearer chronological visualization.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         12. PERSISTENCE BASELINE COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="baseline">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Persistence Baseline Comparison</h2>
+                <p>
+                    Compare the neural network against a
+                    simple forecasting reference.
+                </p>
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <p class="seq-panel-description">
+
+                The persistence baseline assumes that the
+                last observed minimum temperature remains
+                unchanged for all seven forecast days.
+
+            </p>
+
+            {% if baseline_metrics %}
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Metric</th>
+                            <th>{{ model_info.short_name }}</th>
+                            <th>Persistence Baseline</th>
+                            <th>Better Result</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for key, label in [
+                            ('mae', 'MAE'),
+                            ('mse', 'MSE'),
+                            ('rmse', 'RMSE'),
+                            ('r2', 'R²')
+                        ] %}
+
+                        {% set model_value = metrics.get(key) %}
+                        {% set baseline_value = baseline_metrics.get(key) %}
+
+                        <tr>
+
+                            <td>{{ label }}</td>
+
+                            <td>
+                                {{ model_value | format_number(4) }}
+                            </td>
+
+                            <td>
+                                {{ baseline_value | format_number(4) }}
+                            </td>
+
+                            <td>
+
+                                {% if model_value is none
+                                      or baseline_value is none %}
+
+                                    N/A
+
+                                {% elif model_value == baseline_value %}
+
+                                    Tie
+
+                                {% elif
+                                    (key == 'r2' and model_value > baseline_value)
+                                    or
+                                    (key != 'r2' and model_value < baseline_value)
+                                %}
+
+                                    <span class="seq-positive">
+                                        {{ model_info.short_name }}
+                                    </span>
+
+                                {% else %}
+
+                                    Persistence
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% if baseline_improvement is not none %}
+
+            <div class="seq-baseline-result">
+
+                <span>RMSE Improvement over Persistence</span>
+
+                <strong class="
+                    {% if baseline_improvement > 0 %}
+                        seq-positive
+                    {% elif baseline_improvement < 0 %}
+                        seq-negative
+                    {% endif %}">
+
+                    {{ baseline_improvement | format_number(2) }}%
+
+                </strong>
+
+                <p>
+
+                    {% if baseline_improvement > 0 %}
+
+                        The model achieved a lower test RMSE
+                        than the persistence baseline.
+
+                    {% elif baseline_improvement < 0 %}
+
+                        The persistence baseline achieved
+                        a lower test RMSE than the model.
+
+                    {% else %}
+
+                        Both methods achieved the same test RMSE.
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+            {% endif %}
+
+            {% else %}
+
+            <div class="seq-graph-placeholder">
+                Baseline evaluation results are unavailable.
+            </div>
+
+            {% endif %}
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         13. FORECAST HORIZON EVALUATION
+         ================================================= -->
+
+    <section class="seq-section" id="horizon">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Forecast Horizon Evaluation</h2>
+                <p>
+                    Individual forecasting performance
+                    for each of the seven prediction days.
+                </p>
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+                        <tr>
+                            <th>Forecast Horizon</th>
+                            <th>MAE (°C)</th>
+                            <th>MSE (°C²)</th>
+                            <th>RMSE (°C)</th>
+                            <th>R²</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in horizon_metrics %}
+
+                        <tr>
+
+                            <td>Day {{ row.day }}</td>
+
+                            <td>{{ row.mae | format_number(4) }}</td>
+
+                            <td>{{ row.mse | format_number(4) }}</td>
+
+                            <td class="seq-value">
+                                {{ row.rmse | format_number(4) }}
+                            </td>
+
+                            <td>{{ row.r2 | format_number(4) }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        {% set graph = graphs.get('horizon_error') %}
+
+        <article class="seq-graph-card">
+
+            <div class="seq-card-heading">
+
+                <h3>Horizon-Wise RMSE</h3>
+
+                <p>
+                    Compare forecasting errors from
+                    Day 1 through Day 7.
+                </p>
+
+            </div>
+
+            {% if graph and graph.exists %}
+
+            <a href="{{ url_for('static', filename=graph.path) }}"
+               target="_blank"
+               rel="noopener">
+
+                <img src="{{ url_for('static', filename=graph.path) }}"
+                     alt="RMSE for each forecast horizon"
+                     loading="lazy">
+
+            </a>
+
+            {% else %}
+
+            <div class="seq-graph-placeholder">
+                Horizon evaluation graph is unavailable.
+            </div>
+
+            {% endif %}
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         14. RECENT TEST PREDICTIONS
+         ================================================= -->
+
+    <section class="seq-section" id="predictions">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Recent Test Predictions</h2>
+                <p>
+                    Day-one predictions from the last
+                    {{ recent_predictions | length }}
+                    valid test windows.
+                </p>
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Date</th>
+                            <th>Actual (°C)</th>
+                            <th>Predicted (°C)</th>
+                            <th>Residual (°C)</th>
+                            <th>Absolute Error (°C)</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for prediction in recent_predictions %}
+
+                        <tr>
+
+                            <td>
+                                {{ prediction.date | format_date }}
+                            </td>
+
+                            <td>
+                                {{ prediction.actual | format_number(4) }}
+                            </td>
+
+                            <td class="seq-value">
+                                {{ prediction.predicted | format_number(4) }}
+                            </td>
+
+                            <td>
+                                {{ prediction.error | format_number(4) }}
+                            </td>
+
+                            <td>
+                                {{ prediction.absolute_error
+                                   | format_number(4) }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                No test prediction records are available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+        <div class="seq-information-note">
+
+            <strong>Understanding Residuals</strong>
+
+            <p>
+                Residual = Actual Temperature − Predicted Temperature.
+                A positive residual indicates underprediction,
+                while a negative residual indicates overprediction.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         15. MODEL CHARACTERISTICS
+         ================================================= -->
+
+    <section class="seq-section" id="characteristics">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Model Characteristics</h2>
+                <p>
+                    Understand the strengths, limitations
+                    and applications of {{ model_info.short_name }}.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="seq-three-column">
+
+            <article class="seq-panel seq-advantages">
+
+                <h3>Advantages</h3>
+
+                <ul class="seq-feature-list">
+
+                    {% for advantage in model_info.advantages %}
+
+                    <li>{{ advantage }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </article>
+
+
+            <article class="seq-panel seq-limitations">
+
+                <h3>Limitations</h3>
+
+                <ul class="seq-feature-list">
+
+                    {% for limitation in model_info.limitations %}
+
+                    <li>{{ limitation }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </article>
+
+
+            <article class="seq-panel seq-applications">
+
+                <h3>Applications</h3>
+
+                <ul class="seq-feature-list">
+
+                    {% for application in model_info.applications %}
+
+                    <li>{{ application }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         16. SAVED MODEL INFORMATION
+         ================================================= -->
+
+    <section class="seq-section">
+
+        <div class="seq-section-heading">
+
+            <div>
+                <h2>Saved Model Information</h2>
+                <p>
+                    Training artifacts generated by
+                    the Python implementation.
+                </p>
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-detail-list">
+
+                <div>
+                    <span>Training Program</span>
+                    <strong>
+                        Sequence_Modelling/{{ model_info.file }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Saved Checkpoint</span>
+                    <strong>
+                        models/{{ model_id }}.pth
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Checkpoint Availability</span>
+
+                    {% if checkpoint_available %}
+
+                        <strong class="seq-positive">
+                            Available
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="seq-negative">
+                            Not Available
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+                <div>
+                    <span>Checkpoint File Size</span>
+
+                    <strong>
+
+                        {% if checkpoint_available %}
+
+                            {{ checkpoint_size | format_number(2) }} KiB
+
+                        {% else %}
+
+                            N/A
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div>
+                    <span>Results File</span>
+                    <strong>
+                        results/{{ model_id }}/results.json
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Available Graphs</span>
+                    <strong>
+                        {{ available_graph_count }} /
+                        {{ graphs | length }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Execution Device</span>
+                    <strong>{{ configuration.device | upper }}</strong>
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         17. BOTTOM NAVIGATION
+         ================================================= -->
+
+    <section class="seq-bottom-banner">
+
+        <div>
+
+            <h2>Compare Sequence Model Performance</h2>
+
+            <p>
+                Compare RNN, LSTM and GRU using the same
+                dataset, forecasting horizon and evaluation metrics.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('sequence_comparison') }}"
+           class="seq-button">
+
+            View Model Comparison &rarr;
+
+        </a>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

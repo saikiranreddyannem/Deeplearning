@@ -1,0 +1,2655 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Model Comparison | Deep Learning Lab
+{% endblock %}
+
+{% block page_heading %}
+Model Comparison
+{% endblock %}
+
+{% block page_subheading %}
+Comparative analysis of RNN, LSTM and GRU
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/sequence.css') }}">
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- =====================================================
+     REUSABLE JINJA MACROS
+     ===================================================== -->
+
+{% macro summary_card(label, value, description='') %}
+
+<article class="seq-summary-card">
+
+    <span>{{ label }}</span>
+
+    <strong>{{ value }}</strong>
+
+    {% if description %}
+        <small>{{ description }}</small>
+    {% endif %}
+
+</article>
+
+{% endmacro %}
+
+
+{% macro graph_card(graph_key, graph_title, description) %}
+
+    {% set graph = graphs.get(graph_key) %}
+
+    <article class="seq-graph-card">
+
+        <div class="seq-card-heading">
+
+            <h3>{{ graph_title }}</h3>
+
+            <p>{{ description }}</p>
+
+        </div>
+
+        {% if graph and graph.exists %}
+
+        <a href="{{ url_for('static', filename=graph.path) }}"
+           target="_blank"
+           rel="noopener">
+
+            <img src="{{ url_for('static', filename=graph.path) }}"
+                 alt="{{ graph_title }}"
+                 loading="lazy">
+
+        </a>
+
+        {% else %}
+
+        <div class="seq-graph-placeholder">
+
+            {{ graph_title }} graph is unavailable.
+
+        </div>
+
+        {% endif %}
+
+    </article>
+
+{% endmacro %}
+
+
+{% macro model_label(model_name) %}
+
+<span class="cmp-model-label cmp-label-{{ model_name | lower }}">
+
+    <span class="cmp-model-dot"></span>
+
+    {{ model_name }}
+
+</span>
+
+{% endmacro %}
+
+
+<div class="sequence-page comparison-page">
+
+
+    <!-- =================================================
+         1. PAGE NAVIGATION
+         ================================================= -->
+
+    <div class="seq-navigation">
+
+        <div class="seq-breadcrumb">
+
+            <a href="{{ url_for('home') }}">
+                Dashboard
+            </a>
+
+            <span>/</span>
+
+            <a href="{{ url_for('programs') }}#sequence-modelling">
+                Sequence Modelling
+            </a>
+
+            <span>/</span>
+
+            <strong>Model Comparison</strong>
+
+        </div>
+
+        <div class="seq-model-tabs">
+
+            {% for id, info in sequence_navigation.items() %}
+
+            <a href="{{ url_for('sequence_model', model_id=id) }}"
+               class="seq-model-tab">
+
+                {{ info.short_name }}
+
+            </a>
+
+            {% endfor %}
+
+            <a href="{{ url_for('sequence_comparison') }}"
+               class="seq-model-tab active">
+
+                Comparison
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         2. COMPARISON HERO
+         ================================================= -->
+
+    <section class="seq-hero cmp-hero">
+
+        <div class="seq-hero-content">
+
+            <p class="seq-eyebrow">
+
+                SEQUENCE MODELLING · MODEL EVALUATION
+
+            </p>
+
+            <h1>RNN, LSTM and GRU Comparison</h1>
+
+            <p>
+
+                Compare the forecasting performance,
+                computational efficiency and architectural
+                characteristics of three recurrent neural
+                network models trained on the same historical
+                daily minimum temperature dataset.
+
+            </p>
+
+            <div class="seq-hero-tags">
+
+                <span>3 Deep Learning Models</span>
+
+                <span>7-Day Forecasting</span>
+
+                <span>Common Test Dataset</span>
+
+                <span>PyTorch</span>
+
+            </div>
+
+        </div>
+
+        <div class="cmp-hero-symbol">
+
+            <div class="cmp-symbol-bar cmp-symbol-rnn"></div>
+
+            <div class="cmp-symbol-bar cmp-symbol-lstm"></div>
+
+            <div class="cmp-symbol-bar cmp-symbol-gru"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         3. ERROR HANDLING
+         ================================================= -->
+
+    {% if error_message or not results %}
+
+    <section class="seq-error-card">
+
+        <div class="seq-error-icon">!</div>
+
+        <h2>Comparison Results Unavailable</h2>
+
+        <p>
+
+            {{ error_message or
+               'The saved model comparison results could not be loaded.' }}
+
+        </p>
+
+        <p>
+
+            Make sure that RNN, LSTM and GRU have been
+            trained successfully. Then execute the model
+            comparison program from the Deeplearning directory.
+
+        </p>
+
+        <pre>python Sequence_Modelling/model_comparison.py</pre>
+
+        <p>
+
+            Refresh this webpage after the comparison
+            results have been generated.
+
+        </p>
+
+        <a href="{{ url_for('programs') }}"
+           class="seq-button">
+
+            Return to All Programs
+
+        </a>
+
+    </section>
+
+    {% else %}
+
+
+    <!-- =================================================
+         4. COMPARISON OVERVIEW
+         ================================================= -->
+
+    <div class="seq-section-heading">
+
+        <div>
+
+            <h2>Comparison Overview</h2>
+
+            <p>
+                Summary of the common experimental configuration.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="seq-summary-grid">
+
+        {{ summary_card(
+            'Models Compared',
+            results.total_models,
+            'RNN, LSTM and GRU'
+        ) }}
+
+        {{ summary_card(
+            'Dataset Records',
+            dataset.total_records | format_integer,
+            'Historical temperature observations'
+        ) }}
+
+        {{ summary_card(
+            'Input Sequence',
+            configuration.sequence_length ~ ' Days',
+            'Consecutive historical observations'
+        ) }}
+
+        {{ summary_card(
+            'Forecast Horizon',
+            configuration.forecast_horizon ~ ' Days',
+            'Direct multi-step prediction'
+        ) }}
+
+    </div>
+
+
+    <!-- =================================================
+         5. BEST-PERFORMING MODEL
+         ================================================= -->
+
+    {% if best_model %}
+
+    <section class="cmp-best-card">
+
+        <div class="cmp-best-header">
+
+            <div class="cmp-best-intro">
+
+                <div class="cmp-trophy-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         width="30"
+                         height="30"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M8 21h8"/>
+
+                        <path d="M12 17v4"/>
+
+                        <path d="M7 4h10v7a5 5 0 0 1-10 0z"/>
+
+                        <path d="M7 6H3v2a4 4 0 0 0 4 4"/>
+
+                        <path d="M17 6h4v2a4 4 0 0 1-4 4"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <p class="cmp-best-eyebrow">
+
+                        BEST-PERFORMING MODEL
+
+                    </p>
+
+                    <h2>{{ best_model.model }}</h2>
+
+                    <p>{{ best_model.full_name }}</p>
+
+                </div>
+
+            </div>
+
+            <span class="cmp-rank-badge">
+
+                Rank #{{ best_model.rank }}
+
+            </span>
+
+        </div>
+
+        <p class="cmp-best-description">
+
+            {% if tied_best_models | length > 1 %}
+
+                The following models share the lowest test RMSE:
+                {{ tied_best_models | join(', ') }}.
+                {{ best_model.model }} is displayed as the
+                representative model in the saved ranking.
+
+            {% else %}
+
+                {{ best_model.model }} achieved the lowest
+                overall test RMSE among the three evaluated
+                sequence modelling architectures.
+
+            {% endif %}
+
+        </p>
+
+        <div class="cmp-best-metrics">
+
+            <div>
+
+                <span>MAE</span>
+
+                <strong>
+                    {{ best_model.mae | format_number(4) }}
+                </strong>
+
+                <small>°C</small>
+
+            </div>
+
+            <div>
+
+                <span>MSE</span>
+
+                <strong>
+                    {{ best_model.mse | format_number(4) }}
+                </strong>
+
+                <small>°C²</small>
+
+            </div>
+
+            <div>
+
+                <span>RMSE</span>
+
+                <strong>
+                    {{ best_model.rmse | format_number(4) }}
+                </strong>
+
+                <small>°C</small>
+
+            </div>
+
+            <div>
+
+                <span>R² Score</span>
+
+                <strong>
+                    {{ best_model.r2 | format_number(4) }}
+                </strong>
+
+                <small>Unitless</small>
+
+            </div>
+
+        </div>
+
+        <div class="cmp-best-footer">
+
+            <p>
+
+                Ranking criterion:
+                {{ results.ranking_criterion }}
+
+            </p>
+
+            <a href="{{ url_for(
+                        'sequence_model',
+                        model_id=best_model.model | lower
+                     ) }}"
+               class="seq-button">
+
+                Explore {{ best_model.model }} Model &rarr;
+
+            </a>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         6. SECTION NAVIGATION
+         ================================================= -->
+
+    <nav class="seq-section-navigation"
+         aria-label="Comparison sections">
+
+        <a href="#ranking">Model Ranking</a>
+
+        <a href="#performance">Performance</a>
+
+        <a href="#efficiency">Efficiency</a>
+
+        <a href="#architecture">Architecture</a>
+
+        <a href="#training">Training</a>
+
+        <a href="#predictions">Predictions</a>
+
+        <a href="#forecast">Seven-Day Forecast</a>
+
+        <a href="#horizon">Horizon Errors</a>
+
+        <a href="#baseline">Baseline</a>
+
+        <a href="#conclusion">Conclusion</a>
+
+    </nav>
+
+
+    <!-- =================================================
+         7. MODEL RANKING
+         ================================================= -->
+
+    <section class="seq-section" id="ranking">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Model Performance Ranking</h2>
+
+                <p>
+
+                    Models ranked according to their overall
+                    test Root Mean Squared Error.
+
+                </p>
+
+            </div>
+
+            <span class="seq-section-tag">
+
+                Lower RMSE is Better
+
+            </span>
+
+        </div>
+
+        <div class="cmp-ranking-grid">
+
+            {% for row in ranking %}
+
+            <article class="cmp-ranking-card
+                            cmp-model-{{ row.model | lower }}">
+
+                <div class="cmp-ranking-top">
+
+                    <span class="cmp-ranking-number">
+
+                        #{{ row.rank }}
+
+                    </span>
+
+                    {% if row.model in tied_best_models %}
+
+                    <span class="cmp-winner-tag">
+
+                        Lowest RMSE
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="cmp-model-symbol">
+
+                    {{ row.model }}
+
+                </div>
+
+                <h3>{{ row.full_name }}</h3>
+
+                <div class="cmp-ranking-rmse">
+
+                    <span>Overall Test RMSE</span>
+
+                    <strong>
+
+                        {{ row.rmse | format_number(4) }} °C
+
+                    </strong>
+
+                </div>
+
+                <div class="cmp-ranking-details">
+
+                    <div>
+
+                        <span>MAE</span>
+
+                        <strong>
+                            {{ row.mae | format_number(4) }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>R²</span>
+
+                        <strong>
+                            {{ row.r2 | format_number(4) }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Parameters</span>
+
+                        <strong>
+                            {{ row.total_parameters | format_integer }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Training Time</span>
+
+                        <strong>
+                            {{ row.training_time | format_duration }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <a href="{{ url_for(
+                            'sequence_model',
+                            model_id=row.model | lower
+                         ) }}"
+                   class="cmp-model-button">
+
+                    View Model Results &rarr;
+
+                </a>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         8. EVALUATION METRICS COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="performance">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Evaluation Metrics Comparison</h2>
+
+                <p>
+
+                    Compare the forecasting performance
+                    of all three models on the same test windows.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+
+                <h3>Overall Performance Comparison</h3>
+
+                <p>
+
+                    Metrics are calculated across all valid
+                    test windows and seven forecast horizons.
+
+                </p>
+
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table cmp-performance-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Rank</th>
+
+                            <th>Model</th>
+
+                            <th>MAE (°C) ↓</th>
+
+                            <th>MSE (°C²) ↓</th>
+
+                            <th>RMSE (°C) ↓</th>
+
+                            <th>R² ↑</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in ranking %}
+
+                        <tr>
+
+                            <td>
+
+                                <span class="cmp-table-rank">
+
+                                    {{ row.rank }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {{ model_label(row.model) }}
+
+                            </td>
+
+                            {% for key in ['mae', 'mse', 'rmse', 'r2'] %}
+
+                            <td class="
+                                {% if row.get(key) is not none
+                                      and best_models_by_category.get(
+                                          'best_' ~ key
+                                      ) == row.model %}
+                                    cmp-best-cell
+                                {% endif %}">
+
+                                {{ row.get(key) | format_number(4) }}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="cmp-table-note">
+
+                Highlighted values identify the model selected
+                for each metric in the saved comparison summary.
+                Equal values may occur.
+
+            </p>
+
+        </article>
+
+
+        <!-- PERFORMANCE CATEGORY WINNERS -->
+
+        <div class="cmp-category-grid">
+
+            {% for label, key, description in [
+
+                (
+                    'Lowest MAE',
+                    'best_mae',
+                    'Minimum absolute forecasting error'
+                ),
+
+                (
+                    'Lowest MSE',
+                    'best_mse',
+                    'Minimum squared forecasting error'
+                ),
+
+                (
+                    'Lowest RMSE',
+                    'best_rmse',
+                    'Minimum root mean squared error'
+                ),
+
+                (
+                    'Highest R²',
+                    'best_r2',
+                    'Highest coefficient of determination'
+                )
+
+            ] %}
+
+            {% set winner = best_models_by_category.get(key) %}
+
+            <article class="cmp-category-card">
+
+                <span>{{ label }}</span>
+
+                {% if winner %}
+
+                    {{ model_label(winner) }}
+
+                {% else %}
+
+                    <strong>N/A</strong>
+
+                {% endif %}
+
+                <small>{{ description }}</small>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- METRIC COMPARISON GRAPHS -->
+
+        <div class="seq-two-column">
+
+            {{ graph_card(
+                'mae_comparison',
+                'Mean Absolute Error Comparison',
+                'Lower MAE indicates a smaller average absolute forecasting error.'
+            ) }}
+
+            {{ graph_card(
+                'mse_comparison',
+                'Mean Squared Error Comparison',
+                'Lower MSE indicates smaller squared forecasting errors.'
+            ) }}
+
+            {{ graph_card(
+                'rmse_comparison',
+                'Root Mean Squared Error Comparison',
+                'RMSE measures forecasting error in degrees Celsius.'
+            ) }}
+
+            {{ graph_card(
+                'r2_comparison',
+                'R² Score Comparison',
+                'Higher R² indicates better performance relative to the target mean.'
+            ) }}
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         9. COMPUTATIONAL EFFICIENCY
+         ================================================= -->
+
+    <section class="seq-section" id="efficiency">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Computational Efficiency</h2>
+
+                <p>
+
+                    Compare model complexity and observed
+                    training duration.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="cmp-category-grid">
+
+            <article class="cmp-category-card">
+
+                <span>Fastest Training</span>
+
+                {% if fastest_model %}
+
+                    {{ model_label(fastest_model.model) }}
+
+                    <small>
+                        {{ fastest_model.training_time | format_duration }}
+                    </small>
+
+                {% else %}
+
+                    <strong>N/A</strong>
+
+                {% endif %}
+
+            </article>
+
+            <article class="cmp-category-card">
+
+                <span>Fewest Parameters</span>
+
+                {% if efficient_model %}
+
+                    {{ model_label(efficient_model.model) }}
+
+                    <small>
+
+                        {{ efficient_model.total_parameters
+                           | format_integer }} parameters
+
+                    </small>
+
+                {% else %}
+
+                    <strong>N/A</strong>
+
+                {% endif %}
+
+            </article>
+
+            <article class="cmp-category-card">
+
+                <span>Total Training Duration</span>
+
+                <strong>
+
+                    {{ comparison_statistics.total_training_time
+                       | format_duration }}
+
+                </strong>
+
+                <small>Combined model training time</small>
+
+            </article>
+
+            <article class="cmp-category-card">
+
+                <span>Combined Parameters</span>
+
+                <strong>
+
+                    {{ comparison_statistics.total_parameters
+                       | format_integer }}
+
+                </strong>
+
+                <small>Sum across the three models</small>
+
+            </article>
+
+        </div>
+
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+
+                <h3>Training Efficiency Comparison</h3>
+
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Model</th>
+
+                            <th>Trainable Parameters</th>
+
+                            <th>Training Duration</th>
+
+                            <th>Final Training Loss</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in model_summary %}
+
+                        <tr>
+
+                            <td>
+                                {{ model_label(row.model) }}
+                            </td>
+
+                            <td class="
+                                {% if best_models_by_category.fewest_parameters
+                                      == row.model %}
+                                    cmp-best-cell
+                                {% endif %}">
+
+                                {{ row.total_parameters | format_integer }}
+
+                            </td>
+
+                            <td class="
+                                {% if best_models_by_category.fastest_training
+                                      == row.model %}
+                                    cmp-best-cell
+                                {% endif %}">
+
+                                {{ row.training_time | format_duration }}
+
+                            </td>
+
+                            <td class="
+                                {% if best_models_by_category.lowest_training_loss
+                                      == row.model %}
+                                    cmp-best-cell
+                                {% endif %}">
+
+                                {{ row.final_training_loss | format_number(6) }}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+        <div class="seq-two-column">
+
+            {{ graph_card(
+                'training_time_comparison',
+                'Training Duration Comparison',
+                'Observed training time for each model on the execution device.'
+            ) }}
+
+            {{ graph_card(
+                'parameter_comparison',
+                'Trainable Parameter Comparison',
+                'Comparison of the number of trainable model parameters.'
+            ) }}
+
+        </div>
+
+        <div class="seq-information-note">
+
+            <strong>Computational Trade-Off</strong>
+
+            <p>
+
+                A model with fewer parameters is generally
+                smaller, but it is not necessarily the fastest
+                or most accurate. Training duration also depends
+                on the implementation, hardware and execution
+                conditions.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         10. ARCHITECTURE COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="architecture">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Model Architecture Comparison</h2>
+
+                <p>
+
+                    Understand the architectural differences
+                    between the three recurrent networks.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="seq-three-column">
+
+            {% for id, info in sequence_navigation.items() %}
+
+            <article class="seq-panel cmp-architecture-card
+                            cmp-model-{{ id }}">
+
+                <div class="cmp-model-symbol">
+
+                    {{ info.short_name }}
+
+                </div>
+
+                <h3>{{ info.name }}</h3>
+
+                <p>{{ info.concept }}</p>
+
+                <div class="cmp-architecture-flow">
+
+                    <div class="cmp-flow-block">
+
+                        Input Sequence
+
+                        <small>
+
+                            {{ configuration.sequence_length }} × 1
+
+                        </small>
+
+                    </div>
+
+                    <span class="cmp-flow-arrow">&darr;</span>
+
+                    <div class="cmp-flow-block cmp-flow-recurrent">
+
+                        {{ info.short_name }} Layer
+
+                        <small>
+
+                            {{ configuration.hidden_size }} Hidden Units
+
+                        </small>
+
+                    </div>
+
+                    <span class="cmp-flow-arrow">&darr;</span>
+
+                    <div class="cmp-flow-block">
+
+                        Final Hidden State
+
+                    </div>
+
+                    <span class="cmp-flow-arrow">&darr;</span>
+
+                    <div class="cmp-flow-block">
+
+                        Fully Connected Layer
+
+                        <small>
+
+                            {{ configuration.hidden_size }}
+
+                            &rarr;
+
+                            {{ configuration.forecast_horizon }}
+
+                        </small>
+
+                    </div>
+
+                    <span class="cmp-flow-arrow">&darr;</span>
+
+                    <div class="cmp-flow-block cmp-flow-output">
+
+                        Seven-Day Forecast
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ARCHITECTURAL CHARACTERISTICS TABLE -->
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+
+                <h3>Architectural Characteristics</h3>
+
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table cmp-architecture-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Characteristic</th>
+
+                            {% for id, info in sequence_navigation.items() %}
+
+                            <th>
+                                {{ model_label(info.short_name) }}
+                            </th>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for label, key in [
+
+                            ('Model Type', 'name'),
+
+                            ('Activation Functions', 'activation'),
+
+                            ('Gating Mechanism', 'gates'),
+
+                            ('Hidden State', 'hidden_state'),
+
+                            ('Separate Cell State', 'cell_state'),
+
+                            ('Learning Method', 'learning_method'),
+
+                            ('Difficulty', 'difficulty')
+
+                        ] %}
+
+                        <tr>
+
+                            <td>{{ label }}</td>
+
+                            {% for id, info in sequence_navigation.items() %}
+
+                            <td>
+
+                                {{ info.get(key, 'N/A') }}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                        <tr>
+
+                            <td>Hidden Units</td>
+
+                            {% for id, info in sequence_navigation.items() %}
+
+                            <td>{{ configuration.hidden_size }}</td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Trainable Parameters</td>
+
+                            {% for id, info in sequence_navigation.items() %}
+
+                            {% set matching_rows =
+                                model_summary
+                                | selectattr('model', 'equalto', info.short_name)
+                                | list
+                            %}
+
+                            <td>
+
+                                {% if matching_rows %}
+
+                                    {{ matching_rows[0].total_parameters
+                                       | format_integer }}
+
+                                {% else %}
+
+                                    N/A
+
+                                {% endif %}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Forecast Output Size</td>
+
+                            {% for id, info in sequence_navigation.items() %}
+
+                            <td>
+
+                                {{ configuration.forecast_horizon }}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         11. COMMON EXPERIMENTAL CONFIGURATION
+         ================================================= -->
+
+    <section class="seq-section">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Common Experimental Configuration</h2>
+
+                <p>
+
+                    Shared hyperparameters and dataset settings
+                    used for a consistent comparison.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="seq-config-grid">
+
+            {% set common_config = [
+
+                ('Input Sequence',
+                 configuration.sequence_length ~ ' Days'),
+
+                ('Forecast Horizon',
+                 configuration.forecast_horizon ~ ' Days'),
+
+                ('Hidden Units',
+                 configuration.hidden_size),
+
+                ('Recurrent Layers',
+                 configuration.num_layers),
+
+                ('Epochs',
+                 configuration.epochs),
+
+                ('Batch Size',
+                 configuration.batch_size),
+
+                ('Learning Rate',
+                 configuration.learning_rate),
+
+                ('Optimizer',
+                 configuration.optimizer),
+
+                ('Loss Function',
+                 configuration.loss_function),
+
+                ('Normalization',
+                 configuration.normalization),
+
+                ('Training Split',
+                 (configuration.train_ratio * 100) | int ~ '%'),
+
+                ('Testing Split',
+                 (configuration.test_ratio * 100) | int ~ '%'),
+
+                ('Training Sequences',
+                 dataset.training_sequences | format_integer),
+
+                ('Testing Sequences',
+                 dataset.testing_sequences | format_integer),
+
+                ('Execution Device',
+                 configuration.device | upper),
+
+                ('Forecasting Method',
+                 'Direct Multi-Step')
+
+            ] %}
+
+            {% for label, value in common_config %}
+
+            <article class="seq-config-card">
+
+                <span>{{ label }}</span>
+
+                <strong>{{ value }}</strong>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="seq-information-note">
+
+            <strong>Evaluation Methodology</strong>
+
+            <p>{{ results.evaluation_method }}</p>
+
+            <p>
+
+                All models use the same chronological dataset
+                split and forecast horizon. Normalization is
+                fitted using training observations only.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         12. TRAINING LOSS COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="training">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Training Loss Comparison</h2>
+
+                <p>
+
+                    Compare the learning behavior and final
+                    training loss of the three models.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {{ graph_card(
+            'training_loss_comparison',
+            'Epoch-Wise Training Loss Comparison',
+            'Training loss curves across the common number of epochs.'
+        ) }}
+
+        <div class="seq-two-column">
+
+            {{ graph_card(
+                'final_loss_comparison',
+                'Final Training Loss Comparison',
+                'Normalized training MSE at the final training epoch.'
+            ) }}
+
+            <article class="seq-panel">
+
+                <div class="seq-card-heading">
+
+                    <h3>Final Training Loss Summary</h3>
+
+                    <p>
+
+                        Final loss values from the saved
+                        training results.
+
+                    </p>
+
+                </div>
+
+                <div class="seq-table-wrapper">
+
+                    <table class="seq-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Model</th>
+
+                                <th>Final Loss</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in model_summary %}
+
+                            <tr>
+
+                                <td>
+
+                                    {{ model_label(row.model) }}
+
+                                </td>
+
+                                <td class="
+                                    {% if
+                                        best_models_by_category.lowest_training_loss
+                                        == row.model
+                                    %}
+                                        cmp-best-cell
+                                    {% endif %}">
+
+                                    {{ row.final_training_loss
+                                       | format_number(6) }}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="seq-information-note">
+
+                    <strong>Training Loss Interpretation</strong>
+
+                    <p>
+
+                        Lower training loss indicates a better
+                        fit to the training sequences. It does
+                        not necessarily indicate better
+                        forecasting performance on unseen data.
+
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         13. TEST PREDICTION COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="predictions">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Test Prediction Comparison</h2>
+
+                <p>
+
+                    Compare predicted and actual temperatures
+                    across the chronological test observations.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {{ graph_card(
+            'prediction_comparison',
+            'Actual vs Predicted Temperature Comparison',
+            'Actual observations and day-one forecasts from RNN, LSTM and GRU.'
+        ) }}
+
+        {{ graph_card(
+            'prediction_error_comparison',
+            'Prediction Error Comparison',
+            'Day-one forecasting residuals for all three recurrent models.'
+        ) }}
+
+        <div class="seq-information-note">
+
+            <strong>Graph Interpretation</strong>
+
+            <p>
+
+                A predicted temperature curve that follows
+                the actual observations closely indicates
+                better day-one forecasting behavior.
+                Residuals closer to zero indicate smaller
+                prediction errors.
+
+            </p>
+
+            <p>
+
+                These time-series graphs show the first
+                forecast horizon. Overall evaluation metrics
+                include all seven forecast horizons.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         14. SEVEN-DAY FORECAST COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="forecast">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Seven-Day Temperature Forecast Comparison</h2>
+
+                <p>
+
+                    Compare the future temperature predictions
+                    generated by the three trained models.
+
+                </p>
+
+            </div>
+
+            <span class="seq-section-tag">
+
+                7-Day Forecast
+
+            </span>
+
+        </div>
+
+        <div class="seq-information-note">
+
+            <strong>Historical Forecast Period</strong>
+
+            <p>
+
+                The final dataset observation is dated
+                {{ dataset.end_date | format_date }}.
+
+                The following predictions correspond to
+                the seven days after this observation,
+                rather than the current calendar date.
+
+            </p>
+
+        </div>
+
+
+        <!-- SEVEN-DAY FORECAST CARDS -->
+
+        <div class="cmp-forecast-grid">
+
+            {% for row in forecast_comparison %}
+
+            <article class="cmp-forecast-card">
+
+                <div class="cmp-forecast-header">
+
+                    <strong>Day {{ row.day }}</strong>
+
+                    <span>
+
+                        {{ row.date | format_date }}
+
+                    </span>
+
+                </div>
+
+                <div class="cmp-forecast-values">
+
+                    <div class="cmp-forecast-value cmp-text-rnn">
+
+                        <span>RNN</span>
+
+                        <strong>
+
+                            {{ row.rnn | format_number(2) }}°C
+
+                        </strong>
+
+                    </div>
+
+                    <div class="cmp-forecast-value cmp-text-lstm">
+
+                        <span>LSTM</span>
+
+                        <strong>
+
+                            {{ row.lstm | format_number(2) }}°C
+
+                        </strong>
+
+                    </div>
+
+                    <div class="cmp-forecast-value cmp-text-gru">
+
+                        <span>GRU</span>
+
+                        <strong>
+
+                            {{ row.gru | format_number(2) }}°C
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- FORECAST COMPARISON GRAPH -->
+
+        {{ graph_card(
+            'seven_day_comparison',
+            'Seven-Day Forecast Comparison Graph',
+            'Predicted daily minimum temperatures generated by all three models.'
+        ) }}
+
+
+        <!-- FORECAST COMPARISON TABLE -->
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+
+                <h3>Seven-Day Forecast Results</h3>
+
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Forecast Day</th>
+
+                            <th>Date</th>
+
+                            <th>RNN (°C)</th>
+
+                            <th>LSTM (°C)</th>
+
+                            <th>GRU (°C)</th>
+
+                            <th>Model Spread (°C)</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in forecast_comparison %}
+
+                        {% set temperatures = [
+
+                            row.rnn,
+
+                            row.lstm,
+
+                            row.gru
+
+                        ] %}
+
+                        <tr>
+
+                            <td>Day {{ row.day }}</td>
+
+                            <td>
+
+                                {{ row.date | format_date }}
+
+                            </td>
+
+                            <td class="cmp-text-rnn">
+
+                                {{ row.rnn | format_number(4) }}
+
+                            </td>
+
+                            <td class="cmp-text-lstm">
+
+                                {{ row.lstm | format_number(4) }}
+
+                            </td>
+
+                            <td class="cmp-text-gru">
+
+                                {{ row.gru | format_number(4) }}
+
+                            </td>
+
+                            <td>
+
+                                {{
+                                    (
+                                        (temperatures | max)
+                                        -
+                                        (temperatures | min)
+                                    ) | format_number(4)
+                                }}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="cmp-table-note">
+
+                Model spread is the difference between the
+                highest and lowest predicted temperatures
+                for a particular forecast day. It measures
+                disagreement between models, not forecast error.
+
+            </p>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         15. HORIZON-WISE ERROR COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="horizon">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Horizon-Wise Forecasting Performance</h2>
+
+                <p>
+
+                    Compare test RMSE separately for each
+                    forecast horizon.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Forecast Horizon</th>
+
+                            <th>RNN RMSE</th>
+
+                            <th>LSTM RMSE</th>
+
+                            <th>GRU RMSE</th>
+
+                            <th>Lowest RMSE Model</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in horizon_comparison %}
+
+                        {% set winners =
+                            row.best_models | default([row.best_model])
+                        %}
+
+                        <tr>
+
+                            <td>Day {{ row.day }}</td>
+
+                            <td class="
+                                {% if 'RNN' in winners %}
+                                    cmp-best-cell
+                                {% endif %}">
+
+                                {{ row.rnn | format_number(4) }}
+
+                            </td>
+
+                            <td class="
+                                {% if 'LSTM' in winners %}
+                                    cmp-best-cell
+                                {% endif %}">
+
+                                {{ row.lstm | format_number(4) }}
+
+                            </td>
+
+                            <td class="
+                                {% if 'GRU' in winners %}
+                                    cmp-best-cell
+                                {% endif %}">
+
+                                {{ row.gru | format_number(4) }}
+
+                            </td>
+
+                            <td>
+
+                                {% for winner in winners %}
+
+                                    {{ model_label(winner) }}
+
+                                {% endfor %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="cmp-table-note">
+
+                All RMSE values are expressed in degrees Celsius.
+                Highlighted cells indicate the lowest error
+                for each forecast horizon.
+
+            </p>
+
+        </article>
+
+        {{ graph_card(
+            'horizon_error_comparison',
+            'Horizon-Wise RMSE Comparison',
+            'Comparison of forecasting error from Day 1 through Day 7.'
+        ) }}
+
+    </section>
+
+
+    <!-- =================================================
+         16. PERSISTENCE BASELINE COMPARISON
+         ================================================= -->
+
+    <section class="seq-section" id="baseline">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Persistence Baseline Comparison</h2>
+
+                <p>
+
+                    Evaluate whether the trained neural networks
+                    improve upon a simple forecasting method.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="seq-information-note">
+
+            <strong>Persistence Forecasting</strong>
+
+            <p>
+
+                The persistence baseline predicts that the
+                last observed temperature will remain
+                unchanged throughout all seven forecast days.
+
+            </p>
+
+        </div>
+
+        {% if baseline_metrics %}
+
+        <div class="seq-summary-grid">
+
+            {{ summary_card(
+                'Baseline MAE',
+                baseline_metrics.mae | format_number(4),
+                'Degrees Celsius'
+            ) }}
+
+            {{ summary_card(
+                'Baseline MSE',
+                baseline_metrics.mse | format_number(4),
+                'Squared degrees Celsius'
+            ) }}
+
+            {{ summary_card(
+                'Baseline RMSE',
+                baseline_metrics.rmse | format_number(4),
+                'Degrees Celsius'
+            ) }}
+
+            {{ summary_card(
+                'Baseline R²',
+                baseline_metrics.r2 | format_number(4),
+                'Coefficient of determination'
+            ) }}
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-card-heading">
+
+                <h3>Model Improvement over Persistence</h3>
+
+            </div>
+
+            <div class="seq-table-wrapper">
+
+                <table class="seq-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Model</th>
+
+                            <th>Model RMSE</th>
+
+                            <th>Baseline RMSE</th>
+
+                            <th>RMSE Improvement</th>
+
+                            <th>Result</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in model_summary %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ model_label(row.model) }}
+
+                            </td>
+
+                            <td>
+
+                                {{ row.rmse | format_number(4) }}
+
+                            </td>
+
+                            <td>
+
+                                {{ row.baseline_rmse | format_number(4) }}
+
+                            </td>
+
+                            <td>
+
+                                {% if row.baseline_improvement is not none %}
+
+                                <span class="
+                                    {% if row.baseline_improvement > 0 %}
+                                        seq-positive
+                                    {% elif row.baseline_improvement < 0 %}
+                                        seq-negative
+                                    {% endif %}">
+
+                                    {{ row.baseline_improvement
+                                       | format_number(2) }}%
+
+                                </span>
+
+                                {% else %}
+
+                                    N/A
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if row.rmse < row.baseline_rmse %}
+
+                                    <span class="seq-positive">
+
+                                        Better than baseline
+
+                                    </span>
+
+                                {% elif row.rmse > row.baseline_rmse %}
+
+                                    <span class="seq-negative">
+
+                                        Worse than baseline
+
+                                    </span>
+
+                                {% else %}
+
+                                    Equal performance
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+        {% endif %}
+
+        {{ graph_card(
+            'baseline_comparison',
+            'Neural Networks vs Persistence Baseline',
+            'Comparison of overall test RMSE against the common persistence baseline.'
+        ) }}
+
+    </section>
+
+
+    <!-- =================================================
+         17. MODEL ADVANTAGES AND LIMITATIONS
+         ================================================= -->
+
+    <section class="seq-section">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Architectural Strengths and Limitations</h2>
+
+                <p>
+
+                    Compare the theoretical characteristics
+                    of each recurrent architecture.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="seq-three-column">
+
+            {% for id, info in sequence_navigation.items() %}
+
+            <article class="seq-panel cmp-characteristic-card
+                            cmp-model-{{ id }}">
+
+                <div class="cmp-model-symbol">
+
+                    {{ info.short_name }}
+
+                </div>
+
+                <h3>{{ info.name }}</h3>
+
+                <h4 class="cmp-advantage-heading">
+
+                    Advantages
+
+                </h4>
+
+                <ul class="seq-feature-list">
+
+                    {% for advantage in info.advantages %}
+
+                    <li>{{ advantage }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+                <h4 class="cmp-limitation-heading">
+
+                    Limitations
+
+                </h4>
+
+                <ul class="seq-feature-list">
+
+                    {% for limitation in info.limitations %}
+
+                    <li>{{ limitation }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         18. FINAL PERFORMANCE INTERPRETATION
+         ================================================= -->
+
+    <section class="seq-section" id="conclusion">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Final Comparison and Conclusion</h2>
+
+                <p>
+
+                    Summary of the observed experimental results.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <article class="seq-panel cmp-conclusion-panel">
+
+            {% if best_model %}
+
+            <div class="cmp-conclusion-item">
+
+                <span class="cmp-conclusion-number">01</span>
+
+                <div>
+
+                    <h3>Best Overall Forecasting Performance</h3>
+
+                    <p>
+
+                        {{ best_model.model }} is the
+                        first-ranked model in the saved
+                        comparison, with an overall test RMSE of
+
+                        <strong>
+
+                            {{ best_model.rmse | format_number(4) }} °C.
+
+                        </strong>
+
+                        {% if tied_best_models | length > 1 %}
+
+                            The lowest RMSE is shared by
+                            {{ tied_best_models | join(', ') }}.
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if fastest_model %}
+
+            <div class="cmp-conclusion-item">
+
+                <span class="cmp-conclusion-number">02</span>
+
+                <div>
+
+                    <h3>Fastest Observed Training</h3>
+
+                    <p>
+
+                        {{ fastest_model.model }} recorded
+                        the shortest training duration of
+
+                        <strong>
+
+                            {{ fastest_model.training_time
+                               | format_duration }}.
+
+                        </strong>
+
+                        This result reflects the hardware
+                        and training configuration used
+                        in this experiment.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if efficient_model %}
+
+            <div class="cmp-conclusion-item">
+
+                <span class="cmp-conclusion-number">03</span>
+
+                <div>
+
+                    <h3>Smallest Model by Parameter Count</h3>
+
+                    <p>
+
+                        {{ efficient_model.model }} contains
+
+                        <strong>
+
+                            {{ efficient_model.total_parameters
+                               | format_integer }}
+
+                        </strong>
+
+                        trainable parameters, making it the
+                        smallest of the three architectures
+                        by parameter count.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if highest_r2_model %}
+
+            <div class="cmp-conclusion-item">
+
+                <span class="cmp-conclusion-number">04</span>
+
+                <div>
+
+                    <h3>Highest Coefficient of Determination</h3>
+
+                    <p>
+
+                        {{ highest_r2_model.model }} achieved
+                        the highest saved R² score of
+
+                        <strong>
+
+                            {{ highest_r2_model.r2
+                               | format_number(4) }}.
+
+                        </strong>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if best_model
+                  and best_model.baseline_improvement is not none %}
+
+            <div class="cmp-conclusion-item">
+
+                <span class="cmp-conclusion-number">05</span>
+
+                <div>
+
+                    <h3>Comparison with Persistence Forecasting</h3>
+
+                    <p>
+
+                        {% if best_model.baseline_improvement > 0 %}
+
+                            {{ best_model.model }} reduced
+                            the test RMSE by
+
+                            <strong>
+
+                                {{ best_model.baseline_improvement
+                                   | format_number(2) }}%
+
+                            </strong>
+
+                            relative to the persistence baseline.
+
+                        {% elif best_model.baseline_improvement < 0 %}
+
+                            The persistence baseline performed
+                            better than {{ best_model.model }}
+                            in terms of overall test RMSE.
+
+                        {% else %}
+
+                            {{ best_model.model }} and the
+                            persistence baseline achieved
+                            equal overall test RMSE.
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="cmp-conclusion-item">
+
+                <span class="cmp-conclusion-number">06</span>
+
+                <div>
+
+                    <h3>Experimental Conclusion</h3>
+
+                    <p>
+
+                        RNN, LSTM and GRU demonstrate different
+                        approaches to learning temporal
+                        dependencies from sequential data.
+                        Their observed forecasting performance,
+                        model complexity and training duration
+                        provide different practical trade-offs.
+
+                    </p>
+
+                    <p>
+
+                        The ranking applies to this historical
+                        dataset and experimental configuration.
+                        It does not establish that the same model
+                        will perform best on every dataset or
+                        future forecasting task.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         19. COMPARISON ARTIFACTS
+         ================================================= -->
+
+    <section class="seq-section">
+
+        <div class="seq-section-heading">
+
+            <div>
+
+                <h2>Comparison Artifacts</h2>
+
+                <p>
+
+                    Saved results and generated visualizations.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <article class="seq-panel">
+
+            <div class="seq-detail-list">
+
+                <div>
+
+                    <span>Comparison Program</span>
+
+                    <strong>
+
+                        Sequence_Modelling/model_comparison.py
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Comparison Results</span>
+
+                    <strong>
+
+                        results/comparison/comparison_results.json
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Models Compared</span>
+
+                    <strong>
+
+                        {{ results.models | join(', ') }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Ranking Criterion</span>
+
+                    <strong>
+
+                        {{ results.ranking_criterion }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Average Model RMSE</span>
+
+                    <strong>
+
+                        {{ comparison_statistics.average_rmse
+                           | format_number(4) }} °C
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Available Comparison Graphs</span>
+
+                    <strong>
+
+                        {{ available_graph_count }} /
+                        {{ graphs | length }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Results Generated At</span>
+
+                    <strong>
+
+                        {{ results.generated_at
+                           | replace('T', ' ') }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         20. BOTTOM NAVIGATION
+         ================================================= -->
+
+    <section class="seq-bottom-banner">
+
+        <div>
+
+            <h2>Explore Individual Model Results</h2>
+
+            <p>
+
+                Review each model's architecture, training
+                history, evaluation metrics and seven-day
+                temperature predictions.
+
+            </p>
+
+        </div>
+
+        <div class="cmp-bottom-actions">
+
+            {% for id, info in sequence_navigation.items() %}
+
+            <a href="{{ url_for('sequence_model', model_id=id) }}"
+               class="cmp-outline-button cmp-model-{{ id }}">
+
+                {{ info.short_name }}
+
+            </a>
+
+            {% endfor %}
+
+            <a href="{{ url_for('home') }}"
+               class="seq-button">
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

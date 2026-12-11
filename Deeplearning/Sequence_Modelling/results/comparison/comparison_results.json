@@ -1,0 +1,309 @@
+{
+    "title": "RNN, LSTM and GRU Model Comparison",
+    "description": "Comparative analysis of three recurrent neural network architectures for seven-day minimum temperature forecasting.",
+    "generated_at": "2026-12-11T12:03:29",
+    "total_models": 3,
+    "models": [
+        "RNN",
+        "LSTM",
+        "GRU"
+    ],
+    "dataset": {
+        "name": "Daily Minimum Temperature",
+        "filename": "daily-min-temperature.csv",
+        "date_format": "DD-MM-YYYY",
+        "total_records": 3650,
+        "start_date": "1981-01-01",
+        "end_date": "1990-12-31",
+        "minimum_temperature": 0.0,
+        "maximum_temperature": 26.299999237060547,
+        "average_temperature": 11.177753448486328,
+        "missing_dates_count": 2,
+        "missing_dates": [
+            "1984-12-31",
+            "1988-12-31"
+        ],
+        "training_records": 2920,
+        "testing_records": 730,
+        "training_start_date": "1981-01-01",
+        "training_end_date": "1988-12-30",
+        "testing_start_date": "1989-01-01",
+        "testing_end_date": "1990-12-31",
+        "training_sequences": 2848,
+        "testing_sequences": 694,
+        "excluded_gap_windows": 72,
+        "excluded_boundary_windows": 0
+    },
+    "configuration": {
+        "sequence_length": 30,
+        "forecast_horizon": 7,
+        "hidden_size": 32,
+        "num_layers": 1,
+        "epochs": 50,
+        "batch_size": 32,
+        "learning_rate": 0.001,
+        "optimizer": "Adam",
+        "loss_function": "Mean Squared Error",
+        "normalization": "Min-Max",
+        "train_ratio": 0.8,
+        "test_ratio": 0.2,
+        "device": "cpu"
+    },
+    "evaluation_method": "Rolling-origin test evaluation using direct seven-day forecasts. Overall metrics are calculated across all test windows and seven forecast horizons.",
+    "ranking_criterion": "Lowest overall test RMSE",
+    "model_summary": [
+        {
+            "model": "RNN",
+            "full_name": "Recurrent Neural Network",
+            "mae": 2.108368118023274,
+            "mse": 7.338158894581013,
+            "rmse": 2.7089036333138563,
+            "r2": 0.5602465332381795,
+            "training_time": 22.571797599986894,
+            "total_parameters": 1351,
+            "final_training_loss": 0.011995359789580107,
+            "baseline_rmse": 3.3122211388363887,
+            "baseline_improvement": 18.21489206890585
+        },
+        {
+            "model": "LSTM",
+            "full_name": "Long Short-Term Memory",
+            "mae": 2.092720037259502,
+            "mse": 7.271307928649046,
+            "rmse": 2.6965362835773314,
+            "r2": 0.5642527075997987,
+            "training_time": 45.27941470002406,
+            "total_parameters": 4711,
+            "final_training_loss": 0.011906435613761122,
+            "baseline_rmse": 3.3122211388363887,
+            "baseline_improvement": 18.588277456479023
+        },
+        {
+            "model": "GRU",
+            "full_name": "Gated Recurrent Unit",
+            "mae": 2.0663009124952563,
+            "mse": 7.0969010520757845,
+            "rmse": 2.6640009482122533,
+            "r2": 0.5747043794294767,
+            "training_time": 103.62340939999558,
+            "total_parameters": 3591,
+            "final_training_loss": 0.011819596951722765,
+            "baseline_rmse": 3.3122211388363887,
+            "baseline_improvement": 19.57055895283189
+        }
+    ],
+    "ranking": [
+        {
+            "rank": 1,
+            "model": "GRU",
+            "full_name": "Gated Recurrent Unit",
+            "mae": 2.0663009124952563,
+            "mse": 7.0969010520757845,
+            "rmse": 2.6640009482122533,
+            "r2": 0.5747043794294767,
+            "training_time": 103.62340939999558,
+            "total_parameters": 3591,
+            "final_training_loss": 0.011819596951722765,
+            "baseline_rmse": 3.3122211388363887,
+            "baseline_improvement": 19.57055895283189
+        },
+        {
+            "rank": 2,
+            "model": "LSTM",
+            "full_name": "Long Short-Term Memory",
+            "mae": 2.092720037259502,
+            "mse": 7.271307928649046,
+            "rmse": 2.6965362835773314,
+            "r2": 0.5642527075997987,
+            "training_time": 45.27941470002406,
+            "total_parameters": 4711,
+            "final_training_loss": 0.011906435613761122,
+            "baseline_rmse": 3.3122211388363887,
+            "baseline_improvement": 18.588277456479023
+        },
+        {
+            "rank": 3,
+            "model": "RNN",
+            "full_name": "Recurrent Neural Network",
+            "mae": 2.108368118023274,
+            "mse": 7.338158894581013,
+            "rmse": 2.7089036333138563,
+            "r2": 0.5602465332381795,
+            "training_time": 22.571797599986894,
+            "total_parameters": 1351,
+            "final_training_loss": 0.011995359789580107,
+            "baseline_rmse": 3.3122211388363887,
+            "baseline_improvement": 18.21489206890585
+        }
+    ],
+    "best_model": {
+        "rank": 1,
+        "model": "GRU",
+        "full_name": "Gated Recurrent Unit",
+        "mae": 2.0663009124952563,
+        "mse": 7.0969010520757845,
+        "rmse": 2.6640009482122533,
+        "r2": 0.5747043794294767,
+        "training_time": 103.62340939999558,
+        "total_parameters": 3591,
+        "final_training_loss": 0.011819596951722765,
+        "baseline_rmse": 3.3122211388363887,
+        "baseline_improvement": 19.57055895283189
+    },
+    "tied_best_models": [
+        "GRU"
+    ],
+    "best_models_by_category": {
+        "best_mae": "GRU",
+        "best_mse": "GRU",
+        "best_rmse": "GRU",
+        "best_r2": "GRU",
+        "fastest_training": "RNN",
+        "fewest_parameters": "RNN",
+        "lowest_training_loss": "GRU"
+    },
+    "baseline_metrics": {
+        "mae": 2.612041980948356,
+        "mse": 10.970808872554622,
+        "rmse": 3.3122211388363887,
+        "r2": 0.34255290677203365
+    },
+    "forecast_comparison": [
+        {
+            "day": 1,
+            "date": "1991-01-01",
+            "rnn": 12.9414,
+            "lstm": 12.9915,
+            "gru": 12.8568
+        },
+        {
+            "day": 2,
+            "date": "1991-01-02",
+            "rnn": 12.7689,
+            "lstm": 13.0911,
+            "gru": 13.1121
+        },
+        {
+            "day": 3,
+            "date": "1991-01-03",
+            "rnn": 13.024,
+            "lstm": 13.2646,
+            "gru": 13.2229
+        },
+        {
+            "day": 4,
+            "date": "1991-01-04",
+            "rnn": 13.6238,
+            "lstm": 13.6773,
+            "gru": 13.7322
+        },
+        {
+            "day": 5,
+            "date": "1991-01-05",
+            "rnn": 13.2875,
+            "lstm": 13.2071,
+            "gru": 13.5469
+        },
+        {
+            "day": 6,
+            "date": "1991-01-06",
+            "rnn": 13.1734,
+            "lstm": 13.0708,
+            "gru": 13.268
+        },
+        {
+            "day": 7,
+            "date": "1991-01-07",
+            "rnn": 12.9007,
+            "lstm": 12.9398,
+            "gru": 13.0317
+        }
+    ],
+    "horizon_comparison": [
+        {
+            "day": 1,
+            "rnn": 2.246051935523811,
+            "lstm": 2.2489216841969184,
+            "gru": 2.2288801189249674,
+            "best_model": "GRU",
+            "best_models": [
+                "GRU"
+            ]
+        },
+        {
+            "day": 2,
+            "rnn": 2.7067713220785805,
+            "lstm": 2.683842930213965,
+            "gru": 2.6357192580231605,
+            "best_model": "GRU",
+            "best_models": [
+                "GRU"
+            ]
+        },
+        {
+            "day": 3,
+            "rnn": 2.7656589263054214,
+            "lstm": 2.7360874664683736,
+            "gru": 2.708065659322635,
+            "best_model": "GRU",
+            "best_models": [
+                "GRU"
+            ]
+        },
+        {
+            "day": 4,
+            "rnn": 2.7167124729951584,
+            "lstm": 2.7049367765633847,
+            "gru": 2.694406561851697,
+            "best_model": "GRU",
+            "best_models": [
+                "GRU"
+            ]
+        },
+        {
+            "day": 5,
+            "rnn": 2.776548136421934,
+            "lstm": 2.768785373675047,
+            "gru": 2.7281766437738257,
+            "best_model": "GRU",
+            "best_models": [
+                "GRU"
+            ]
+        },
+        {
+            "day": 6,
+            "rnn": 2.8210369243553264,
+            "lstm": 2.822211278490355,
+            "gru": 2.7816168613417886,
+            "best_model": "GRU",
+            "best_models": [
+                "GRU"
+            ]
+        },
+        {
+            "day": 7,
+            "rnn": 2.880778911153233,
+            "lstm": 2.864365086637398,
+            "gru": 2.8265877439399207,
+            "best_model": "GRU",
+            "best_models": [
+                "GRU"
+            ]
+        }
+    ],
+    "graphs": {
+        "mae_comparison": "images/sequence/comparison/mae_comparison.png",
+        "mse_comparison": "images/sequence/comparison/mse_comparison.png",
+        "rmse_comparison": "images/sequence/comparison/rmse_comparison.png",
+        "r2_comparison": "images/sequence/comparison/r2_comparison.png",
+        "training_time_comparison": "images/sequence/comparison/training_time_comparison.png",
+        "parameter_comparison": "images/sequence/comparison/parameter_comparison.png",
+        "final_loss_comparison": "images/sequence/comparison/final_loss_comparison.png",
+        "training_loss_comparison": "images/sequence/comparison/training_loss_comparison.png",
+        "prediction_comparison": "images/sequence/comparison/prediction_comparison.png",
+        "prediction_error_comparison": "images/sequence/comparison/prediction_error_comparison.png",
+        "seven_day_comparison": "images/sequence/comparison/seven_day_comparison.png",
+        "horizon_error_comparison": "images/sequence/comparison/horizon_error_comparison.png",
+        "baseline_comparison": "images/sequence/comparison/baseline_comparison.png"
+    }
+}

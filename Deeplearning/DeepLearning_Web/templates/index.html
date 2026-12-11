@@ -1,117 +1,1121 @@
 
 {% extends "base.html" %}
 
-{% block title %}Dashboard | Deep Learning Lab{% endblock %}
+{% block title %}
+Dashboard | Deep Learning Lab
+{% endblock %}
 
-{% block page_heading %}Dashboard{% endblock %}
+{% block page_heading %}
+Dashboard
+{% endblock %}
+
+{% block page_subheading %}
+Explore neural networks, logic gates and sequence modelling
+{% endblock %}
 
 {% block content %}
 
-<div class="welcome-section">
-    <div>
-        <p class="eyebrow">WELCOME TO THE DEEP LEARNING LAB</p>
+<!-- ===================================================== -->
+<!-- 1. WELCOME SECTION                                    -->
+<!-- ===================================================== -->
 
-        <h1>Understand Neural Networks<br>Through Practical Programs</h1>
+<div class="welcome-section">
+
+    <div>
+
+        <p class="eyebrow">
+            WELCOME TO THE DEEP LEARNING LAB
+        </p>
+
+        <h1>
+            Understand Neural Networks<br>
+            Through Practical Programs
+        </h1>
 
         <p class="welcome-description">
             Explore perceptrons, multilayer neural networks,
-            logic gates, training processes and predictions
-            through five Python implementations.
+            recurrent neural networks, logic gate implementations
+            and seven-day temperature forecasting through
+            {{ total_programs }} practical Python implementations.
         </p>
 
-        <a href="{{ url_for('programs') }}" class="primary-button">
-            Explore Programs
-        </a>
+        <div class="welcome-actions">
+
+            <a href="{{ url_for('programs') }}"
+               class="primary-button">
+                Explore Programs
+            </a>
+
+            <a href="{{ url_for('sequence_comparison') }}"
+               class="welcome-secondary-button">
+                Compare Sequence Models
+            </a>
+
+        </div>
+
+        <div class="welcome-technologies">
+
+            <span>Python</span>
+            <span>NumPy</span>
+            <span>PyTorch</span>
+            <span>Matplotlib</span>
+            <span>Flask</span>
+
+        </div>
+
     </div>
+
 </div>
 
 
+<!-- ===================================================== -->
+<!-- 2. PROJECT OVERVIEW                                   -->
+<!-- ===================================================== -->
+
 <div class="section-heading">
+
     <div>
         <h2>Project Overview</h2>
-        <p>Explore the concepts covered in this laboratory.</p>
+
+        <p>
+            Explore the neural network architectures
+            implemented in this laboratory.
+        </p>
     </div>
+
 </div>
 
 
 <div class="stats-grid">
 
-    <div class="stat-card">
-        <p class="stat-label">Total Programs</p>
+    <div class="stat-card dashboard-stat-blue">
+
+        <p class="stat-label">
+            Total Programs
+        </p>
+
         <h2>{{ total_programs }}</h2>
+
         <span>Python implementations</span>
+
     </div>
 
-    <div class="stat-card">
-        <p class="stat-label">Program Categories</p>
-        <h2>02</h2>
-        <span>Perceptron and MLP</span>
+
+    <div class="stat-card dashboard-stat-cyan">
+
+        <p class="stat-label">
+            Perceptron
+        </p>
+
+        <h2>{{ perceptron_count }}</h2>
+
+        <span>OR and AND logic gates</span>
+
     </div>
 
-    <div class="stat-card">
-        <p class="stat-label">Logic Gates</p>
-        <h2>03</h2>
-        <span>OR, AND and XOR</span>
+
+    <div class="stat-card dashboard-stat-green">
+
+        <p class="stat-label">
+            Multilayer Perceptron
+        </p>
+
+        <h2>{{ mlp_count }}</h2>
+
+        <span>OR, AND and XOR gates</span>
+
     </div>
 
-    <div class="stat-card">
-        <p class="stat-label">Technology</p>
-        <h2>NumPy</h2>
-        <span>Neural networks from scratch</span>
+
+    <div class="stat-card dashboard-stat-purple">
+
+        <p class="stat-label">
+            Sequence Modelling
+        </p>
+
+        <h2>{{ sequence_count }}</h2>
+
+        <span>RNN, LSTM and GRU</span>
+
     </div>
 
 </div>
 
 
+<!-- ===================================================== -->
+<!-- 3. NEURAL NETWORK FOUNDATIONS                         -->
+<!-- ===================================================== -->
+
 <div class="section-heading">
+
     <div>
-        <h2>What You Will Learn</h2>
-        <p>Core concepts demonstrated by the five programs.</p>
+
+        <h2>Neural Network Foundations</h2>
+
+        <p>
+            Understand fundamental neural networks
+            through logic gate implementations.
+        </p>
+
     </div>
+
+</div>
+
+
+<div class="dashboard-foundation-grid">
+
+
+    <!-- PERCEPTRON CATEGORY -->
+
+    <div class="concept-card foundation-card">
+
+        <div class="foundation-header">
+
+            <div class="concept-icon">
+                P
+            </div>
+
+            <span class="dashboard-tag">
+                {{ perceptron_count }} Programs
+            </span>
+
+        </div>
+
+        <h3>Perceptron</h3>
+
+        <p>
+            Explore single-layer neural networks,
+            linear classification, weights, bias
+            and binary step activation functions.
+        </p>
+
+        <div class="foundation-program-list">
+
+            <a href="{{ url_for('program_detail',
+                                 program_id='perceptron_or') }}"
+               class="foundation-program-link">
+
+                <div>
+                    <strong>Perceptron OR Gate</strong>
+                    <small>Binary classification</small>
+                </div>
+
+                <span class="program-arrow">&rarr;</span>
+
+            </a>
+
+
+            <a href="{{ url_for('program_detail',
+                                 program_id='perceptron_and') }}"
+               class="foundation-program-link">
+
+                <div>
+                    <strong>Perceptron AND Gate</strong>
+                    <small>Linear decision boundary</small>
+                </div>
+
+                <span class="program-arrow">&rarr;</span>
+
+            </a>
+
+        </div>
+
+        <a href="{{ url_for('programs') }}#perceptron"
+           class="dashboard-outline-button">
+
+            Explore Perceptron Programs
+
+        </a>
+
+    </div>
+
+
+    <!-- MULTILAYER PERCEPTRON CATEGORY -->
+
+    <div class="concept-card foundation-card">
+
+        <div class="foundation-header">
+
+            <div class="concept-icon mlp-concept-icon">
+                M
+            </div>
+
+            <span class="dashboard-tag">
+                {{ mlp_count }} Programs
+            </span>
+
+        </div>
+
+        <h3>Multilayer Perceptron</h3>
+
+        <p>
+            Understand hidden layers, forward propagation,
+            backpropagation, gradient descent and
+            nonlinear classification.
+        </p>
+
+        <div class="foundation-program-list">
+
+            <a href="{{ url_for('program_detail',
+                                 program_id='mlp_or') }}"
+               class="foundation-program-link">
+
+                <div>
+                    <strong>MLP OR Gate</strong>
+                    <small>Feedforward neural network</small>
+                </div>
+
+                <span class="program-arrow">&rarr;</span>
+
+            </a>
+
+
+            <a href="{{ url_for('program_detail',
+                                 program_id='mlp_and') }}"
+               class="foundation-program-link">
+
+                <div>
+                    <strong>MLP AND Gate</strong>
+                    <small>Backpropagation learning</small>
+                </div>
+
+                <span class="program-arrow">&rarr;</span>
+
+            </a>
+
+
+            <a href="{{ url_for('program_detail',
+                                 program_id='mlp_xor') }}"
+               class="foundation-program-link">
+
+                <div>
+                    <strong>MLP XOR Gate</strong>
+                    <small>Nonlinear classification</small>
+                </div>
+
+                <span class="program-arrow">&rarr;</span>
+
+            </a>
+
+        </div>
+
+        <a href="{{ url_for('programs') }}#mlp"
+           class="dashboard-outline-button">
+
+            Explore MLP Programs
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- 4. SEQUENCE MODELLING INTRODUCTION                    -->
+<!-- ===================================================== -->
+
+<div class="section-heading">
+
+    <div>
+
+        <h2>Sequence Modelling</h2>
+
+        <p>
+            Learn recurrent neural network architectures
+            through seven-day minimum temperature forecasting.
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('sequence_comparison') }}"
+       class="dashboard-text-link">
+
+        Compare Models &rarr;
+
+    </a>
+
+</div>
+
+
+<div class="sequence-introduction">
+
+    <div class="sequence-intro-content">
+
+        <p class="sequence-eyebrow">
+            TIME-SERIES FORECASTING
+        </p>
+
+        <h2>
+            Predict Future Temperatures
+            Using Historical Observations
+        </h2>
+
+        <p>
+            RNN, LSTM and GRU models learn temporal
+            patterns from historical daily minimum
+            temperature observations and generate
+            predictions for the next seven consecutive days.
+        </p>
+
+        <p>
+            All three models use the same dataset,
+            chronological training and testing split,
+            input sequence length and forecasting horizon
+            to enable a consistent performance comparison.
+        </p>
+
+    </div>
+
+
+    <div class="sequence-intro-stats">
+
+        <div class="sequence-mini-stat">
+
+            <strong>3,650</strong>
+
+            <span>Temperature Records</span>
+
+        </div>
+
+        <div class="sequence-mini-stat">
+
+            <strong>30</strong>
+
+            <span>Input Days</span>
+
+        </div>
+
+        <div class="sequence-mini-stat">
+
+            <strong>7</strong>
+
+            <span>Forecast Days</span>
+
+        </div>
+
+        <div class="sequence-mini-stat">
+
+            <strong>80:20</strong>
+
+            <span>Train-Test Split</span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- 5. SEQUENCE MODELLING WORKFLOW                        -->
+<!-- ===================================================== -->
+
+<div class="dashboard-workflow">
+
+    <h3>Temperature Forecasting Workflow</h3>
+
+    <div class="workflow-steps">
+
+        <div class="workflow-step">
+
+            <div class="workflow-number">01</div>
+
+            <h4>Historical Data</h4>
+
+            <p>Daily minimum temperatures</p>
+
+        </div>
+
+
+        <div class="workflow-arrow">&rarr;</div>
+
+
+        <div class="workflow-step">
+
+            <div class="workflow-number">02</div>
+
+            <h4>Input Sequence</h4>
+
+            <p>Previous 30 days</p>
+
+        </div>
+
+
+        <div class="workflow-arrow">&rarr;</div>
+
+
+        <div class="workflow-step">
+
+            <div class="workflow-number">03</div>
+
+            <h4>Recurrent Model</h4>
+
+            <p>RNN, LSTM or GRU</p>
+
+        </div>
+
+
+        <div class="workflow-arrow">&rarr;</div>
+
+
+        <div class="workflow-step">
+
+            <div class="workflow-number">04</div>
+
+            <h4>Temperature Forecast</h4>
+
+            <p>Next seven days</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- 6. SEQUENCE MODEL CARDS                               -->
+<!-- ===================================================== -->
+
+<div class="section-heading">
+
+    <div>
+
+        <h2>Explore Sequence Models</h2>
+
+        <p>
+            View model architecture, training results,
+            evaluation metrics and temperature predictions.
+        </p>
+
+    </div>
+
+    <span class="dashboard-tag">
+
+        {{ trained_sequence_count }} / {{ sequence_count }}
+        Model Artifacts Available
+
+    </span>
+
+</div>
+
+
+<div class="dashboard-sequence-grid">
+
+    {% for model in sequence_status %}
+
+        {% set info = sequence_navigation[model.id] %}
+
+        <article class="dashboard-model-card
+                        dashboard-model-{{ model.id }}">
+
+
+            <!-- MODEL HEADER -->
+
+            <div class="dashboard-model-header">
+
+                <div class="dashboard-model-icon">
+
+                    {{ model.short_name }}
+
+                </div>
+
+                {% if model.results_available
+                      and model.model_available %}
+
+                    <span class="model-status status-ready">
+                        Artifacts Available
+                    </span>
+
+                {% elif model.results_available %}
+
+                    <span class="model-status status-ready">
+                        Results Available
+                    </span>
+
+                {% else %}
+
+                    <span class="model-status status-pending">
+                        Results Pending
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- MODEL DESCRIPTION -->
+
+            <h3>{{ model.short_name }}</h3>
+
+            <h4>{{ model.name }}</h4>
+
+            <p class="dashboard-model-description">
+
+                {{ info.description }}
+
+            </p>
+
+
+            <!-- MODEL CONFIGURATION -->
+
+            <div class="dashboard-model-details">
+
+                <div class="model-detail-row">
+
+                    <span>Input Sequence</span>
+
+                    <strong>30 Days</strong>
+
+                </div>
+
+                <div class="model-detail-row">
+
+                    <span>Forecast Horizon</span>
+
+                    <strong>7 Days</strong>
+
+                </div>
+
+                <div class="model-detail-row">
+
+                    <span>Hidden Units</span>
+
+                    <strong>32</strong>
+
+                </div>
+
+                <div class="model-detail-row">
+
+                    <span>Training Epochs</span>
+
+                    <strong>50</strong>
+
+                </div>
+
+                <div class="model-detail-row">
+
+                    <span>Activation</span>
+
+                    <strong>{{ info.activation }}</strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODEL RESULTS LINK -->
+
+            <a href="{{ url_for('sequence_model',
+                                 model_id=model.id) }}"
+               class="dashboard-model-button">
+
+                View {{ model.short_name }} Results
+
+                <span>&rarr;</span>
+
+            </a>
+
+        </article>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- 7. MODEL COMPARISON SUMMARY                           -->
+<!-- ===================================================== -->
+
+<div class="section-heading">
+
+    <div>
+
+        <h2>Sequence Model Performance</h2>
+
+        <p>
+            Compare the forecasting performance
+            of RNN, LSTM and GRU.
+        </p>
+
+    </div>
+
+</div>
+
+
+{% if comparison_available and best_sequence_model %}
+
+    <div class="dashboard-best-model">
+
+        <div class="best-model-information">
+
+            <p class="sequence-eyebrow">
+                LOWEST TEST RMSE
+            </p>
+
+            <h2>{{ best_sequence_model.model }}</h2>
+
+            <h3>{{ best_sequence_model.full_name }}</h3>
+
+            <p>
+                This model achieved the lowest overall
+                Root Mean Squared Error among the evaluated
+                sequence modelling architectures on the
+                historical test dataset.
+            </p>
+
+            <div class="best-model-meta">
+
+                <span>
+
+                    Parameters:
+
+                    <strong>
+                        {{ best_sequence_model.total_parameters
+                           | format_integer }}
+                    </strong>
+
+                </span>
+
+                <span>
+
+                    Training Time:
+
+                    <strong>
+                        {{ best_sequence_model.training_time
+                           | format_duration }}
+                    </strong>
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- EVALUATION METRICS -->
+
+        <div class="best-model-metrics">
+
+            <div class="best-metric-card">
+
+                <span>MAE</span>
+
+                <strong>
+                    {{ best_sequence_model.mae
+                       | format_number(4) }}
+                </strong>
+
+                <small>°C</small>
+
+            </div>
+
+
+            <div class="best-metric-card">
+
+                <span>MSE</span>
+
+                <strong>
+                    {{ best_sequence_model.mse
+                       | format_number(4) }}
+                </strong>
+
+                <small>°C²</small>
+
+            </div>
+
+
+            <div class="best-metric-card">
+
+                <span>RMSE</span>
+
+                <strong>
+                    {{ best_sequence_model.rmse
+                       | format_number(4) }}
+                </strong>
+
+                <small>°C</small>
+
+            </div>
+
+
+            <div class="best-metric-card">
+
+                <span>R² Score</span>
+
+                <strong>
+                    {{ best_sequence_model.r2
+                       | format_number(4) }}
+                </strong>
+
+                <small>Coefficient of Determination</small>
+
+            </div>
+
+        </div>
+
+
+        <!-- COMPARISON PAGE LINK -->
+
+        <div class="best-model-footer">
+
+            <p>
+                Ranking criterion: Lowest overall test RMSE
+            </p>
+
+            <a href="{{ url_for('sequence_comparison') }}"
+               class="primary-button">
+
+                View Complete Comparison &rarr;
+
+            </a>
+
+        </div>
+
+    </div>
+
+{% else %}
+
+    <div class="dashboard-comparison-empty">
+
+        <div>
+
+            <h3>Model Comparison</h3>
+
+            <p>
+                The comparison summary will become available
+                after all three sequence models have been
+                trained and model_comparison.py has been executed.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('sequence_comparison') }}"
+           class="dashboard-outline-button">
+
+            Open Model Comparison
+
+        </a>
+
+    </div>
+
+{% endif %}
+
+
+<!-- ===================================================== -->
+<!-- 8. LEARNING CONCEPTS                                  -->
+<!-- ===================================================== -->
+
+<div class="section-heading">
+
+    <div>
+
+        <h2>What You Will Learn</h2>
+
+        <p>
+            Core deep learning concepts demonstrated
+            through the eight practical programs.
+        </p>
+
+    </div>
+
 </div>
 
 
 <div class="concept-grid">
 
+
+    <!-- CONCEPT 1 -->
+
     <div class="concept-card">
+
         <div class="concept-icon">01</div>
+
         <h3>Perceptron</h3>
+
         <p>
             Understand single-layer neural networks,
-            weights, bias and the step activation function.
+            weights, bias, linear separability and
+            the binary step activation function.
         </p>
+
     </div>
 
+
+    <!-- CONCEPT 2 -->
+
     <div class="concept-card">
+
         <div class="concept-icon">02</div>
+
         <h3>Multilayer Perceptron</h3>
+
         <p>
             Learn hidden layers, forward propagation,
-            backpropagation and gradient descent.
+            backpropagation, sigmoid activation
+            and gradient descent.
         </p>
+
     </div>
 
+
+    <!-- CONCEPT 3 -->
+
     <div class="concept-card">
+
         <div class="concept-icon">03</div>
+
         <h3>Classification</h3>
+
         <p>
             Explore binary predictions, training loss,
-            accuracy and decision boundaries.
+            classification accuracy, truth tables
+            and decision boundaries.
         </p>
+
+    </div>
+
+
+    <!-- CONCEPT 4 -->
+
+    <div class="concept-card">
+
+        <div class="concept-icon">04</div>
+
+        <h3>Recurrent Neural Networks</h3>
+
+        <p>
+            Understand sequential processing,
+            recurrent connections, hidden states
+            and backpropagation through time.
+        </p>
+
+    </div>
+
+
+    <!-- CONCEPT 5 -->
+
+    <div class="concept-card">
+
+        <div class="concept-icon">05</div>
+
+        <h3>Gated Recurrent Networks</h3>
+
+        <p>
+            Learn LSTM and GRU architectures,
+            gating mechanisms, information retention
+            and long-term temporal dependencies.
+        </p>
+
+    </div>
+
+
+    <!-- CONCEPT 6 -->
+
+    <div class="concept-card">
+
+        <div class="concept-icon">06</div>
+
+        <h3>Time-Series Forecasting</h3>
+
+        <p>
+            Explore historical temperature patterns,
+            multi-step forecasting, prediction errors,
+            MAE, MSE, RMSE and R² evaluation.
+        </p>
+
     </div>
 
 </div>
 
 
-<div class="bottom-banner">
+<!-- ===================================================== -->
+<!-- 9. TECHNOLOGIES USED                                  -->
+<!-- ===================================================== -->
+
+<div class="section-heading">
+
     <div>
-        <h2>Ready to explore the programs?</h2>
-        <p>Start with the single-layer perceptron implementations.</p>
+
+        <h2>Technologies Used</h2>
+
+        <p>
+            Programming languages, libraries and
+            web technologies used in this project.
+        </p>
+
     </div>
 
-    <a href="{{ url_for('programs') }}" class="secondary-button">
+</div>
+
+
+<div class="dashboard-technology-grid">
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-python">
+            PY
+        </div>
+
+        <div>
+
+            <h3>Python</h3>
+
+            <p>Core programming language</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-numpy">
+            NP
+        </div>
+
+        <div>
+
+            <h3>NumPy</h3>
+
+            <p>Numerical computations</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-pytorch">
+            PT
+        </div>
+
+        <div>
+
+            <h3>PyTorch</h3>
+
+            <p>Recurrent neural networks</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-matplotlib">
+            MP
+        </div>
+
+        <div>
+
+            <h3>Matplotlib</h3>
+
+            <p>Graphs and visualizations</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-flask">
+            FL
+        </div>
+
+        <div>
+
+            <h3>Flask</h3>
+
+            <p>Backend web framework</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-html">
+            HTML
+        </div>
+
+        <div>
+
+            <h3>HTML5</h3>
+
+            <p>Webpage structure</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-css">
+            CSS
+        </div>
+
+        <div>
+
+            <h3>CSS3</h3>
+
+            <p>Responsive user interface</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="technology-card">
+
+        <div class="technology-icon technology-jinja">
+            J2
+        </div>
+
+        <div>
+
+            <h3>Jinja2</h3>
+
+            <p>Dynamic HTML templates</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- 10. BOTTOM BANNER                                     -->
+<!-- ===================================================== -->
+
+<div class="bottom-banner">
+
+    <div>
+
+        <h2>Ready to explore the programs?</h2>
+
+        <p>
+            Start with fundamental neural networks
+            or explore advanced sequence modelling
+            and temperature forecasting.
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('programs') }}"
+       class="secondary-button">
+
         View All Programs
+
     </a>
+
 </div>
 
 {% endblock %}

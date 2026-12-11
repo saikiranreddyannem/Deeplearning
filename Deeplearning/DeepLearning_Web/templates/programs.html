@@ -5,15 +5,20 @@
 
 {% block page_heading %}All Programs{% endblock %}
 
+{% block page_subheading %}
+Explore neural network architectures and practical implementations
+{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/programs.css') }}">
 {% endblock %}
 
-
 {% block content %}
 
-<!-- PAGE INTRODUCTION -->
+<!-- =====================================================
+     1. PAGE INTRODUCTION
+     ===================================================== -->
 
 <section class="programs-intro">
 
@@ -23,23 +28,60 @@
         <h1>Explore Deep Learning Programs</h1>
 
         <p>
-            Explore five practical implementations of neural networks.
-            Understand how perceptrons and multilayer perceptrons
-            learn different logical operations.
+            Explore practical implementations of perceptrons,
+            multilayer perceptrons and recurrent neural networks.
+            Understand logic gate classification, neural network
+            training and seven-day minimum temperature forecasting.
         </p>
     </div>
 
     <div class="program-count">
         <span>AVAILABLE PROGRAMS</span>
-        <strong>05</strong>
+
+        <strong>
+            {{ "%02d" | format(
+                perceptron_programs | length
+                + mlp_programs | length
+                + sequence_navigation | length
+            ) }}
+        </strong>
     </div>
 
 </section>
 
 
-<!-- PROGRAM CATEGORY 1 -->
+<!-- =====================================================
+     2. PROGRAM CATEGORY NAVIGATION
+     ===================================================== -->
 
-<section class="program-category">
+<div class="program-category-navigation">
+
+    <a href="#perceptron" class="category-navigation-link">
+        <span class="category-nav-dot perceptron-nav-dot"></span>
+        Perceptron
+        <strong>{{ perceptron_programs | length }}</strong>
+    </a>
+
+    <a href="#mlp" class="category-navigation-link">
+        <span class="category-nav-dot mlp-nav-dot"></span>
+        Multilayer Perceptron
+        <strong>{{ mlp_programs | length }}</strong>
+    </a>
+
+    <a href="#sequence-modelling" class="category-navigation-link">
+        <span class="category-nav-dot sequence-nav-dot"></span>
+        Sequence Modelling
+        <strong>{{ sequence_navigation | length }}</strong>
+    </a>
+
+</div>
+
+
+<!-- =====================================================
+     3. SINGLE-LAYER PERCEPTRON
+     ===================================================== -->
+
+<section class="program-category" id="perceptron">
 
     <div class="category-heading">
 
@@ -55,7 +97,6 @@
         </div>
 
     </div>
-
 
     <div class="program-grid">
 
@@ -75,18 +116,15 @@
 
             </div>
 
-
             <div class="program-symbol">
                 P
             </div>
-
 
             <h3>{{ program.name }}</h3>
 
             <p class="program-description">
                 {{ program.description }}
             </p>
-
 
             <div class="program-details">
 
@@ -102,11 +140,10 @@
 
             </div>
 
-
             <a href="{{ url_for('program_detail', program_id=program_id) }}"
                class="program-button">
                 View Program
-                <span>→</span>
+                <span>&rarr;</span>
             </a>
 
         </article>
@@ -118,9 +155,11 @@
 </section>
 
 
-<!-- PROGRAM CATEGORY 2 -->
+<!-- =====================================================
+     4. MULTILAYER PERCEPTRON
+     ===================================================== -->
 
-<section class="program-category">
+<section class="program-category" id="mlp">
 
     <div class="category-heading">
 
@@ -136,7 +175,6 @@
         </div>
 
     </div>
-
 
     <div class="program-grid">
 
@@ -156,23 +194,22 @@
                     {% else %}
                         intermediate
                     {% endif %}">
+
                     {{ program.difficulty }}
+
                 </span>
 
             </div>
 
-
             <div class="program-symbol mlp-symbol">
                 M
             </div>
-
 
             <h3>{{ program.name }}</h3>
 
             <p class="program-description">
                 {{ program.description }}
             </p>
-
 
             <div class="program-details">
 
@@ -188,11 +225,10 @@
 
             </div>
 
-
             <a href="{{ url_for('program_detail', program_id=program_id) }}"
                class="program-button">
                 View Program
-                <span>→</span>
+                <span>&rarr;</span>
             </a>
 
         </article>
@@ -204,20 +240,523 @@
 </section>
 
 
-<!-- LEARNING NOTE -->
+<!-- =====================================================
+     5. SEQUENCE MODELLING
+     ===================================================== -->
+
+<section class="program-category" id="sequence-modelling">
+
+    <div class="category-heading">
+
+        <div class="category-number sequence-number">03</div>
+
+        <div>
+            <h2>Sequence Modelling</h2>
+
+            <p>
+                Explore recurrent neural networks and learn how
+                RNN, LSTM and GRU architectures process sequential
+                data to predict minimum temperatures for seven days.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- SEQUENCE MODELLING OVERVIEW -->
+
+    <div class="sequence-category-overview">
+
+        <div class="sequence-category-description">
+
+            <p class="sequence-category-eyebrow">
+                TIME-SERIES FORECASTING
+            </p>
+
+            <h3>Seven-Day Minimum Temperature Prediction</h3>
+
+            <p>
+                Each model receives the previous 30 daily minimum
+                temperature observations and directly predicts the
+                next seven daily minimum temperatures.
+            </p>
+
+            <p>
+                All three models use the same historical dataset,
+                training and testing split, forecasting horizon
+                and evaluation metrics for consistent comparison.
+            </p>
+
+        </div>
+
+        <div class="sequence-category-stats">
+
+            <div class="sequence-category-stat">
+                <strong>3,650</strong>
+                <span>Dataset Records</span>
+            </div>
+
+            <div class="sequence-category-stat">
+                <strong>30</strong>
+                <span>Input Days</span>
+            </div>
+
+            <div class="sequence-category-stat">
+                <strong>7</strong>
+                <span>Forecast Days</span>
+            </div>
+
+            <div class="sequence-category-stat">
+                <strong>50</strong>
+                <span>Training Epochs</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEQUENCE MODEL CARDS -->
+
+    <div class="program-grid sequence-program-grid">
+
+        {% for model in sequence_model_status %}
+
+        {% set program = sequence_navigation[model.id] %}
+
+        <article class="program-card sequence-program-card
+                        sequence-card-{{ model.id }}">
+
+            <!-- CATEGORY AND DIFFICULTY -->
+
+            <div class="program-card-top">
+
+                <span class="program-category-label sequence-label">
+                    SEQUENCE MODELLING
+                </span>
+
+                <span class="difficulty
+                    {% if program.difficulty == 'Advanced' %}
+                        advanced
+                    {% else %}
+                        intermediate
+                    {% endif %}">
+
+                    {{ program.difficulty }}
+
+                </span>
+
+            </div>
+
+
+            <!-- MODEL SYMBOL AND STATUS -->
+
+            <div class="sequence-program-header">
+
+                <div class="program-symbol sequence-program-symbol">
+                    {{ model.short_name }}
+                </div>
+
+                {% if model.results_available and model.model_available %}
+
+                    <span class="sequence-program-status sequence-status-ready">
+                        Artifacts Available
+                    </span>
+
+                {% elif model.results_available %}
+
+                    <span class="sequence-program-status sequence-status-ready">
+                        Results Available
+                    </span>
+
+                {% else %}
+
+                    <span class="sequence-program-status sequence-status-pending">
+                        Results Pending
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- MODEL NAME AND DESCRIPTION -->
+
+            <h3 class="sequence-program-title">
+                {{ model.short_name }}
+            </h3>
+
+            <h4 class="sequence-program-fullname">
+                {{ model.name }}
+            </h4>
+
+            <p class="program-description">
+                {{ program.description }}
+            </p>
+
+
+            <!-- MODEL ARCHITECTURE -->
+
+            <div class="sequence-card-architecture">
+
+                <span>Model Architecture</span>
+
+                <div class="mini-architecture">
+
+                    <div class="mini-architecture-layer">
+                        <strong>30</strong>
+                        <small>Input Days</small>
+                    </div>
+
+                    <span class="mini-architecture-arrow">&rarr;</span>
+
+                    <div class="mini-architecture-layer recurrent-layer">
+                        <strong>{{ model.short_name }}</strong>
+                        <small>32 Units</small>
+                    </div>
+
+                    <span class="mini-architecture-arrow">&rarr;</span>
+
+                    <div class="mini-architecture-layer">
+                        <strong>7</strong>
+                        <small>Output Days</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODEL CONFIGURATION -->
+
+            <div class="program-details sequence-program-details">
+
+                <div>
+                    <span>Input Sequence</span>
+                    <strong>30 Days</strong>
+                </div>
+
+                <div>
+                    <span>Forecast Horizon</span>
+                    <strong>7 Days</strong>
+                </div>
+
+                <div>
+                    <span>Hidden Units</span>
+                    <strong>32</strong>
+                </div>
+
+                <div>
+                    <span>Recurrent Layers</span>
+                    <strong>1</strong>
+                </div>
+
+                <div>
+                    <span>Activation</span>
+                    <strong>{{ program.activation }}</strong>
+                </div>
+
+                <div>
+                    <span>Gating Mechanism</span>
+
+                    <strong>
+                        {% if model.id == 'rnn' %}
+                            No Gates
+                        {% elif model.id == 'lstm' %}
+                            3 Gates
+                        {% elif model.id == 'gru' %}
+                            2 Gates
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Training Epochs</span>
+                    <strong>50</strong>
+                </div>
+
+                <div>
+                    <span>Framework</span>
+                    <strong>PyTorch</strong>
+                </div>
+
+            </div>
+
+
+            <!-- AVAILABLE RESULTS -->
+
+            <div class="sequence-card-features">
+
+                <span>Architecture</span>
+                <span>Training Loss</span>
+                <span>Evaluation</span>
+                <span>7-Day Forecast</span>
+                <span>Graphs</span>
+
+            </div>
+
+
+            <!-- MODEL RESULTS LINK -->
+
+            <a href="{{ url_for('sequence_model', model_id=model.id) }}"
+               class="program-button sequence-program-button">
+
+                View {{ model.short_name }} Results
+
+                <span>&rarr;</span>
+
+            </a>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     6. MODEL COMPARISON SECTION
+     ===================================================== -->
+
+<section class="program-comparison-banner">
+
+    <div class="comparison-banner-content">
+
+        <div class="comparison-banner-icon">
+            VS
+        </div>
+
+        <div>
+
+            <p class="comparison-banner-eyebrow">
+                PERFORMANCE ANALYSIS
+            </p>
+
+            <h2>Compare RNN, LSTM and GRU</h2>
+
+            <p>
+                Analyze forecasting accuracy, prediction errors,
+                training duration, model complexity and seven-day
+                temperature predictions across all three architectures.
+            </p>
+
+            <div class="comparison-metric-tags">
+
+                <span>MAE</span>
+                <span>MSE</span>
+                <span>RMSE</span>
+                <span>R² Score</span>
+                <span>Training Time</span>
+                <span>Parameters</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="comparison-banner-action">
+
+        {% if sequence_comparison_available %}
+
+            <span class="sequence-program-status sequence-status-ready">
+                Comparison Available
+            </span>
+
+        {% else %}
+
+            <span class="sequence-program-status sequence-status-pending">
+                Comparison Pending
+            </span>
+
+        {% endif %}
+
+        <a href="{{ url_for('sequence_comparison') }}"
+           class="comparison-banner-button">
+
+            View Model Comparison
+
+            <span>&rarr;</span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     7. ARCHITECTURE COMPARISON TABLE
+     ===================================================== -->
+
+<section class="program-architecture-overview">
+
+    <div class="architecture-overview-heading">
+
+        <h2>Understanding the Model Architectures</h2>
+
+        <p>
+            Compare the fundamental characteristics of the
+            neural networks implemented in this laboratory.
+        </p>
+
+    </div>
+
+    <div class="architecture-table-wrapper">
+
+        <table class="program-architecture-table">
+
+            <thead>
+
+                <tr>
+                    <th>Model</th>
+                    <th>Network Type</th>
+                    <th>Hidden State</th>
+                    <th>Cell State</th>
+                    <th>Gates</th>
+                    <th>Application</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>
+                        <strong class="architecture-model-perceptron">
+                            Perceptron
+                        </strong>
+                    </td>
+                    <td>Feedforward</td>
+                    <td>No</td>
+                    <td>No</td>
+                    <td>None</td>
+                    <td>Linear Classification</td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong class="architecture-model-mlp">
+                            MLP
+                        </strong>
+                    </td>
+                    <td>Feedforward</td>
+                    <td>No Recurrent State</td>
+                    <td>No</td>
+                    <td>None</td>
+                    <td>Nonlinear Classification</td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong class="architecture-model-rnn">
+                            RNN
+                        </strong>
+                    </td>
+                    <td>Recurrent</td>
+                    <td>Yes</td>
+                    <td>No</td>
+                    <td>None</td>
+                    <td>Sequence Forecasting</td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong class="architecture-model-lstm">
+                            LSTM
+                        </strong>
+                    </td>
+                    <td>Gated Recurrent</td>
+                    <td>Yes</td>
+                    <td>Yes</td>
+                    <td>Forget, Input, Output</td>
+                    <td>Long-Term Dependencies</td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong class="architecture-model-gru">
+                            GRU
+                        </strong>
+                    </td>
+                    <td>Gated Recurrent</td>
+                    <td>Yes</td>
+                    <td>No</td>
+                    <td>Reset, Update</td>
+                    <td>Sequence Forecasting</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     8. LEARNING NOTES
+     ===================================================== -->
 
 <section class="program-note">
 
     <div class="note-icon">i</div>
 
     <div>
+
         <h3>What is the key difference?</h3>
 
         <p>
-            A single-layer perceptron learns linear decision boundaries.
-            An MLP uses one or more hidden layers and can learn nonlinear
-            relationships, making it suitable for problems such as XOR.
+            A single-layer perceptron learns linear decision
+            boundaries. An MLP uses one or more hidden layers
+            and can learn nonlinear relationships, making it
+            suitable for problems such as XOR.
         </p>
+
+        <p>
+            Recurrent neural networks process sequential data
+            using hidden states. LSTM and GRU introduce gating
+            mechanisms to improve information retention and
+            learning across longer sequences.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="program-note sequence-learning-note">
+
+    <div class="note-icon sequence-note-icon">i</div>
+
+    <div>
+
+        <h3>How does temperature forecasting work?</h3>
+
+        <p>
+            RNN, LSTM and GRU are trained using historical daily
+            minimum temperature observations. Each model uses
+            a sequence of 30 consecutive observations to generate
+            seven temperature predictions simultaneously.
+        </p>
+
+        <p>
+            The models are evaluated using MAE, MSE, RMSE and
+            R² on the chronological test dataset. Their saved
+            results and graphs are displayed through the web
+            interface without retraining.
+        </p>
+
+        <p>
+            The historical dataset ends on 31 December 1990.
+            Therefore, the final seven-day forecast covers
+            1 January to 7 January 1991, rather than the
+            current calendar week.
+        </p>
+
     </div>
 
 </section>
