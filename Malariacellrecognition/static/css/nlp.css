@@ -1,0 +1,62 @@
+.nlp {color:#192b4b; font-size:1.0625rem}
+.nlp .workspace {max-width:1400px; margin:auto; padding:28px 34px 50px; display:grid; gap:20px; grid-template-columns:minmax(0,1fr)}
+.nlp .sheet {background:white; border:1px solid #dfe6f0; border-radius:15px; padding:23px; min-width:0; box-shadow:0 3px 7px #16325b04; overflow-wrap:anywhere}
+.nlp h2 {font-size:1.3125rem; font-weight:650; line-height:1.45}
+.nlp p {color:#586981; line-height:1.65; font-size:1rem; margin:8px 0}
+.nlp .reading {font-size:1.1875rem; color:#34445d; line-height:1.75; margin:16px 0 0; white-space:pre-wrap; overflow-wrap:anywhere}
+.nlp .metrics,.nlp .controls,.nlp .pairs,.nlp .split {display:grid; gap:16px; align-items:start}
+.nlp .metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+.nlp .metrics strong {display:block; margin-top:5px; font-size:1.875rem; letter-spacing:-.8px}
+.nlp .metrics .sheet {padding:17px 22px; background:linear-gradient(115deg,#fff 70%,#eef5ff)}
+.nlp small {font-weight:650; color:#476287; letter-spacing:.8px; text-transform:uppercase; font-size:0.9375rem}
+.nlp small+h2 {margin-top:8px}
+.nlp .controls {grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto; align-items:end}
+.nlp .split {grid-template-columns:minmax(0,1.9fr) minmax(265px,1fr)}
+.nlp .pairs {grid-template-columns:repeat(2,minmax(0,1fr))}
+.nlp .line,.nlp .arrows {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
+.nlp .pill {font-size:1rem; background:#eaf2ff; color:#1b54b5; border-radius:20px; padding:6px 11px; font-weight:600}
+.nlp label {display:block; min-width:0; font-size:1rem; font-weight:600; color:#475a79; margin-top:16px}
+.nlp .topbar label {margin:0; width:255px}
+.nlp :is(select,textarea,input,button),.nlp .arrows a {font:inherit; font-size:1.0625rem; font-weight:400; color:#253b5e; padding:9px 10px; background:#fff; border:1px solid #d6e0ed; border-radius:8px; min-height:42px}
+.nlp :is(select,textarea,input) {display:block; width:100%; margin-top:6px; text-overflow:ellipsis}
+.nlp :is(select,button,summary) {cursor:pointer}
+.nlp .arrows a {font-size:1.25rem; text-decoration:none; width:42px; text-align:center}
+.nlp :is(select,input,textarea):focus,.nlp .arrows a:hover {border-color:#2563eb; outline:2px solid #dceaff}
+.nlp mark,.nlp .B-ANS,.nlp .LOC {background:#cff5e9; color:#075b50; border-radius:4px; padding:2px 4px}
+.nlp .answer {margin-top:20px; background:#f4f8fd; border-left:3px solid #3175db; padding:14px 18px; border-radius:0 9px 9px 0}
+.nlp .answer h3 {margin-top:6px}
+.nlp .bar {display:grid; grid-template-columns:60px 1fr 50px; gap:8px; align-items:center; margin:18px 0; font-size:1rem}
+.nlp .bar span {text-align:right; font-variant-numeric:tabular-nums}
+.nlp .bar div,.nlp .bar i {display:block; background:#edf2f9; height:9px; border-radius:10px}
+.nlp .bar i {background:#3976dd}
+.nlp .pieces {display:flex; flex-wrap:wrap; gap:7px; margin:18px 0}
+.nlp .pieces span {padding:8px 10px; border-radius:7px; text-align:center; font:1.0625rem Consolas,monospace; max-width:100%}
+.nlp .pieces span:not(.B-ANS,.I-ANS) {background:#f1f5fa}
+.nlp .pieces b {display:block; font:600 0.9375rem 'Segoe UI',sans-serif; margin-top:5px; color:#476287}
+.nlp .I-ANS,.nlp .PER {background:#e5ecff; color:#204fba}
+.nlp .ORG {background:#ede3ff; color:#593499}
+.nlp .MISC {background:#ffebc5; color:#815100}
+.nlp mark b {font-size:0.875rem}
+.nlp table {width:100%; margin:20px 0; text-align:left; border-collapse:collapse}
+.nlp :is(td,th) {padding:12px; border-bottom:1px solid #e5ebf4; font-size:1rem}
+.nlp th {background:#f4f7fb}
+.nlp .settings {justify-content:flex-start; align-items:end; gap:18px; margin-bottom:15px}
+.nlp .settings label {width:130px}
+.nlp button {background:#215eda; color:white; padding-inline:20px; font-weight:600; border-color:#215eda}
+.nlp button:hover {background:#17489e}
+.nlp details {margin-top:20px; border-top:1px solid #e3eaf3; padding-top:15px}
+.nlp summary {font-weight:600}
+@media(max-width:1050px){
+.nlp .split,.nlp .pairs {grid-template-columns:minmax(0,1fr)}
+.nlp .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+.nlp .controls {grid-template-columns:minmax(0,1fr) auto}
+.nlp .controls label:first-child {grid-column:1/-1}
+}
+@media(max-width:740px){
+.nlp .workspace {padding:16px; gap:14px}
+.nlp .sheet,.nlp .metrics .sheet {padding:15px}
+.nlp .topbar {flex-wrap:wrap; gap:12px; padding:16px}
+.nlp .topbar label {width:100%}
+.nlp :is(td,th) {padding:7px 3px}
+.nlp .arrows {gap:3px}
+}

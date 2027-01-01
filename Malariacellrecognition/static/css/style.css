@@ -26,7 +26,7 @@ body {
 ========================================================== */
 
 .sidebar {
-    width: 255px;
+    width: 308px;
     background: #ffffff;
     border-right: 1px solid #e8edf4;
     padding: 25px 17px;
@@ -51,25 +51,25 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 23px;
+    font-size: 1.625rem;
     font-weight: bold;
 }
 
 .brand h2 {
-    font-size: 18px;
+    font-size: 1.3125rem;
     color: #172554;
 }
 
 .brand p {
-    font-size: 12px;
-    color: #8792a5;
+    font-size: 1rem;
+    color: #596a80;
     margin-top: 3px;
 }
 
 .nav-heading {
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: bold;
-    color: #9aa4b5;
+    color: #596a80;
     letter-spacing: 1.2px;
     padding: 0 12px 12px;
 }
@@ -88,7 +88,7 @@ body {
     border-radius: 8px;
     color: #667085;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 500;
     transition: 0.2s;
 }
@@ -96,7 +96,7 @@ body {
 .nav-link span {
     width: 20px;
     text-align: center;
-    font-size: 17px;
+    font-size: 1.25rem;
 }
 
 .nav-link:hover {
@@ -117,24 +117,24 @@ body {
 }
 
 .sidebar-bottom p {
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: bold;
     letter-spacing: 1px;
-    color: #a0a8b6;
+    color: #596a80;
     margin-bottom: 9px;
 }
 
 .sidebar-bottom span {
     display: block;
-    font-size: 12px;
+    font-size: 1rem;
     font-weight: 600;
     color: #475467;
 }
 
 .sidebar-bottom small {
     display: block;
-    font-size: 11px;
-    color: #98a2b3;
+    font-size: 0.9375rem;
+    color: #596a80;
     margin-top: 5px;
 }
 
@@ -159,13 +159,13 @@ body {
 }
 
 .topbar h1 {
-    font-size: 23px;
+    font-size: 1.625rem;
     font-weight: 650;
 }
 
 .topbar p {
-    color: #8993a4;
-    font-size: 12px;
+    color: #596a80;
+    font-size: 1rem;
     margin-top: 5px;
 }
 
@@ -177,7 +177,7 @@ body {
     color: #16834a;
     padding: 9px 13px;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: 1rem;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -200,13 +200,13 @@ body {
 }
 
 .section-heading h2 {
-    font-size: 17px;
+    font-size: 1.25rem;
     font-weight: 650;
 }
 
 .section-heading p {
     color: #8a94a6;
-    font-size: 12px;
+    font-size: 1rem;
     margin-top: 5px;
 }
 
@@ -244,7 +244,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 1.3125rem;
     margin-bottom: 15px;
 }
 
@@ -269,19 +269,19 @@ body {
 }
 
 .stat-label {
-    font-size: 12px;
+    font-size: 1rem;
     color: #8490a2;
 }
 
 .stat-card h2 {
-    font-size: 25px;
+    font-size: 1.75rem;
     margin-top: 6px;
     font-weight: 700;
 }
 
 .stat-description {
     display: block;
-    font-size: 11px;
+    font-size: 0.9375rem;
     color: #a0a8b5;
     margin-top: 7px;
     line-height: 1.5;
@@ -305,19 +305,19 @@ body {
 }
 
 .eyebrow {
-    font-size: 10px;
+    font-size: 0.875rem;
     letter-spacing: 1.4px;
     opacity: 0.8;
     font-weight: 600;
 }
 
 .best-model-info h2 {
-    font-size: 26px;
+    font-size: 1.8125rem;
     margin: 9px 0;
 }
 
 .best-model-info p {
-    font-size: 12px;
+    font-size: 1rem;
     opacity: 0.85;
 }
 
@@ -326,12 +326,12 @@ body {
 }
 
 .best-model-score span {
-    font-size: 12px;
+    font-size: 1rem;
     opacity: 0.85;
 }
 
 .best-model-score h1 {
-    font-size: 34px;
+    font-size: 2.3125rem;
     margin-top: 5px;
 }
 
@@ -362,14 +362,14 @@ th {
     text-align: left;
     padding: 15px 18px;
     color: #778195;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
 td {
     padding: 16px 18px;
     border-top: 1px solid #edf0f5;
-    font-size: 12px;
+    font-size: 1rem;
     color: #667085;
 }
 
@@ -406,7 +406,7 @@ td {
 }
 
 .chart-card h3 {
-    font-size: 13px;
+    font-size: 1rem;
     margin-bottom: 15px;
     color: #344054;
 }
@@ -452,25 +452,25 @@ td {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 1.3125rem;
     margin-bottom: 14px;
 }
 
 .quick-link-card h3 {
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #26344d;
 }
 
 .quick-link-card p {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     line-height: 1.6;
     margin: 8px 0 13px;
 }
 
 .quick-link-action {
     color: #2563eb;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
@@ -494,7 +494,7 @@ td {
 }
 
 .dataset-info-card h3 {
-    font-size: 14px;
+    font-size: 1.0625rem;
     margin-bottom: 22px;
 }
 
@@ -507,12 +507,12 @@ td {
 }
 
 .class-info-row strong {
-    font-size: 13px;
+    font-size: 1rem;
     color: #344054;
 }
 
 .class-info-row p {
-    font-size: 11px;
+    font-size: 0.9375rem;
     color: #8a94a6;
     margin-top: 5px;
 }
@@ -541,12 +541,12 @@ td {
 
 .balance-message strong {
     color: #16834a;
-    font-size: 12px;
+    font-size: 1rem;
 }
 
 .balance-message p {
     color: #548269;
-    font-size: 11px;
+    font-size: 0.9375rem;
     line-height: 1.6;
     margin-top: 6px;
 }
@@ -567,12 +567,12 @@ td {
 }
 
 .property-card span {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
 }
 
 .property-card h3 {
-    font-size: 20px;
+    font-size: 1.4375rem;
     margin-top: 9px;
     color: #26344d;
 }
@@ -608,27 +608,27 @@ td {
 }
 
 .split-label {
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 1px;
-    color: #8993a4;
+    color: #596a80;
 }
 
 .split-card h2 {
-    font-size: 27px;
+    font-size: 1.875rem;
     margin-top: 13px;
     color: #26344d;
 }
 
 .split-card h3 {
-    font-size: 13px;
+    font-size: 1rem;
     margin-top: 4px;
     color: #2563eb;
 }
 
 .split-card p {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     line-height: 1.6;
     margin: 12px 0;
 }
@@ -667,7 +667,7 @@ td {
     gap: 10px;
     padding: 9px 0;
     border-top: 1px solid #edf0f5;
-    font-size: 11px;
+    font-size: 0.9375rem;
     color: #778195;
 }
 
@@ -703,19 +703,19 @@ td {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 1rem;
     font-weight: 700;
 }
 
 .preprocessing-step h3 {
-    font-size: 13px;
+    font-size: 1rem;
     color: #344054;
     margin-bottom: 6px;
 }
 
 .preprocessing-step p {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     line-height: 1.6;
 }
 
@@ -727,7 +727,7 @@ td {
 }
 
 .normalization-card h3 {
-    font-size: 14px;
+    font-size: 1.0625rem;
     margin-bottom: 20px;
 }
 
@@ -747,13 +747,13 @@ td {
 
 .normalization-values span {
     display: block;
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
 }
 
 .normalization-values strong {
     display: block;
-    font-size: 16px;
+    font-size: 1.1875rem;
     color: #26344d;
     margin-top: 7px;
 }
@@ -763,7 +763,7 @@ td {
     padding: 14px;
     border-radius: 8px;
     color: #667085;
-    font-size: 11px;
+    font-size: 0.9375rem;
     line-height: 1.8;
     margin-top: 20px;
 }
@@ -783,19 +783,19 @@ td {
     color: #667085;
     border-radius: 7px;
     padding: 8px 11px;
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .augmentation-card h3 {
-    font-size: 13px;
+    font-size: 1rem;
     color: #344054;
 }
 
 .augmentation-card p {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     line-height: 1.7;
     margin-top: 8px;
 }
@@ -827,7 +827,7 @@ td {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 1.25rem;
     font-weight: 700;
     margin-bottom: 14px;
 }
@@ -848,27 +848,27 @@ td {
 }
 
 .architecture-summary-card h3 {
-    font-size: 15px;
+    font-size: 1.125rem;
     color: #26344d;
 }
 
 .architecture-summary-card p {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     margin-top: 6px;
     margin-bottom: 14px;
 }
 
 .architecture-summary-card strong {
     display: block;
-    font-size: 21px;
+    font-size: 1.5rem;
     color: #26344d;
 }
 
 .architecture-summary-card > span {
     display: block;
-    color: #8993a4;
-    font-size: 11px;
+    color: #596a80;
+    font-size: 0.9375rem;
     margin-top: 4px;
 }
 
@@ -890,7 +890,7 @@ td {
 }
 
 .architecture-card-header h3 {
-    font-size: 17px;
+    font-size: 1.25rem;
     color: #26344d;
     margin-top: 9px;
 }
@@ -899,7 +899,7 @@ td {
     display: inline-block;
     padding: 6px 9px;
     border-radius: 6px;
-    font-size: 9px;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.8px;
 }
@@ -924,7 +924,7 @@ td {
     color: #667085;
     padding: 8px 11px;
     border-radius: 7px;
-    font-size: 11px;
+    font-size: 0.9375rem;
     white-space: nowrap;
 }
 
@@ -947,14 +947,14 @@ td {
 
 .layer-box strong {
     display: block;
-    font-size: 12px;
+    font-size: 1rem;
     color: #344054;
 }
 
 .layer-box span {
     display: block;
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     margin-top: 5px;
     line-height: 1.5;
 }
@@ -998,9 +998,9 @@ td {
 }
 
 .flow-arrow {
-    font-size: 20px;
+    font-size: 1.4375rem;
     font-weight: 600;
-    color: #98a2b3;
+    color: #596a80;
     line-height: 1;
     padding: 7px 0;
 }
@@ -1012,7 +1012,7 @@ td {
 }
 
 .architecture-description h3 {
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #344054;
     margin-bottom: 13px;
 }
@@ -1022,7 +1022,7 @@ td {
 }
 
 .architecture-description li {
-    font-size: 12px;
+    font-size: 1rem;
     color: #667085;
     line-height: 1.9;
     padding-left: 3px;
@@ -1045,14 +1045,14 @@ td {
 
 .parameter-grid span {
     display: block;
-    font-size: 10px;
-    color: #8993a4;
+    font-size: 0.875rem;
+    color: #596a80;
     line-height: 1.5;
 }
 
 .parameter-grid strong {
     display: block;
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #26344d;
     margin-top: 7px;
 }
@@ -1069,8 +1069,8 @@ td {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    color: #98a2b3;
-    font-size: 11px;
+    color: #596a80;
+    font-size: 0.9375rem;
 }
 
 
@@ -1113,7 +1113,7 @@ td {
 @media (max-width: 800px) {
 
     .sidebar {
-        width: 205px;
+        width: 235px;
     }
 
     .content {
@@ -1166,11 +1166,11 @@ td {
     }
 
     .topbar h1 {
-        font-size: 19px;
+        font-size: 1.375rem;
     }
 
     .system-status {
-        font-size: 10px;
+        font-size: 0.875rem;
     }
 
     .content {
@@ -1187,7 +1187,7 @@ td {
     }
 
     .stat-card h2 {
-        font-size: 20px;
+        font-size: 1.4375rem;
     }
 
     .best-model-card {
@@ -1196,11 +1196,11 @@ td {
     }
 
     .best-model-info h2 {
-        font-size: 21px;
+        font-size: 1.5rem;
     }
 
     .best-model-score h1 {
-        font-size: 25px;
+        font-size: 1.75rem;
     }
 
     .dataset-properties-grid {
@@ -1213,7 +1213,7 @@ td {
     }
 
     .property-card h3 {
-        font-size: 17px;
+        font-size: 1.25rem;
     }
 
     .normalization-values {
@@ -1285,12 +1285,12 @@ td {
 .training-model-card h3 {
     margin: 14px 0 7px;
     color: #243247;
-    font-size: 17px;
+    font-size: 1.25rem;
 }
 
 .training-model-card p {
     color: #78869a;
-    font-size: 13px;
+    font-size: 1rem;
     margin-bottom: 20px;
 }
 
@@ -1301,7 +1301,7 @@ td {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 1.4375rem;
     font-weight: 700;
 }
 
@@ -1329,11 +1329,11 @@ td {
 
 .training-card-metric span {
     color: #78869a;
-    font-size: 12px;
+    font-size: 1rem;
 }
 
 .training-card-metric strong {
-    font-size: 24px;
+    font-size: 1.6875rem;
     color: #243247;
 }
 
@@ -1384,13 +1384,13 @@ td {
 .training-status-card span {
     display: block;
     color: #78869a;
-    font-size: 12px;
+    font-size: 1rem;
     margin-bottom: 8px;
 }
 
 .training-status-card strong {
     color: #243247;
-    font-size: 17px;
+    font-size: 1.25rem;
     overflow-wrap: anywhere;
 }
 
@@ -1442,7 +1442,7 @@ td {
 
 .training-log-heading p {
     color: #78869a;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 .training-process-badge {
@@ -1450,7 +1450,7 @@ td {
     color: #536174;
     border-radius: 20px;
     padding: 6px 12px;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 700;
 }
 
@@ -1474,7 +1474,7 @@ td {
 .training-progress-text {
     text-align: right;
     color: #66758a;
-    font-size: 12px;
+    font-size: 1rem;
     margin-top: 7px;
 }
 
@@ -1505,7 +1505,7 @@ td {
     overflow: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.6;
     margin-top: 12px;
 }
@@ -1513,7 +1513,7 @@ td {
 .training-message {
     color: #b33c3c;
     margin-top: 12px;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 @media (max-width: 1000px) {
@@ -1565,13 +1565,13 @@ td {
 
 .evaluation-selector-info h3 {
     color: #243247;
-    font-size: 16px;
+    font-size: 1.1875rem;
     margin-bottom: 6px;
 }
 
 .evaluation-selector-info p {
     color: #78869a;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 .evaluation-selector-control select {
@@ -1581,7 +1581,7 @@ td {
     border-radius: 7px;
     color: #34445b;
     background: #ffffff;
-    font-size: 13px;
+    font-size: 1rem;
     outline: none;
 }
 
@@ -1595,13 +1595,13 @@ td {
 
 .evaluation-model-heading h2 {
     color: #243247;
-    font-size: 21px;
+    font-size: 1.5rem;
     margin-bottom: 6px;
 }
 
 .evaluation-model-heading p {
     color: #78869a;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 .evaluation-status {
@@ -1609,7 +1609,7 @@ td {
     color: #16845b;
     padding: 7px 13px;
     border-radius: 20px;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -1634,7 +1634,7 @@ td {
     justify-content: space-between;
     align-items: center;
     color: #78869a;
-    font-size: 12px;
+    font-size: 1rem;
 }
 
 .metric-symbol {
@@ -1647,18 +1647,18 @@ td {
     justify-content: center;
     border-radius: 7px;
     font-weight: 700;
-    font-size: 10px;
+    font-size: 0.875rem;
 }
 
 .evaluation-metric-card h2 {
     color: #243247;
-    font-size: 23px;
+    font-size: 1.625rem;
     margin: 15px 0 7px;
 }
 
 .evaluation-metric-card p {
     color: #8995a5;
-    font-size: 11px;
+    font-size: 0.9375rem;
 }
 
 .evaluation-subheading {
@@ -1682,14 +1682,14 @@ td {
 .evaluation-info-card span {
     display: block;
     color: #78869a;
-    font-size: 12px;
+    font-size: 1rem;
     margin-bottom: 9px;
 }
 
 .evaluation-info-card strong {
     display: block;
     color: #243247;
-    font-size: 18px;
+    font-size: 1.3125rem;
 }
 
 .evaluation-visual-grid {
@@ -1714,13 +1714,13 @@ td {
 
 .evaluation-card-heading h3 {
     color: #243247;
-    font-size: 16px;
+    font-size: 1.1875rem;
     margin-bottom: 6px;
 }
 
 .evaluation-card-heading p {
     color: #8995a5;
-    font-size: 12px;
+    font-size: 1rem;
 }
 
 .confusion-matrix-container {
@@ -1739,7 +1739,7 @@ td {
 
 .matrix-axis {
     color: #66758a;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 600;
     padding: 12px 5px;
     display: flex;
@@ -1757,7 +1757,7 @@ td {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 23px;
+    font-size: 1.625rem;
     font-weight: 700;
     border-radius: 8px;
     color: #243247;
@@ -1780,7 +1780,7 @@ td {
 
 .evaluation-chart-note {
     color: #8995a5;
-    font-size: 11px;
+    font-size: 0.9375rem;
     line-height: 1.6;
     margin-top: 14px;
 }
@@ -1823,7 +1823,7 @@ td {
 
 .evaluation-explanation h3 {
     color: #243247;
-    font-size: 17px;
+    font-size: 1.25rem;
     margin-bottom: 20px;
 }
 
@@ -1836,19 +1836,19 @@ td {
 .evaluation-explanation-grid strong {
     display: block;
     color: #2867c7;
-    font-size: 13px;
+    font-size: 1rem;
     margin-bottom: 8px;
 }
 
 .evaluation-explanation-grid p {
     color: #78869a;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.7;
 }
 
 .evaluation-message {
     color: #9a6b1e;
-    font-size: 12px;
+    font-size: 1rem;
     margin: 15px 0;
 }
 
@@ -1941,7 +1941,7 @@ td {
     color: #2563eb;
     padding: 6px 9px;
     border-radius: 6px;
-    font-size: 9px;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.5px;
     margin-bottom: 14px;
@@ -1954,19 +1954,19 @@ td {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 1.3125rem;
     font-weight: 700;
     margin-bottom: 14px;
 }
 
 .comparison-model-card h3 {
-    font-size: 17px;
+    font-size: 1.25rem;
     color: #26344d;
 }
 
 .comparison-model-description {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     margin-top: 6px;
     min-height: 17px;
 }
@@ -1983,12 +1983,12 @@ td {
 }
 
 .comparison-accuracy span {
-    font-size: 12px;
+    font-size: 1rem;
     color: #78869a;
 }
 
 .comparison-accuracy strong {
-    font-size: 23px;
+    font-size: 1.625rem;
     color: #26344d;
 }
 
@@ -2006,13 +2006,13 @@ td {
 }
 
 .comparison-mini-metrics span {
-    color: #8993a4;
-    font-size: 10px;
+    color: #596a80;
+    font-size: 0.875rem;
 }
 
 .comparison-mini-metrics strong {
     color: #344054;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 .comparison-chart-card {
@@ -2034,12 +2034,12 @@ td {
 
 .comparison-chart-header h3 {
     color: #26344d;
-    font-size: 15px;
+    font-size: 1.125rem;
 }
 
 .comparison-chart-header p {
-    color: #8993a4;
-    font-size: 11px;
+    color: #596a80;
+    font-size: 0.9375rem;
     margin-top: 6px;
 }
 
@@ -2048,7 +2048,7 @@ td {
     background: #f5f7fb;
     padding: 7px 10px;
     border-radius: 6px;
-    font-size: 10px;
+    font-size: 0.875rem;
     white-space: nowrap;
 }
 
@@ -2080,7 +2080,7 @@ td {
     color: #2563eb;
     border-radius: 5px;
     padding: 4px 6px;
-    font-size: 9px;
+    font-size: 0.875rem;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -2107,20 +2107,20 @@ td {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
+    font-size: 1.125rem;
     font-weight: 700;
     margin-bottom: 14px;
 }
 
 .comparison-analysis-card h3 {
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #26344d;
     margin-bottom: 9px;
 }
 
 .comparison-analysis-card p {
     color: #78869a;
-    font-size: 11px;
+    font-size: 0.9375rem;
     line-height: 1.8;
 }
 
@@ -2135,13 +2135,13 @@ td {
 
 .comparison-conclusion-card h3 {
     color: #26344d;
-    font-size: 15px;
+    font-size: 1.125rem;
     margin-bottom: 10px;
 }
 
 .comparison-conclusion-card p {
     color: #667085;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.9;
 }
 
@@ -2216,14 +2216,14 @@ td {
 }
 
 .prediction-intro h2 {
-    font-size: 21px;
+    font-size: 1.5rem;
     color: #26344d;
     margin-bottom: 8px;
 }
 
 .prediction-intro p {
-    font-size: 12px;
-    color: #8993a4;
+    font-size: 1rem;
+    color: #596a80;
     line-height: 1.7;
 }
 
@@ -2257,13 +2257,13 @@ td {
 .prediction-card-heading h3,
 .prediction-info-card h3 {
     color: #26344d;
-    font-size: 16px;
+    font-size: 1.1875rem;
 }
 
 .prediction-card-heading p,
 .prediction-info-description {
-    font-size: 11px;
-    color: #8993a4;
+    font-size: 0.9375rem;
+    color: #596a80;
     margin-top: 7px;
     line-height: 1.6;
 }
@@ -2277,7 +2277,7 @@ td {
     border-radius: 10px;
     background: #eaf1ff;
     color: #2563eb;
-    font-size: 22px;
+    font-size: 1.5625rem;
 }
 
 .prediction-form-group {
@@ -2287,7 +2287,7 @@ td {
 .prediction-form-group > label:first-child {
     display: block;
     color: #344054;
-    font-size: 12px;
+    font-size: 1rem;
     font-weight: 600;
     margin-bottom: 10px;
 }
@@ -2300,7 +2300,7 @@ td {
     padding: 0 12px;
     color: #344054;
     background: #ffffff;
-    font-size: 12px;
+    font-size: 1rem;
     outline: none;
 }
 
@@ -2309,8 +2309,8 @@ td {
 }
 
 .prediction-help {
-    color: #8993a4;
-    font-size: 10px;
+    color: #596a80;
+    font-size: 0.875rem;
     line-height: 1.6;
     margin-top: 8px;
 }
@@ -2344,30 +2344,30 @@ td {
     border-radius: 50%;
     background: #e8f0ff;
     color: #2563eb;
-    font-size: 23px;
+    font-size: 1.625rem;
     margin-bottom: 13px;
 }
 
 .prediction-upload-area h4 {
     color: #344054;
-    font-size: 13px;
+    font-size: 1rem;
     margin-bottom: 7px;
 }
 
 .prediction-upload-area p {
     color: #667085;
-    font-size: 11px;
+    font-size: 0.9375rem;
     margin-bottom: 10px;
 }
 
 .prediction-upload-area span {
-    color: #98a2b3;
-    font-size: 10px;
+    color: #596a80;
+    font-size: 0.875rem;
 }
 
 .prediction-file-name {
     margin-top: 10px;
-    font-size: 11px;
+    font-size: 0.9375rem;
     color: #667085;
     overflow-wrap: anywhere;
 }
@@ -2381,7 +2381,7 @@ td {
 }
 
 .prediction-preview h4 {
-    font-size: 12px;
+    font-size: 1rem;
     color: #344054;
     margin-bottom: 12px;
 }
@@ -2402,7 +2402,7 @@ td {
     border-radius: 7px;
     background: #2563eb;
     color: #ffffff;
-    font-size: 12px;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s;
@@ -2441,19 +2441,19 @@ td {
     align-items: center;
     justify-content: center;
     border-radius: 9px;
-    font-size: 15px;
+    font-size: 1.125rem;
     font-weight: 700;
 }
 
 .prediction-model-item h4 {
     color: #344054;
-    font-size: 12px;
+    font-size: 1rem;
     margin-bottom: 5px;
 }
 
 .prediction-model-item p {
-    color: #8993a4;
-    font-size: 10px;
+    color: #596a80;
+    font-size: 0.875rem;
 }
 
 .prediction-class-info {
@@ -2464,7 +2464,7 @@ td {
 
 .prediction-class-info h4 {
     color: #344054;
-    font-size: 12px;
+    font-size: 1rem;
     margin-bottom: 16px;
 }
 
@@ -2493,12 +2493,12 @@ td {
 
 .prediction-class-item strong {
     color: #344054;
-    font-size: 11px;
+    font-size: 0.9375rem;
 }
 
 .prediction-class-item p {
-    color: #8993a4;
-    font-size: 10px;
+    color: #596a80;
+    font-size: 0.875rem;
     margin-top: 4px;
     line-height: 1.6;
 }
@@ -2518,13 +2518,13 @@ td {
 .prediction-error strong {
     display: block;
     color: #b42318;
-    font-size: 12px;
+    font-size: 1rem;
     margin-bottom: 6px;
 }
 
 .prediction-error p {
     color: #8f3530;
-    font-size: 11px;
+    font-size: 0.9375rem;
     line-height: 1.6;
 }
 
@@ -2545,13 +2545,13 @@ td {
 
 .prediction-result-heading h2 {
     color: #26344d;
-    font-size: 19px;
+    font-size: 1.375rem;
     margin-bottom: 7px;
 }
 
 .prediction-result-heading p {
-    color: #8993a4;
-    font-size: 11px;
+    color: #596a80;
+    font-size: 0.9375rem;
 }
 
 .prediction-completed-label {
@@ -2560,7 +2560,7 @@ td {
     background: #e7f7f0;
     border-radius: 6px;
     padding: 8px 11px;
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -2575,7 +2575,7 @@ td {
 .prediction-result-main-card h3,
 .prediction-probability-card h3 {
     color: #344054;
-    font-size: 14px;
+    font-size: 1.0625rem;
     margin-bottom: 17px;
 }
 
@@ -2589,21 +2589,21 @@ td {
 }
 
 .prediction-uploaded-filename {
-    color: #8993a4;
-    font-size: 10px;
+    color: #596a80;
+    font-size: 0.875rem;
     margin-top: 12px;
     overflow-wrap: anywhere;
 }
 
 .prediction-result-label {
-    color: #8993a4;
-    font-size: 10px;
+    color: #596a80;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.7px;
 }
 
 .prediction-class-result {
-    font-size: 27px;
+    font-size: 1.875rem;
     font-weight: 700;
     margin: 12px 0 25px;
 }
@@ -2632,13 +2632,13 @@ td {
 .prediction-confidence-heading span,
 .prediction-probability-heading span {
     color: #667085;
-    font-size: 11px;
+    font-size: 0.9375rem;
 }
 
 .prediction-confidence-heading strong,
 .prediction-probability-heading strong {
     color: #344054;
-    font-size: 12px;
+    font-size: 1rem;
 }
 
 .prediction-progress-track {
@@ -2664,13 +2664,13 @@ td {
 }
 
 .prediction-used-model span {
-    color: #8993a4;
-    font-size: 11px;
+    color: #596a80;
+    font-size: 0.9375rem;
 }
 
 .prediction-used-model strong {
     color: #344054;
-    font-size: 11px;
+    font-size: 0.9375rem;
     text-align: right;
 }
 
@@ -2679,8 +2679,8 @@ td {
 }
 
 .prediction-probability-card > p {
-    color: #8993a4;
-    font-size: 11px;
+    color: #596a80;
+    font-size: 0.9375rem;
     margin-top: -8px;
     margin-bottom: 23px;
 }
@@ -2716,12 +2716,12 @@ td {
 
 .prediction-disclaimer strong {
     color: #475467;
-    font-size: 11px;
+    font-size: 0.9375rem;
 }
 
 .prediction-disclaimer p {
     color: #78869a;
-    font-size: 10px;
+    font-size: 0.875rem;
     line-height: 1.8;
     margin-top: 6px;
 }
@@ -2760,7 +2760,7 @@ td {
     }
 
     .prediction-class-result {
-        font-size: 23px;
+        font-size: 1.625rem;
     }
 }
 
@@ -2791,7 +2791,7 @@ td {
     padding: 9px 10px;
     color: inherit;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 1rem;
     border-radius: 6px;
 }
 
@@ -2855,7 +2855,7 @@ td {
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 1rem;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -2957,7 +2957,7 @@ td {
 .dashboard-note {
     margin: 14px 0 24px;
     color: #667085;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.6;
 }
 
@@ -2983,7 +2983,7 @@ td {
 }
 
 .dashboard-comparison-card h3 {
-    font-size: 15px;
+    font-size: 1.125rem;
     margin-bottom: 12px;
 }
 
@@ -3025,7 +3025,7 @@ td {
 .s124-table table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 .s124-table th,
@@ -3046,7 +3046,7 @@ td {
 
 .s124-note {
     color: #667085;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.7;
     margin: 12px 0 24px;
 }
@@ -3106,7 +3106,7 @@ td {
 
 .architecture-view-link {
     color: #2563eb;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 600;
     margin-top: 16px;
 }
@@ -3226,13 +3226,13 @@ td {
 
 .architecture-concept-card h3 {
     color: #26344d;
-    font-size: 16px;
+    font-size: 1.1875rem;
     margin-bottom: 10px;
 }
 
 .architecture-concept-card > p {
     color: #667085;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.7;
     margin-bottom: 22px;
 }
@@ -3260,7 +3260,7 @@ td {
     border-radius: 9px;
     color: #344054;
     text-align: center;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 600;
 }
 
@@ -3281,14 +3281,14 @@ td {
 
 .concept-branch span {
     display: block;
-    font-size: 12px;
+    font-size: 1rem;
     color: #7c5ac7;
     margin-bottom: 8px;
 }
 
 .concept-branch strong {
     display: block;
-    font-size: 16px;
+    font-size: 1.1875rem;
     color: #6d28d9;
     overflow-wrap: anywhere;
 }
@@ -3323,13 +3323,13 @@ td {
 
 .modern-block-step strong {
     display: block;
-    font-size: 13px;
+    font-size: 1rem;
     margin-bottom: 6px;
 }
 
 .modern-block-step span {
     display: block;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.5;
     color: #667085;
 }
@@ -3350,8 +3350,8 @@ td {
 }
 
 .modern-block-arrow {
-    color: #98a2b3;
-    font-size: 21px;
+    color: #596a80;
+    font-size: 1.5rem;
     font-weight: 600;
     line-height: 1;
     padding: 8px 0;
@@ -3383,7 +3383,7 @@ td {
     color: #2563eb;
     border-radius: 6px;
     padding: 6px 9px;
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.6px;
     margin-bottom: 12px;
@@ -3391,13 +3391,13 @@ td {
 
 .architecture-phase-card h4 {
     color: #26344d;
-    font-size: 14px;
+    font-size: 1.0625rem;
     margin-bottom: 10px;
 }
 
 .architecture-phase-card p {
     color: #667085;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.7;
 }
 
@@ -3424,20 +3424,20 @@ td {
 
 .architecture-stage-card > span {
     color: #0e7490;
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.8px;
 }
 
 .architecture-stage-card h4 {
     color: #155e75;
-    font-size: 16px;
+    font-size: 1.1875rem;
     margin: 12px 0 8px;
 }
 
 .architecture-stage-card p {
     color: #4b8290;
-    font-size: 12px;
+    font-size: 1rem;
     margin-bottom: 10px;
 }
 
@@ -3447,7 +3447,7 @@ td {
     color: #0e7490;
     border-radius: 6px;
     padding: 7px 10px;
-    font-size: 12px;
+    font-size: 1rem;
 }
 
 
@@ -3473,12 +3473,12 @@ td {
 
 .architecture-parameter-label strong {
     color: #344054;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 .architecture-parameter-label span {
     color: #667085;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 600;
 }
 
@@ -3539,7 +3539,7 @@ td {
 .architecture-comparison-table th,
 .architecture-comparison-table td {
     padding: 14px 16px;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.6;
     vertical-align: middle;
 }
@@ -3580,13 +3580,13 @@ td {
 
 .architecture-observation-card h3 {
     color: #26344d;
-    font-size: 15px;
+    font-size: 1.125rem;
     margin: 14px 0 10px;
 }
 
 .architecture-observation-card p {
     color: #667085;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.8;
 }
 
@@ -3602,7 +3602,7 @@ td {
     padding: 16px 18px;
     margin: 22px 0;
     color: #667085;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.8;
 }
 
@@ -3631,7 +3631,7 @@ td {
     color: #ffffff;
     border-radius: 8px;
     padding: 11px 17px;
-    font-size: 12px;
+    font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     transition: background 0.2s ease;
@@ -3769,7 +3769,7 @@ td {
 
 .evaluation-control-group label {
     color: #344054;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 600;
 }
 
@@ -3782,7 +3782,7 @@ td {
     border: 1px solid #dce3ee;
     border-radius: 9px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 1rem;
     outline: none;
     cursor: pointer;
     transition:
@@ -3812,7 +3812,7 @@ td {
     padding: 16px 18px;
     margin: 18px 0 24px;
     color: #52627b;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.8;
 }
 
@@ -3846,7 +3846,7 @@ td {
 }
 
 .five-evaluation-content .evaluation-message {
-    font-size: 13px;
+    font-size: 1rem;
     color: #b45309;
     line-height: 1.7;
     margin: 12px 0;
@@ -3884,14 +3884,14 @@ td {
 }
 
 .five-metric-grid .evaluation-metric-card h2 {
-    font-size: 29px;
+    font-size: 2rem;
     margin: 17px 0 10px;
     font-variant-numeric: tabular-nums;
 }
 
 .five-metric-grid .evaluation-metric-card p {
     color: #667085;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.6;
 }
 
@@ -3910,7 +3910,7 @@ td {
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 700;
 }
 
@@ -4030,7 +4030,7 @@ td {
 .five-dataset-grid .evaluation-info-card span {
     display: block;
     color: #667085;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.6;
     margin-bottom: 12px;
 }
@@ -4038,7 +4038,7 @@ td {
 .five-dataset-grid .evaluation-info-card strong {
     display: block;
     color: #26344d;
-    font-size: 19px;
+    font-size: 1.375rem;
     line-height: 1.5;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
@@ -4063,13 +4063,13 @@ td {
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 12px;
+    font-size: 1rem;
     color: #667085;
 }
 
 .evaluation-distribution-labels strong {
     color: #344054;
-    font-size: 13px;
+    font-size: 1rem;
 }
 
 .evaluation-legend-dot {
@@ -4159,14 +4159,14 @@ td {
     border: 1px dashed #dce4f1;
     border-radius: 10px;
     color: #7b8799;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.7;
     text-align: center;
 }
 
 .five-evaluation-content .evaluation-chart-note {
     margin-top: 16px;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.8;
     color: #667085;
 }
@@ -4195,7 +4195,7 @@ td {
 }
 
 .five-evaluation-content .matrix-axis {
-    font-size: 11px;
+    font-size: 0.9375rem;
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
@@ -4212,12 +4212,12 @@ td {
 }
 
 .five-evaluation-content .matrix-cell small {
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
 .five-evaluation-content .matrix-cell strong {
-    font-size: 25px;
+    font-size: 1.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -4255,19 +4255,19 @@ td {
 
 .evaluation-confusion-card span {
     display: block;
-    font-size: 12px;
+    font-size: 1rem;
     font-weight: 600;
 }
 
 .evaluation-confusion-card strong {
     display: block;
-    font-size: 27px;
+    font-size: 1.875rem;
     margin: 13px 0;
     font-variant-numeric: tabular-nums;
 }
 
 .evaluation-confusion-card p {
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.7;
 }
 
@@ -4309,13 +4309,13 @@ td {
 }
 
 .evaluation-horizontal-label span {
-    font-size: 12px;
+    font-size: 1rem;
     color: #667085;
 }
 
 .evaluation-horizontal-label strong {
     color: #344054;
-    font-size: 12px;
+    font-size: 1rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -4351,7 +4351,7 @@ td {
 .evaluation-table-scroll th,
 .evaluation-table-scroll td {
     padding: 15px 17px;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.6;
     text-align: center;
 }
@@ -4408,7 +4408,7 @@ td {
     display: inline-block;
     background: #dcfce7;
     color: #15803d;
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: 600;
     border-radius: 5px;
     padding: 4px 7px;
@@ -4430,7 +4430,7 @@ td {
     color: #ffffff;
     padding: 12px 18px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     transition: background 0.2s ease;
@@ -4463,12 +4463,12 @@ td {
 .evaluation-explanation-item strong {
     display: block;
     color: #26344d;
-    font-size: 14px;
+    font-size: 1.0625rem;
     margin-bottom: 10px;
 }
 
 .evaluation-explanation-item p {
-    font-size: 12px;
+    font-size: 1rem;
     color: #667085;
     line-height: 1.8;
 }
@@ -4479,7 +4479,7 @@ td {
     color: #345a99;
     padding: 10px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 0.9375rem;
     line-height: 1.7;
     margin-top: 14px;
     overflow-wrap: anywhere;
@@ -4500,7 +4500,7 @@ td {
 }
 
 .evaluation-limitations h3 {
-    font-size: 16px;
+    font-size: 1.1875rem;
     color: #344054;
     margin-bottom: 15px;
 }
@@ -4510,7 +4510,7 @@ td {
 }
 
 .evaluation-limitations li {
-    font-size: 13px;
+    font-size: 1rem;
     color: #667085;
     line-height: 1.9;
     margin-bottom: 9px;
@@ -4585,7 +4585,7 @@ td {
     }
 
     .five-metric-grid .evaluation-metric-card h2 {
-        font-size: 24px;
+        font-size: 1.6875rem;
     }
 
     .five-dataset-grid {
@@ -4597,7 +4597,7 @@ td {
     }
 
     .five-dataset-grid .evaluation-info-card strong {
-        font-size: 16px;
+        font-size: 1.1875rem;
     }
 
     .evaluation-confusion-details {
@@ -4614,7 +4614,7 @@ td {
     }
 
     .five-evaluation-content .matrix-cell strong {
-        font-size: 21px;
+        font-size: 1.5rem;
     }
 
     .evaluation-comparison-action {
@@ -4672,7 +4672,7 @@ td {
 }
 
 .five-comparison .comparison-basis-label {
-    font-size: 12px;
+    font-size: 1rem;
     color: #64748b;
     margin: 12px 0;
 }
@@ -4686,7 +4686,7 @@ td {
     display: inline-block;
     margin-top: 16px;
     color: #2563eb;
-    font-size: 13px;
+    font-size: 1rem;
     text-decoration: none;
     font-weight: 600;
 }
@@ -4754,7 +4754,7 @@ td {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    font-size: 13px;
+    font-size: 1rem;
     margin-bottom: 8px;
 }
 
@@ -4863,20 +4863,20 @@ td {
 .prediction-overview-card > span {
     display: block;
     color: #64748b;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 600;
     margin-bottom: 10px;
 }
 
 .prediction-overview-card > strong {
     display: block;
-    font-size: 28px;
+    font-size: 1.9375rem;
     color: #1e293b;
     margin-bottom: 7px;
 }
 
 .prediction-overview-card > p {
-    font-size: 12px;
+    font-size: 1rem;
     color: #64748b;
     line-height: 1.5;
 }
@@ -4920,17 +4920,17 @@ td {
 
 .prediction-selected-header h4 {
     color: #1e293b;
-    font-size: 16px;
+    font-size: 1.1875rem;
     margin-bottom: 4px;
 }
 
 .prediction-selected-header p {
-    font-size: 12px;
+    font-size: 1rem;
     color: #64748b;
 }
 
 .prediction-selected-description {
-    font-size: 13px;
+    font-size: 1rem;
     color: #475569;
     line-height: 1.7;
     margin-bottom: 16px;
@@ -4951,14 +4951,14 @@ td {
 
 .prediction-config-item span {
     display: block;
-    font-size: 11px;
+    font-size: 0.9375rem;
     color: #64748b;
     margin-bottom: 6px;
 }
 
 .prediction-config-item strong {
     display: block;
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #1e293b;
     overflow-wrap: anywhere;
 }
@@ -5021,13 +5021,13 @@ td {
 }
 
 .prediction-model-text h4 {
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #1e293b;
     margin-bottom: 5px;
 }
 
 .prediction-model-text p {
-    font-size: 12px;
+    font-size: 1rem;
     color: #64748b;
     line-height: 1.6;
 }
@@ -5040,7 +5040,7 @@ td {
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    font-size: 17px;
+    font-size: 1.25rem;
     font-weight: 700;
     color: #ffffff;
     background: #64748b;
@@ -5078,7 +5078,7 @@ td {
 
 .prediction-model-badge {
     flex-shrink: 0;
-    font-size: 10px;
+    font-size: 0.875rem;
     font-weight: 600;
     padding: 5px 8px;
     border-radius: 6px;
@@ -5132,7 +5132,7 @@ td {
     border: 1px solid #fecaca;
     border-radius: 8px;
     padding: 12px;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.6;
     margin-top: 12px;
 }
@@ -5161,7 +5161,7 @@ td {
 
 .prediction-preview-header h4 {
     margin: 0;
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #334155;
 }
 
@@ -5181,7 +5181,7 @@ td {
     border: 1px solid #fecaca;
     border-radius: 6px;
     padding: 7px 10px;
-    font-size: 11px;
+    font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
 }
@@ -5202,7 +5202,7 @@ td {
     gap: 8px;
     margin-top: 12px;
     color: #64748b;
-    font-size: 12px;
+    font-size: 1rem;
 }
 
 
@@ -5240,7 +5240,7 @@ td {
     background: #ffffff;
     color: #334155;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 600;
     transition: background 0.2s ease;
 }
@@ -5267,13 +5267,13 @@ td {
 
 .prediction-loading strong {
     display: block;
-    font-size: 13px;
+    font-size: 1rem;
     color: #1d4ed8;
     margin-bottom: 5px;
 }
 
 .prediction-loading p {
-    font-size: 12px;
+    font-size: 1rem;
     color: #475569;
     line-height: 1.6;
 }
@@ -5320,20 +5320,20 @@ td {
     justify-content: center;
     background: #eff6ff;
     color: #2563eb;
-    font-size: 30px;
+    font-size: 2.0625rem;
     border-radius: 14px;
     margin: 0 auto 15px;
 }
 
 .prediction-empty-state h3 {
     color: #334155;
-    font-size: 18px;
+    font-size: 1.3125rem;
     margin-bottom: 8px;
 }
 
 .prediction-empty-state p {
     color: #64748b;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.7;
 }
 
@@ -5351,7 +5351,7 @@ td {
 }
 
 .prediction-explanation-card h3 {
-    font-size: 17px;
+    font-size: 1.25rem;
     color: #1e293b;
     margin-bottom: 15px;
 }
@@ -5364,12 +5364,12 @@ td {
 
 .prediction-explanation strong {
     display: block;
-    font-size: 14px;
+    font-size: 1.0625rem;
     margin-bottom: 8px;
 }
 
 .prediction-explanation p {
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.8;
 }
 
@@ -5387,7 +5387,7 @@ td {
 
 .prediction-confidence-note {
     color: #64748b;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.7;
     margin-top: 14px;
 }
@@ -5412,13 +5412,13 @@ td {
 }
 
 .prediction-workflow-card > h3 {
-    font-size: 18px;
+    font-size: 1.3125rem;
     color: #1e293b;
     margin-bottom: 8px;
 }
 
 .prediction-workflow-card > p {
-    font-size: 13px;
+    font-size: 1rem;
     color: #64748b;
     line-height: 1.6;
 }
@@ -5445,21 +5445,21 @@ td {
     height: 32px;
     background: #2563eb;
     color: #ffffff;
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 700;
     border-radius: 8px;
     margin-bottom: 12px;
 }
 
 .prediction-workflow-step h4 {
-    font-size: 14px;
+    font-size: 1.0625rem;
     color: #1e293b;
     margin-bottom: 8px;
 }
 
 .prediction-workflow-step p {
     color: #64748b;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.7;
 }
 
@@ -5519,7 +5519,7 @@ td {
     }
 
     .prediction-overview-card > strong {
-        font-size: 23px;
+        font-size: 1.625rem;
     }
 
     .prediction-config-grid {
@@ -5535,7 +5535,7 @@ td {
     }
 
     .prediction-model-badge {
-        font-size: 9px;
+        font-size: 0.875rem;
         padding: 4px 6px;
     }
 

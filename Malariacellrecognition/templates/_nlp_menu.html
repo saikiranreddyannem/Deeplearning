@@ -1,0 +1,11 @@
+<details class="training-nav-dropdown" {% if request.blueprint == 'nlp' %}open{% endif %}>
+    <summary class="nav-link {{ 'active' if request.blueprint == 'nlp' }}" style="gap:6px;padding-inline:7px">
+        <span aria-hidden="true">Aa</span> Natural Language Processing <span class="training-nav-arrow">⌄</span>
+    </summary>
+    <div class="model-training-submenu">
+        {% for key, label in nlp_tasks.items() %}
+        <a class="model-subnav-link {{ 'active' if task == key }}" {% if task == key %}aria-current="page"{% endif %}
+           href="{{ url_for('nlp.page', task=key, row=selected if selected is defined else none) }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</details>

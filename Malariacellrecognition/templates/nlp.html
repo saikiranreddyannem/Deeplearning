@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ nlp_tasks[task] }} | SQuAD v1.1</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nlp.css') }}">
+{% if running and not ready %}<meta http-equiv="refresh" content="15">{% endif %}
+</head>
+<body>
+<div class="app-container">
+{% include '_dashboard_sidebar.html' %}
+<main class="main-content nlp">
+<header class="topbar">
+<div><h1>Natural Language Processing</h1><p>SQuAD v1.1 &nbsp; / &nbsp; {{ nlp_tasks[task] }}</p></div>
+<label>Lab task
+<select onchange="location.href=this.value">
+{% for key,label in nlp_tasks.items() %}
+<option value="{{ url_for('nlp.page',task=key,row=selected,sentence=number) }}" {{ 'selected' if key==task }}>{{ label }}</option>
+{% endfor %}
+</select></label>
+</header>
+<section class="workspace">
+{% if task=='explore' %}
+<div class="metrics">{% for title, value in stats %}
+<div class="sheet"><small>{{ title }}</small><strong>{{ value }}</strong></div>
+{% endfor %}</div>
+{% endif %}
+<div class="sheet">
+<div class="line"><h2>Passage browser</h2><span class="pill">{{ item.split|capitalize }} · {{ '{:,}'.format(selected+1) }} of 10,000</span></div>
+<div class="controls">
+<label>Article
+<select onchange="location.href=this.value">
+{% for title,indices in titles.items() %}<option value="{{ url_for('nlp.page',task=task,row=indices[0]) }}" {{ 'selected' if title==item.title }}>{{ title|replace('_',' ') }}</option>{% endfor %}
+</select></label>
+<label>Question
+<select onchange="location.href=this.value">
+{% for i, question in options %}<option value="{{ url_for('nlp.page',task=task,row=i) }}" {{ 'selected' if i==selected }}>{{ question }}</option>{% endfor %}
+</select></label>
+<div class="arrows">{% for jump,icon,label in [(-1,'←','Previous passage'),(1,'→','Next passage')] %}
+<a aria-label="{{ label }}" title="{{ label }}" href="{{ url_for('nlp.page',task=task,row=(selected+jump)%total) }}">{{ icon }}</a>{% endfor %}</div>
+</div>
+{% if task!='explore' %}
+<label>Sentence
+<select onchange="location.href=this.value">
+{% for s in sentences %}<option value="{{ url_for('nlp.page',task=task,row=selected,sentence=loop.index0) }}" {{ 'selected' if loop.index0==number }}>{{ loop.index }} · {{ s }}</option>{% endfor %}
+</select></label>
+{% if task not in ['ner','generate'] %}<p class="reading">{{ sentence }}</p>{% endif %}
+{% endif %}
+</div>
+{% if error %}<p role="alert" class="sheet">{{ error }}</p>
+{% elif task=='explore' %}
+<div class="split">
+<article class="sheet">
+<small>{{ item.title|replace('_',' ') }}</small>
+<h2>{{ item.question }}</h2>
+<p class="reading">{{ item.context[:start] }}<mark>{{ item.answer }}</mark>{{ item.context[end:] }}</p>
+<div class="answer"><small>Reference answer</small><h3>{{ item.answer }}</h3>
+<p>Characters {{ start }}–{{ end }} · End excluded</p></div>
+</article>
+<aside class="sheet">
+<h2>Question starters</h2><p>Most common opening words in the sample</p>
+{% for word,n in counts %}<div class="bar"><b>{{ word|capitalize }}</b><div><i style="width:{{ 100*n/counts[0][1] }}%"></i></div><span>{{ '{:,}'.format(n) }}</span></div>{% endfor %}
+<p>10,000 of 87,599 examples · 11.42%</p>
+</aside></div>
+{% elif task=='tokens' %}
+<div class="pairs">
+{% for name, tokens in methods.items() %}
+<section class="sheet"><div class="line"><h2>{{ name }}</h2><span class="pill">{{ tokens|length }} tokens</span></div>
+<div class="pieces">{% for token,id in tokens %}<span>{{ token|replace(' ','␣') }}<b>{{ id }}</b></span>{% endfor %}</div>
+</section>
+{% endfor %}</div>
+<p>Each token appears above its vocabulary ID. ␣, ▁ and Ġ indicate spaces in different encodings.</p>
+{% elif task=='bio' %}
+<section class="sheet"><h2>Answer span · BIO tags</h2>
+<p>{{ item.question }}</p>
+<div class="pieces">{% for token,label in tags %}<span class="{{ label }}">{{ token }}<b>{{ label }}</b></span>{% endfor %}</div>
+<p>B-ANS begins the answer, I-ANS continues it and O marks words outside the answer.</p>
+{% if number != answer_index %}<a href="{{ url_for('nlp.page',task=task,row=selected) }}">Show the sentence containing the answer →</a>{% else %}<div class="answer">Reference answer &nbsp; <strong>{{ item.answer }}</strong></div>{% endif %}
+</section>
+{% elif task=='ner' %}
+<section class="sheet">
+<div class="line"><h2>Named entities</h2><span class="pill">dslim/bert-base-NER</span></div>
+{% set state=namespace(pos=0) %}
+<p class="reading">{% for a,b,kind,confidence in spans %}{{ sentence[state.pos:a] }}<mark class="{{ kind }}">{{ sentence[a:b] }} <b>{{ kind }}</b></mark>{% set state.pos=b %}{% endfor %}{{ sentence[state.pos:] }}</p>
+{% if spans %}
+<table><thead><tr><th>Entity</th><th>Type</th><th>Mean token confidence</th></tr></thead>
+<tbody>{% for a,b,kind,confidence in spans %}<tr><td>{{ sentence[a:b] }}</td><td>{{ {'PER':'Person','ORG':'Organization','LOC':'Location','MISC':'Miscellaneous'}[kind] }}</td><td>{{ confidence }}%</td></tr>{% endfor %}</tbody></table>
+{% else %}<p>BERT detected no named entities in this sentence. Try another sentence.</p>{% endif %}
+<p>These are predictions from a pretrained BERT model. SQuAD supplies answer spans only.</p></section>
+{% elif task=='generate' %}
+<section class="sheet">
+<div class="line"><h2>Character Transformer</h2><span class="pill">From scratch · 9,000 passages</span></div>
+<p>Two decoder blocks · Four attention heads · 64-character context window</p>
+{% if ready %}
+<form method="post" onsubmit="this.querySelector('button').textContent='Generating…'">
+<label>Prompt<textarea name="prompt" maxlength="500" required rows="3">{{ prompt }}</textarea></label>
+<div class="line settings">
+<label>Characters<select name="length">{% for n in [60,120,240] %}<option {{ 'selected' if n==length }}>{{ n }}</option>{% endfor %}</select></label>
+<label>Temperature<input name="temperature" type="number" min="0.2" max="1.5" step="0.1" value="{{ temp }}" required></label>
+<button>Generate text →</button></div></form>
+{% if completion %}<div class="answer" aria-live="polite"><small>Continuation · {{ steps }} training steps</small><p class="reading">{{ prompt }}<mark>{{ completion }}</mark></p></div>{% endif %}
+<p>The highlighted characters are sampled one at a time. This small model can invent words and facts.</p>
+{% endif %}
+{% if running %}<p>Training in progress. {% if ready %}Refresh to check for the new model.{% else %}This page refreshes every 15 seconds.{% endif %}</p>
+{% else %}
+{% if failed %}<p role="alert">Training failed. See web_training.log in the sample results folder.</p>{% endif %}
+<details {{ 'open' if not ready }}><summary>Train from scratch</summary>
+<p>Runs 3,000 steps on the CPU and replaces the decoder checkpoint when complete.</p>
+<form method="post" action="{{ url_for('nlp.train') }}"><input type="hidden" name="row" value="{{ selected }}"><button>Start training</button></form>
+</details>{% endif %}
+</section>
+{% endif %}
+</section>
+</main>
+</div>
+</body></html>

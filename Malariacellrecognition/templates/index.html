@@ -18,69 +18,7 @@
 
     <!-- SIDEBAR -->
 
-    <aside class="sidebar">
-
-        <div class="brand">
-            <div class="brand-icon">M</div>
-            <div>
-                <h2>MalariaAI</h2>
-                <p>Cell Recognition</p>
-            </div>
-        </div>
-
-        <div class="nav-heading">MAIN MENU</div>
-
-        <nav class="navigation">
-
-            <a href="{{ url_for('dashboard') }}" class="nav-link active" aria-current="page">
-                <span>▦</span> Dashboard
-            </a>
-
-            <a href="{{ url_for('dataset_exploration') }}"
-               class="nav-link">
-                <span>▤</span> Dataset Exploration
-            </a>
-
-            <a href="{{ url_for('preprocessing') }}"
-               class="nav-link">
-                <span>⚙</span> Preprocessing
-            </a>
-
-            <a href="{{ url_for('model_architecture') }}"
-               class="nav-link">
-                <span>◇</span> Model Architecture
-            </a>
-
-            <details class="training-nav-dropdown">
-                <summary class="nav-link"><span>▶</span> Model Training <span class="training-nav-arrow">⌄</span></summary>
-                <div class="model-training-submenu">
-                    {% for key, name in [('ann','ANN'), ('cnn','Custom CNN'), ('resnet18','ResNet18'), ('efficientnet','EfficientNet-B0'), ('convnext','ConvNeXt-Tiny')] %}
-                    <a class="model-subnav-link" href="{{ url_for('model_training', model=key) }}"><span class="model-subnav-dot {{ key }}-dot"></span>{{ name }}</a>
-                    {% endfor %}
-                </div>
-            </details>
-
-            <a href="{{ url_for('model_evaluation') }}" class="nav-link">
-                <span>▥</span> Model Evaluation
-            </a>
-
-            <a href="{{ url_for('model_comparison') }}" class="nav-link">
-                <span>▧</span> Model Comparison
-            </a>
-
-            <a href="{{ url_for('prediction') }}" class="nav-link">
-                <span>⌕</span> Prediction
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <p>PROJECT</p>
-            <span>Malaria Cell Image Recognition</span>
-            <small>Deep Learning Project</small>
-        </div>
-
-    </aside>
+    {% include '_dashboard_sidebar.html' %}
 
 
     <!-- MAIN CONTENT -->

@@ -35,6 +35,12 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
+if __package__:
+    from .nlp_web import nlp
+else:
+    from nlp_web import nlp
+app.register_blueprint(nlp)
+
 SRC_DIR = PROJECT_ROOT / "src"
 TEMPLATES_DIR = PROJECT_ROOT / "templates"
 

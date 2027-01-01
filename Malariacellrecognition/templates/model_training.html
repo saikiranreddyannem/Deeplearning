@@ -31,7 +31,7 @@
             background: transparent;
             color: inherit;
             font: inherit;
-            font-size: 0.88rem;
+            font-size: 1rem;
             text-align: left;
             cursor: pointer;
             opacity: 0.78;
@@ -145,6 +145,7 @@
             <a href="{{ url_for('prediction') }}" class="nav-link">
     <span>⌕</span> Prediction
 </a>
+            {% include '_nlp_menu.html' %}
         </nav>
 
         <div class="sidebar-bottom">
